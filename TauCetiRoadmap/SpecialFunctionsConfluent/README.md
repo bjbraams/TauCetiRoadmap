@@ -142,6 +142,9 @@ Ceti nor a consumed roadmap provides:
 | The bracket `F(a, b, z) = 𝐌(a, b, z)/Γ(a − b + 1) − z^{1−b} 𝐌(a − b + 1, 2 − b, z)/Γ(a)` vanishes at integer `b`, so that `π F / sin(πb)` has removable singularities there with value `(−1)ⁿ ∂_b F` | 1.1 |
 | Uniqueness for Kummer's equation on the slit plane given value and derivative at one point | 1.2 |
 | The loop contours of §13.4(ii) as explicit concatenations of segments, rays and circles, with the branch of each power fixed on each piece, and the deformation lemma that moves them | 4.2 |
+| Sturm comparison on an open interval `I ⊆ ℝ`: for `p > 0` of class `C¹` and continuous `q₁ ≤ q₂`, between two consecutive zeros of a nontrivial real solution of `(p u′)′ + q₁ u = 0` every real solution of `(p v′)′ + q₂ v = 0` has a zero, unless `q₁ = q₂` and `v` is a multiple of `u`; and the zeros of a nontrivial real solution are simple and isolated | 7.1 |
+| Continuity of zeros in the parameters: for real solutions `w(λ, x)` jointly `C¹` in `(λ, x)`, with simple zeros, the number of zeros in `(0, X)` is locally constant in `λ` as long as no zero reaches `0` or `X`; and the counting form used for 13.9.1–13.9.7, in which the number of zeros in `(0, ∞)` changes only through a zero leaving at `0` or arriving from `∞` | 7.1 |
+| For `b > 0` and `n ≥ 1`, `M(−n, b, ·)` (and `U(−n, b, ·) = (−1)ⁿ (b)ₙ M(−n, b, ·)`) has exactly `n` positive zeros, all simple: the polynomials `M(−n, b, ·)` are orthogonal for the weight `x^{b−1} e^{−x}` on `(0, ∞)`, by the self-adjoint form of Kummer's equation | 7.1 |
 | The coefficients `A_n` of 13.11.4 and the polynomials `p_s^{(μ)}(z)` of 13.24.3 | 9.1, 9.4 |
 
 **What it does not own:**
@@ -251,13 +254,14 @@ W_{κ,μ}(z) = e^{−z/2} z^{½+μ} U(½ + μ − κ, 1 + 2μ, z)        (DLMF 1
   `Tendsto (fun R ↦ ∫ t in (0)..R, f t) atTop (𝓝 L)`. Where an integrand is absolutely
   integrable, the statement uses the Bochner integral with an `IntegrableOn` hypothesis or
   conclusion.
-- **Contours.** Each contour integral is written as a sum of integrals over explicit segments,
-  rays and circular arcs, with the branch of every power fixed on each piece by its phase. DLMF's
-  loop `∫_{−∞}^{(0+)}` is the path from `−∞` along `Im t = −ε`, round the left half of the circle
-  `|t| = ε` and back along `Im t = +ε`, with principal powers; 4.2 fixes the other loops and
-  proves independence of `ε`. Mellin–Barnes integrals are along vertical lines `Re t = c`, with
-  the separating contours of DLMF written as the line integral minus finitely many residues, as in
-  SpecialFunctionsParabolicCylinder §6.7.
+- **Contours.** Each contour integral is written as a sum of integrals over explicit segments, rays
+  and circular arcs, with the branch of every power fixed on each piece by its phase. DLMF's loop
+  `∫_{−∞}^{(0+)}` is the path from `−∞` along `Im t = −ε` to `−iε`, round the right half
+  `t = ε e^{iθ}`, `−π/2 ≤ θ ≤ π/2`, of the circle `|t| = ε`, and from `iε` back along
+  `Im t = +ε`, with principal powers; it does not cross the negative real axis. 4.2 fixes the
+  other loops and proves independence of `ε`. Mellin–Barnes integrals are along vertical lines
+  `Re t = c`, with the separating contours of DLMF written as the line integral minus finitely
+  many residues, as in SpecialFunctionsParabolicCylinder §6.7.
 - **Pochhammer symbols.** `(a)ₙ` is `(ascPochhammer ℂ n).eval a`.
 - **Zeros.** For real `a`, `b`, the number of positive zeros of `M(a, b, ·)` is
   `{x : ℝ | 0 < x ∧ 𝐌(a, b, x) = 0}.ncard`; zeros of `𝐌` and of `M` agree for
@@ -548,11 +552,17 @@ DLMF 13.2.40–13.2.41 and 13.2.43–13.2.44:
 ### 2.4 Whittaker functions
 
 DLMF 13.14.14–13.14.19 and 13.14.22–13.14.35, translated from 2.1–2.3 by 13.14.2–13.14.5:
-the limiting forms at `0` with DLMF's cases, the numerically satisfactory pairs 13.14.22–13.14.24
-(13.14.22–13.14.23 in logarithmic coordinates), the Wronskians 13.14.25–13.14.30 (13.14.25 and
-13.14.27–13.14.29 for `2μ ∉ {−1, −2, …}` where `M_{κ,±μ}` occurs, and in regularized form for all
-`μ`), the symmetry `W_{κ,μ} = W_{κ,−μ}` (13.14.31; `whittakerW_neg`) and the connection formulas
-13.14.32–13.14.35.
+- the limiting forms at `0` with DLMF's cases;
+- the numerically satisfactory pairs 13.14.22–13.14.24 (13.14.22–13.14.23 in logarithmic
+  coordinates);
+- the Wronskians 13.14.25–13.14.30, each under the condition that every Whittaker `M` it contains
+  is defined: 13.14.25 for `2μ ∉ ℤ ∖ {0}`, 13.14.26–13.14.27 for `2μ ∉ {−1, −2, …}` and
+  13.14.28–13.14.29 for `2μ ∉ {1, 2, …}`. Under the pinned definition `M_{κ,−½}` is identically
+  `0`, because its factor is `Γ(0) = 0`, so 13.14.25 at `μ = ½` would be false. The regularized
+  forms hold for every `μ`: `𝒲{𝐌_{κ,μ}, 𝐌_{κ,−μ}} = −sin(2πμ)/π`, and 13.14.26–13.14.29 divided
+  by `Γ(1 ± 2μ)`, for example `𝒲{𝐌_{κ,μ}, W_{κ,μ}} = −1/Γ(½ + μ − κ)`;
+- the symmetry `W_{κ,μ} = W_{κ,−μ}` (13.14.31; `whittakerW_neg`) and the connection formulas
+  13.14.32–13.14.35.
 
 *Needs:* 1.5, 2.1–2.3.
 
@@ -631,8 +641,11 @@ DLMF 13.4.9–13.4.11 and 13.4.13–13.4.14, with the contours fixed as follows 
 - 13.4.9, `∫₀^{(1+)}` for `Re a > 0` and `b − a ∉ {1, 2, …}`: the segment `[0, 1 − ε]` with
   `ph(t − 1) = −π`, the circle `|t − 1| = ε` positively from `ph(t − 1) = −π` to `π`, and the
   segment back with `ph(t − 1) = π`;
-- 13.4.10, `∫₁^{(0+)}` for `Re(b − a) > 0` and `a ∉ {1, 2, …}`: the same with the roles of `0` and
-  `1` exchanged and `ph t` running from `−π` to `π`;
+- 13.4.10, `∫₁^{(0+)}` for `Re(b − a) > 0` and `a ∉ {1, 2, …}`: the segment `[ε, 1]` from `1` to
+  `ε` with `ph t = 0`, the circle `|t| = ε` positively from `ph t = 0` to `2π`, and the segment
+  back with `ph t = 2π`, with `ph(1 − t) = 0` throughout; the loop then contributes
+  `(e^{2πia} − 1) ∫₀¹` for `Re a > 0`, and DLMF's prefactor `e^{−aπi} Γ(1 − a)/(2πi Γ(b − a))`
+  returns 13.4.1;
 - 13.4.11, the Pochhammer loop `∫_α^{(0+, 1+, 0−, 1−)}` for `a, b − a ∉ {1, 2, …}`, from `α = ½`:
   four circles about `0` and `1` joined by the segment `[ε, 1 − ε]`, with the phases of `t` and
   `1 − t` continued along the path from their principal values at `α`, as in DLMF Figure 13.4.1;
@@ -710,7 +723,10 @@ DLMF 13.6.1–13.6.18 with 13.6.11_1–13.6.11_2, and 13.6.21 in the terminating
   `U(½, ½, x²) = √π e^{x²} erfc x` for `x > 0` (`kummerU_half_half_sq`). 13.6.6 and 13.6.8 are
   DLMF 8.5.3, 8.19.16 and 7.11.5 rearranged; they are proved here, and 10.1 restates them in the
   notation of Chapters 7 and 8;
-- modified Bessel functions 13.6.9–13.6.10 and 13.6.11_1–13.6.11_2 for `z ∈ slitPlane`, and Airy's
+- modified Bessel functions 13.6.9–13.6.10 and 13.6.11_1–13.6.11_2 for `z ∈ slitPlane`, with the
+  products `Γ(ν)(2ν)_k(ν + k)` and `Γ(ν − n)(2ν − 2n)_k(ν − n + k)` read as their holomorphic
+  extensions as in 9.1
+  (so `ν = 0`, respectively `ν = n`, is covered), and Airy's
   function 13.6.11 for `z ≠ 0`, `|ph z| < 2π/3` (`kummerU_airyAi`);
 - Weber's function 13.6.12–13.6.15 for `Re z > 0` (`kummerU_parabolicCylinderU`);
 - Hermite polynomials 13.6.16–13.6.18, with `H_n(x) = 2^{n/2} He_n(√2 x)`;
@@ -804,8 +820,15 @@ DLMF §13.9(i) without 13.9.8–13.9.10:
 - the counts 13.9.1–13.9.6 of positive zeros `p(a, b)` for real `a`, `b`, with the corrected
   hypotheses below, and 13.9.7 for the negative zeros, `n(a, b) = p(b − a, b)`, by 13.2.39;
 - the zero-free parabolic regions `P_α = {x + iy | y² ≤ 4α(x + α)}` of the paragraph after 13.9.9,
-  for the three parameter ranges stated there, and the same for the partial sums of 13.2.2;
-- for fixed `a`, `z`, `M(a, b, z)` has finitely many `b`-zeros.
+  for the three parameter ranges stated there; for the partial sums of 13.2.2, the interior of
+  `P_α`. The closed region fails for partial sums: in the first range the degree-one sum
+  `1 + (a/b) z` vanishes at the vertex `−b/a` of `P_{b/a}` (at `a = b = 1`, `1 + z` vanishes at
+  `−1 ∈ P₁`);
+- for fixed `a`, `z` and `δ > 0`, `M(a, b, z)` has finitely many `b`-zeros with `|b + n| ≥ δ` for
+  every `n ∈ ℕ`: 13.8.1 (6.3) excludes large ones there, and the bounded part is compact. DLMF's
+  unrestricted statement is false: `𝐌(1, −n, 1) = e` by 13.2.5, so `M(1, b, 1)` has the residue
+  `(−1)ⁿ e/n!` at `−n` and tends to `−∞` as `b ↑ −n` for even `n`, while `M(1, −n − ½, 1) → 1`; so
+  there is a zero in each `(−n − ½, −n)` for large even `n`, such as `b = −10.00000 08232 66…`.
 
 The counts 13.9.1 and 13.9.2 are stated for `b > 0` (`ncard_pos_zeros_regularizedHGFun_of_neg`,
 `regularizedHGFun_ne_zero_of_nonneg`); DLMF prints `b ≥ 0`. At
@@ -825,7 +848,8 @@ DLMF (Release 1.2.8) prints 13.9.3 and 13.9.4 for `a ≥ 0` and 13.9.6 for every
 
 The proof counts sign changes through Sturm comparison on the self-adjoint form
 `(x^b e^{−x} w′)′ = a x^{b−1} e^{−x} w` and continuity of the zeros in the parameters, with the
-polynomial cases `a = −n` (Laguerre) as base cases.
+polynomial cases `a = −n` as base cases; both are auxiliary targets of this layer (see the table
+of auxiliary results).
 
 **Checks.**
 - `M(−0.5, 0.01, ·)` has one positive zero, at `x = 0.01990 14758…`, and `𝐌(−0.5, 0, ·)` has
@@ -838,11 +862,15 @@ polynomial cases `a = −n` (Laguerre) as base cases.
 
 ### 7.2 Zeros of `U`
 
-DLMF §13.9(ii) without 13.9.16 and the `b`-zero strings: for fixed `a`, `b`, `U(a, b, ·)` has
-finitely many zeros in each sector `|Im w| ≤ 3π/2 − δ` of the logarithmic plane; the counts
+DLMF §13.9(ii) without 13.9.16 and the `b`-zero strings: for fixed `a`, `b` and `r > 0`,
+`U(a, b, ·)` has finitely many zeros in each truncated sector `|Im w| ≤ 3π/2 − δ`, `Re w ≥ log r`
+of the logarithmic plane, and for real `a`, `b` in the whole sector `|Im w| ≤ 3π/2 − δ`, by the
+limiting forms 13.2.16–13.2.22 at `0`. Without the truncation the statement fails for complex
+parameters: by 13.6.10, `U(½ + i, 1 + 2i, 2x) = π^{−1/2} e^x (2x)^{−i} K_i(x)`, and `K_i(x)` has
+infinitely many zeros accumulating at `0⁺` (DLMF 10.45.7). The layer also owns the counts
 13.9.11–13.9.15 of zeros `T(a, b)` in `|ph z| < π` and `P(a, b)` on `(0, ∞)` for real noninteger
 `a`, `b`, `a − b + 1`, with `T(a, b) = T(a − b + 1, 2 − b)` and `P(a, b) = P(a − b + 1, 2 − b)`
-for `b ≥ 1` by 13.2.40; and Wimp's theorem: for real `a`, `b` with `2a − b > −1`, `U(a, b, z) ≠ 0`
+for `b ≥ 1` by 13.2.40, and Wimp's theorem: for real `a`, `b` with `2a − b > −1`, `U(a, b, z) ≠ 0`
 for `|ph z| ≤ π/2`, `z ≠ 0`.
 
 *Needs:* Layers 1–2, 6.
@@ -904,10 +932,25 @@ Layers 1–6; SpecialFunctionsBessel.
 
 ### 9.1 Kummer series
 
-DLMF 13.11.1–13.11.4: the expansions in `I_{a−½+s}(z/2)` (13.11.1–13.11.2, with DLMF's parameter
-exclusions) and Buchholz's expansion 13.11.3 in `J_{b−1+s}`, with the coefficients `A_n` of
-13.11.4 (`A₀ = 1`, `A₁ = 0`, `A₂ = b/2`, and
-`(n + 1) A_{n+1} = (n + b − 1) A_{n−1} + (2a − b) A_{n−2}` for `n ≥ 2`), convergent for every `z`.
+DLMF 13.11.1–13.11.4:
+- the expansions 13.11.1–13.11.2 in `I_{a−½+s}(z/2)` and `I_{b−a−½+s}(z/2)`, for `z ∈ slitPlane`
+  with DLMF's parameter exclusions. The products `Γ(a − ½)(2a − 1)_s (a − ½ + s)` of 13.11.1 and
+  `Γ(b − a − ½)(2b − 2a − 1)_s (b − a − ½ + s)` of 13.11.2 are read as their holomorphic
+  extensions: by `(2a − 1)_s = (2a − 1)(2a)_{s−1}` and `Γ(a − ½)(2a − 1) = 2Γ(a + ½)`, the first is
+  `Γ(a + ½)` at `s = 0` and `2Γ(a + ½)(2a)_{s−1}(a − ½ + s)` for `s ≥ 1`, and the second is the
+  same with `b − a` in place of `a`. This covers `a = ½` in 13.11.1 and `b − a = ½` in 13.11.2,
+  where the printed `Γ(0)` would be Mathlib's junk value `0`. Check: at `a = ½`, `b = z = 1` both
+  sides equal `1.75338 76543 7709…`;
+- Buchholz's expansion 13.11.3 in the entire form
+  `𝐌(a, b, z) = e^{z/2} ∑_s A_s (z/2)^s 𝐅(b + s, −(b − 2a) z/2)` for all `a`, `b`, `z`
+  (`hasSum_regularizedHGFun_buchholz`), with `𝐅(c, w) = ∑_k w^k/(k! Γ(c + k))` the regularized
+  `₀F₁`, and the printed `J_{b−1+s}` form for `z ≠ 0`, `b ≠ 2a` and
+  `−π < ph z + ph(b − 2a) ≤ π`, with principal powers and square root. Outside that range the
+  printed form with principal branches is false: at `a = 0.2 − 0.5i`, `b = 1.4 + 0.4i`,
+  `z = −1.2 + 0.3i` the left side is `1.18529 22839… + 0.46781 21627… i` and the printed right
+  side `2.83359 66305… − 3.38992 70140… i`;
+- the coefficients `A_n` of 13.11.4: `A₀ = 1`, `A₁ = 0`, `A₂ = b/2`, and
+  `(n + 1) A_{n+1} = (n + b − 1) A_{n−1} + (2a − b) A_{n−2}` for `n ≥ 2` (`buchholzCoeff`).
 
 *Needs:* Layers 1–3; SpecialFunctionsBessel.
 
@@ -929,7 +972,9 @@ the slit plane for the `U` expansions. The multiplication theorems of §13.13(ii
 
 ### 9.4 Whittaker functions
 
-DLMF 13.24.1–13.24.3, 13.25.1 and 13.26.1–13.26.12. The polynomials `p_s^{(μ)}(z)` of 13.24.2
+DLMF 13.24.1–13.24.3, 13.25.1 and 13.26.1–13.26.12. In 13.24.1 the product
+`Γ(κ + μ)(2κ + 2μ)_s (κ + μ + s)` is read as its holomorphic extension, as in 9.1, so that
+`κ + μ = 0` is covered. The polynomials `p_s^{(μ)}(z)` of 13.24.2
 are `(−z)^s` times the `s`-th Taylor coefficient at `t = 0` of the function 13.24.3, holomorphic
 near `0` after filling its removable singularity. DLMF notes errors in its sources for 13.26.3 and
 13.26.6; the forms here are DLMF's.
@@ -1007,7 +1052,9 @@ Contributors should not attempt it under this roadmap.
   13.4.15, 13.10.3, 13.10.7, 13.16.9 and 13.23.4. They need `₂F₁` continued to `ℂ \ [1, ∞)` and
   belong to a roadmap for DLMF Chapter 15.
 - **Laguerre and Charlier polynomials**: DLMF 13.6.19–13.6.20 and 13.18.17, which belong to an
-  orthogonal-polynomial roadmap (DLMF Chapter 18).
+  orthogonal-polynomial roadmap (DLMF Chapter 18). The positive zeros of the polynomials
+  `M(−n, b, ·)`, which Layer 7 needs, are an auxiliary target here and are stated without
+  `L_n^{(α)}`.
 - **Coulomb functions**: DLMF §13.6(vii) and §13.18(vi), which belong to a roadmap for DLMF
   Chapter 33.
 - **The generalized hypergeometric `₂F₀`** in 13.6.21 when neither `a` nor `a − b + 1` is a

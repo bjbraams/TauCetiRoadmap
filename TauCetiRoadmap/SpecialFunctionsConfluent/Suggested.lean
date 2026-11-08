@@ -100,6 +100,14 @@ def regularizedWhittakerMLog (κ μ w : ℂ) : ℂ :=
 def whittakerWLog (κ μ w : ℂ) : ℂ :=
   cexp (-cexp w / 2) * cexp ((1 / 2 + μ) * w) * kummerULog (1 / 2 + μ - κ) (1 + 2 * μ) w
 
+/-- The coefficients `A_n` of Buchholz's expansion (DLMF 13.11.4). -/
+def buchholzCoeff (a b : ℂ) : ℕ → ℂ
+  | 0 => 1
+  | 1 => 0
+  | 2 => b / 2
+  | n + 3 => (((n : ℂ) + 1 + b) * buchholzCoeff a b (n + 1) + (2 * a - b) * buchholzCoeff a b n) /
+      ((n : ℂ) + 3)
+
 /-- A roadmap-local copy of SpecialFunctionsBessel's pinned `I_ν`. -/
 def besselI (ν z : ℂ) : ℂ := (z / 2) ^ ν * 𝐅(ν + 1) ((z / 2) ^ 2)
 
@@ -321,6 +329,12 @@ theorem integral_cpow_mul_regularizedHGFun_neg {a : ℂ} (b : ℂ) {s : ℂ} (hs
       Gamma s * Gamma (a - s) * (Gamma a)⁻¹ * (Gamma (b - s))⁻¹ := sorry
 
 /-! ### Layer 9: series, products and addition theorems -/
+
+/-- **9.1** Buchholz's expansion (DLMF 13.11.3) in its entire form, for all `a`, `b`, `z`. -/
+theorem hasSum_regularizedHGFun_buchholz (a b z : ℂ) :
+    HasSum (fun s : ℕ => cexp (z / 2) * buchholzCoeff a b s * (z / 2) ^ s *
+        𝐅(b + s) (-(b - 2 * a) * z / 2))
+      (𝐌(a, b) z) := sorry
 
 /-- **9.2** The quadratic relation DLMF 13.12.1, for `b ∉ ℤ`. -/
 theorem kummer_quadratic_relation (a : ℂ) {b : ℂ} (hb : ∀ n : ℤ, b ≠ n) (z : ℂ) :
