@@ -128,7 +128,9 @@ targets are the remaining cases. The inputs are:
   Tau Ceti `Real.besselI_eq_rpow_mul`, `Real.hasSum_besselI`);
   `I_{ν−1}(x) − I_{ν+1}(x) = (2ν/x) I_ν(x)` and `I′_ν(x) = I_{ν+1}(x) + (ν/x) I_ν(x)` for
   `x ≠ 0`, one form each of 10.29.1
-  and 10.29.2 (`Real.besselI_sub_besselI`, `Real.hasDerivAt_besselI`); 10.30.1 on the positive
+  and 10.29.2 (`Real.besselI_sub_besselI`, `Real.hasDerivAt_besselI`); the case `k = 1` of the
+  second identity of 10.29.4, `d/dx((x/2)^{−ν} I_ν(x)) = (x/2)^{−ν} I_{ν+1}(x)`
+  (`Real.hasDerivAt_rpow_neg_mul_besselI`); 10.30.1 on the positive
   axis (`Real.tendsto_rpow_neg_mul_besselI_nhdsGT_zero`); the values `I_ν(0)`
   (`Real.besselI_zero`); `I_ν(x) > 0` for `ν > −1`, `x > 0` (`Real.besselI_pos`); and 10.32.3
   at real argument and natural order (`Real.integral_exp_mul_cos_mul_cos`, over `[−π, π]`).
@@ -149,6 +151,8 @@ Tau Ceti nor a consumed roadmap provides:
 | Rayleigh's functions `σ_n(ν) = ∑ₘ j_{ν,m}^{−2n}` and the recursion from the Maclaurin series of `J_{ν+1}/J_ν` | 7.3 |
 | The Fourier–Bessel expansion theorem for functions of bounded variation | 7.6 |
 | Debye's polynomials `U_k`, `V_k` (10.41.9) | 6.1 |
+| The explicit error bound of the Liouville–Green Case I expansion on `(ξ, ∞)` for real `ξ` (Olver 1997, Chapter 10, Theorem 3.1) | 6.1 |
+| The variation of `t^{−ℓ}` along the paths `P(z)` of 5.3, bounded as in 10.17.15 and 10.40.12 | 5.3 |
 
 **What it does not own:**
 - The general asymptotic and contour tools: asymptotic expansions, reversion, Watson's lemma,
@@ -331,7 +335,8 @@ The following are consumed with the hypotheses and conventions stated there.
   for the Mellin–Barnes integrals 10.9.22–10.9.25, 10.9.29 and 10.32.13–10.32.19.
 - Volterra integral equations
   ([§10.1](../AsymptoticExpansions/README.md#101-volterra-integral-equations)), for the error
-  bounds 10.17.13–10.17.15 and 10.40.10–10.40.12.
+  bounds 10.17.13–10.17.15 and 10.40.10–10.40.12 and for the Case I error bound behind
+  10.41.12–10.41.13 (6.1).
 - Regular singularities and the irregular singularity of rank one
   ([§10.3](../AsymptoticExpansions/README.md#103-regular-singularities),
   [§10.4](../AsymptoticExpansions/README.md#104-irregular-singularity-of-rank-one-at-infinity)):
@@ -377,7 +382,7 @@ The following are consumed with the hypotheses and conventions stated there.
 ### From Tau Ceti
 
 - **Modified Bessel function.** `Real.besselI`, `Real.besselI_eq_rpow_mul`, `Real.hasSum_besselI`,
-  `Real.hasDerivAt_besselI`, `Real.besselI_sub_besselI`,
+  `Real.hasDerivAt_besselI`, `Real.besselI_sub_besselI`, `Real.hasDerivAt_rpow_neg_mul_besselI`,
   `Real.tendsto_rpow_neg_mul_besselI_nhdsGT_zero`, `Real.besselI_zero`, `Real.besselI_pos` and
   `Real.integral_exp_mul_cos_mul_cos` (10.32.3 at real argument)
   (`TauCeti/Analysis/SpecialFunctions/BesselI.lean`, owned by StandardDistributions). 1.7 proves
@@ -553,7 +558,9 @@ recessive characterization of `K_ν` and is proved in 5.1.
 
 ### 1.8 Connection formulas, Wronskians and recurrences for `I`, `K`
 
-DLMF 10.27.8–10.27.11, 10.28.1–10.28.2 and 10.29.1–10.29.5. In particular, for `z ≠ 0` with
+DLMF 10.27.8–10.27.11, 10.28.1–10.28.2 and 10.29.1–10.29.5; for 10.29.4 the real case `k = 1`
+of the second identity is Tau Ceti's `Real.hasDerivAt_rpow_neg_mul_besselI`, and induction on
+`k` with 1.7 gives the rest. In particular, for `z ≠ 0` with
 `ph z ≤ π/2`, `K_ν(z) = ½πi e^{νπi/2} H⁽¹⁾_ν(iz)` (10.27.8; `besselK_eq_hankelH1`), and
 `I_ν K_{ν+1} + I_{ν+1} K_ν = 1/z` (10.28.2; `besselI_mul_besselK_add`).
 
@@ -726,8 +733,11 @@ Layers 1–2; AsymptoticExpansions Layer 8.
 
 ### 4.1 Continued fractions
 
-DLMF 10.10.1–10.10.2 and 10.33.1–10.33.2, for `z ≠ 0` and `ν` with `J_{ν−1}(z) ≠ 0`
-(respectively `I_{ν−1}(z) ≠ 0`). The sequence `n ↦ J_{ν+n}(z)` is the minimal solution of the
+DLMF 10.10.1 and 10.33.1, for `z ≠ 0` and `ν` with `J_{ν−1}(z) ≠ 0` (respectively
+`I_{ν−1}(z) ≠ 0`). The normalized fractions 10.10.2 and 10.33.2 need in addition
+`ν ∉ {0, −1, −2, …}`, as DLMF states, since their partial numerators divide by
+`ν(ν + 1)⋯`. At `ν = 0`, `z = 1` the hypotheses of 10.10.1 hold but 10.10.2 starts with `1/0`.
+The sequence `n ↦ J_{ν+n}(z)` is the minimal solution of the
 recurrence 10.6.1 in `n`, by 2.2 and the ratio `J_{ν+n+1}/J_{ν+n} → 0`; Pincherle's theorem gives
 the fractions.
 
@@ -802,19 +812,58 @@ DLMF 10.17.3–10.17.4, 10.17.9–10.17.10, 10.40.1, 10.40.3 and 10.40.5 on the 
 
 ### 5.3 Error bounds
 
-DLMF 10.17.13–10.17.15 and 10.40.10–10.40.12: for real `ν` and `ℓ ≥ max(ν − ½, 1)`, the
-remainders `R^±_ℓ(ν, z)` of the Hankel expansions (respectively of `K_ν`) satisfy 10.17.14
-(respectively 10.40.11) with the bounds 10.17.15 (respectively 10.40.12) in each of their
-sectors that lies in `|ph z| < π`, the conjugate sectors for `R⁻` included. The
-variational operator `𝒱_{z,±i∞}(t^{−ℓ})` is the total variation of `t ↦ t^{−ℓ}` along the
-straight path from `z` to `±i∞` (DLMF 2.3.6) and is written out. The route is the Volterra
-equation for the remainder (Olver 1997, Chapter 7, §13).
+Two kinds of bound, as in DLMF.
+
+*Real argument* (DLMF §§10.17(iii), 10.40(ii)), for `x > 0`:
+- for `ν ≥ 0`, the remainder of `∑_{k<ℓ} (−1)^k a_{2k}(ν) x^{−2k}` in 10.17.3–10.17.4 does not
+  exceed the first neglected term in absolute value and has its sign, for
+  `ℓ ≥ max(ν/2 − ¼, 1)`; likewise for `∑_{k<ℓ} (−1)^k a_{2k+1}(ν) x^{−2k−1}`, for
+  `ℓ ≥ max(ν/2 − ¾, 1)`;
+- for `ν > −½`, the remainder of 10.17.5–10.17.6 after `ℓ` terms is at most the first neglected
+  term in absolute value, for `ℓ ≥ max(ν − ½, 1)`;
+- for real `ν`, the remainder of 10.40.2 after `ℓ` terms does not exceed the first neglected
+  term in absolute value and has its sign, for `ℓ ≥ max(|ν| − ½, 1)`.
+
+Route: 10.32.8 with `t = 1 + u/x` gives
+`K_ν(x) = (π/(2x))^{1/2} e^{−x} Γ(ν + ½)^{−1} ∫₀^∞ e^{−u} u^{ν−½} (1 + u/(2x))^{ν−½} du` for
+`ν > −½`, and `K_ν = K_{−ν}` covers `ν ≤ −½`. Taylor's theorem with the integral remainder for
+`(1 + τ)^{ν−½}`, with `τ > 0` for `K` and `τ ∈ iℝ` for the Hankel functions, gives the sign and
+size of the remainder once `ℓ ≥ ν − ½`. The Hankel case comes from rotating the ray of
+integration by 10.27.8 (Watson 1944, §7.3), and the `J`, `Y` statements are its real and
+imaginary parts.
+
+*Complex argument and order* (DLMF §§10.17(iv), 10.40(iii)), for complex `ν` and every
+`ℓ ≥ 1`: the remainders `R^±_ℓ(ν, z)` of 10.17.13 and `R_ℓ(ν, z)` of 10.40.10 satisfy 10.17.14
+and 10.40.11. The variation `𝒱` (DLMF 2.3.6) is taken along an explicit path `P(z)` that
+avoids `0`, along which `Im t` (respectively `Re t`) is nondecreasing. DLMF's condition is that
+`|Im t|` changes monotonically, which no path from the lower half-plane to `+i∞` meets; the
+estimate holds along the paths below. For `R⁺`, with `y = |Im z|`:
+- for `0 ≤ ph z ≤ π`, `P(z)` is the ray `z + is`, `s ≥ 0`;
+- for `−π/2 ≤ ph z < 0`, it is the arc of `|t| = |z|` from `z` to `i|z|` through the right
+  half-plane, then the ray up the imaginary axis;
+- for `−π < ph z < −π/2`, it is the horizontal segment from `z` to `−iy`, then the arc of
+  `|t| = y` from `−iy` to `iy` through the right half-plane, then the ray.
+
+`R⁻` uses the conjugate paths, towards `−i∞`. For `K` the paths go to `+∞` and are rotated by
+`−π/2`:
+- for `|ph z| ≤ π/2`, the ray `z + s`;
+- for `π/2 < |ph z| < π`, the arc of `|t| = |z|` from `z` to `|z|`, then the ray.
+
+The bounds 10.17.15 and 10.40.12 are stated for these paths, in the sectors that lie in
+`|ph z| < π`. `χ(ℓ)` comes from the arcs, as in DLMF §9.7(i). Route: the Volterra equation for
+the remainder (Olver 1997, Chapter 7, §13), with the error-control function integrated along
+`P(z)`.
 
 **Checks.**
 - At `ν = ½` every remainder vanishes, and `a_ℓ(½) = 0` makes the bound `0`.
 - For `R⁺` the bound 10.17.15 is `|z|^{−ℓ}` on `0 ≤ ph z < π` and `χ(ℓ)|z|^{−ℓ}` on
   `−π/2 ≤ ph z ≤ 0`, with `χ(ℓ) = π^{1/2} Γ(ℓ/2 + 1)/Γ(ℓ/2 + ½)`.
 - For `ν = 0`, `ℓ = 1`, `z = 10i`: `|R⁺_1| ≤ 2 |a_1(0)| 10^{−1} exp(¼ · 10^{−1})`.
+- At `z = −i` the straight vertical path to `+i∞` passes through `0`, where the variation of
+  `t^{−ℓ}` is infinite. `P(−i)` is the right half of the unit circle followed by the ray, and
+  10.17.15 gives `χ(ℓ)`.
+- `K_0(10)`: the remainder after `ℓ = 1` term is negative, and at most `|a_1(0)|/10 = 1/80` in
+  absolute value, with `a_1(0) = −1/8`.
 
 *Needs:* 5.1; AsymptoticExpansions §10.1.
 
@@ -869,7 +918,7 @@ Layers 1–3; AsymptoticExpansions Layers 1, 4 and 10.
 
 ### 6.1 Debye's expansions of `I_ν`, `K_ν` on the positive axis
 
-DLMF 10.41.1–10.41.13 for real `ν → ∞` and real `z > 0`, uniformly in `z ∈ (0, ∞)`, with
+DLMF 10.41.1–10.41.11 for real `ν → ∞` and real `z > 0`, uniformly in `z ∈ (0, ∞)`, with
 `η = (1 + z²)^{1/2} + ln(z/(1 + (1 + z²)^{1/2}))` and `p = (1 + z²)^{−1/2}` (10.41.7–10.41.8):
 
 ```text
@@ -884,13 +933,31 @@ the Liouville variable `ξ = η` solves an equation of Case I with `u = ν`, and
 §11.4 gives the expansion; the solution is identified with `I_ν` through its behaviour at `z → 0`
 (2.1) and with `K_ν` through recessiveness at `z → ∞` (5.1).
 
+DLMF 10.41.12–10.41.13 (§10.41(iv)) are a different limit and are separate targets: `z → +∞`
+along the real axis with `ν > 0` and `ℓ ≥ 1` fixed, the remainder `O(z^{−ℓ})` being inside the
+bracket (`isBigO_besselI_debye_atTop`, `isBigO_besselK_debye_atTop`). The uniform estimate does
+not give them, since its remainder is measured in `ν`.
+- For `K` the route is the explicit error bound of Case I on `(ξ, ∞)` (Olver 1997, Chapter 10,
+  Theorem 3.1, applied to `K_ν` on pp. 377–378; DLMF §2.8(ii) cites it without printing it).
+  AsymptoticExpansions §11.4 states only `O(u^{−n})`, so this roadmap owns the bound as an
+  auxiliary result, proved from the Volterra equation of AsymptoticExpansions §10.1:
+  `|ε_ℓ| ≤ 2 exp(2𝒱(A₁)/u) 𝒱_{ξ,∞}(A_ℓ)/u^ℓ`. Here `A_ℓ` is `U_ℓ(p)` up to the normalization
+  of 10.41.10. `U_ℓ(p)` is `p^ℓ` times a polynomial in `p²`, and `p` decreases to `0`, so
+  `𝒱_{z,∞}(U_ℓ(p)) = O(z^{−ℓ})`.
+- For `I`: `η − z`, `p` and `(1 + z²)^{1/4} z^{−1/2}` have convergent expansions in `1/z` for
+  `z > 1`. They are odd, odd and even in `z` respectively, using `η = (1 + z²)^{1/2} −
+  arsinh(1/z)`. So the bracket of 10.41.12, multiplied by `e^{ν(η−z)} (z²/(1 + z²))^{1/4}` and
+  re-expanded in `1/z`, is the corresponding series for 10.41.13 with `z ↦ −z`. Comparing
+  10.41.13 with 10.40.2 (5.1) identifies the latter's coefficients with `a_j(ν) ν^{−j}`, up to
+  `z^{−(ℓ−1)}`. Then 10.41.12 is 10.40.1 (5.2) with these coefficients.
+
 **Checks.**
 - `U₁(p) = (3p − 5p³)/24` from the recursion, and `U₂(p) = (81p² − 462p⁴ + 385p⁶)/1152`.
 - As `z → 0` the leading term of 10.41.3 is `(νz/2)^ν/Γ(ν + 1)` times
   `Γ(ν + 1) e^ν ν^{−ν} (2πν)^{−1/2}`, which tends to `1` as `ν → ∞` by Stirling's formula.
 - `I_{10}(10) = 21.89170 61637…`, and the leading term of 10.41.3 at `z = 1` gives `21.8649…`.
 
-*Needs:* 2.1, 5.1; AsymptoticExpansions §§11.1–11.4.
+*Needs:* 2.1, 5.1, 5.2; AsymptoticExpansions §§10.1, 11.1–11.4.
 
 ### 6.2 Debye's expansions of `J_ν`, `Y_ν` and fixed argument
 
@@ -916,22 +983,25 @@ Layers 1–5; AsymptoticExpansions Layers 5 and 11.
 
 ### 7.1 Reality, simplicity and enumeration
 
-For real `ν ≥ 0` the positive zeros of `J_ν`, `Y_ν`, `J′_ν`, `Y′_ν` are simple, infinitely
-many, and enumerated increasingly by `Real.besselJZero` and the others (`besselJZero_spec`). The
-statement for `J_ν` holds for `ν > −1`: there are infinitely many positive zeros by Sturm
-comparison for `x^{1/2} J_ν(x)` (10.13.1 at `λ = 1`), and they are simple because `x > 0` is an
-ordinary point of 10.2.1. For
-`ν ≥ −1` all zeros of `J_ν` are real (DLMF §10.21(i)), so the zeros of `I_ν` are on the imaginary
-axis; for real `ν`, `K_ν` has no zeros in `|ph z| ≤ π/2` (DLMF §10.42). For real `ν < −1`,
-`ν ∉ ℤ`, the entire function `(z/2)^{−ν} J_ν(z) = 𝐅(ν + 1)(−z²/4)` has exactly `2⌊−ν⌋` non-real
-zeros, two of them on the imaginary axis when `⌊−ν⌋` is odd (DLMF §10.21(i), Hurwitz; Watson
-1944, §15.27). Consequently (DLMF §10.42, by 10.27.6), for real `ν` the entire function
-`(z/2)^{−ν} I_ν(z) = 𝐅(ν + 1)(z²/4)` has real zeros only when `−2ℓ < ν < −(2ℓ − 1)` for some
-integer `ℓ ≥ 1`, and then exactly two, `±x₀`; equivalently `I_ν` has exactly one zero on
-`(0, ∞)` in that case and none otherwise. The distribution of the complex zeros of `K_n(nz)`,
-which DLMF gives only by figures, is not a target. The route: the phase
-`θ_ν` of 5.4 is strictly increasing with `θ_ν(0+) = −π/2` and `θ_ν(x) → ∞`, so 10.21.12 locates
-the zeros; reality of the zeros of `J_ν` is the Lommel integral 10.22.5 against `J_ν(z̄ t)`.
+For real `ν ≥ 0` the positive zeros of `J_ν`, `Y_ν`, `J′_ν`, `Y′_ν` are simple, infinitely many, and
+enumerated increasingly by `Real.besselJZero` and the others (`besselJZero_spec`). The statement for
+`J_ν` holds for `ν > −1`: there are infinitely many positive zeros by Sturm comparison for
+`x^{1/2} J_ν(x)` (10.13.1 at `λ = 1`), and they are simple because `x > 0` is an ordinary point of
+10.2.1. For `ν ≥ −1` all zeros of `J_ν` are real (DLMF §10.21(i)), so the zeros of `I_ν` are on the
+imaginary axis; for real `ν`, `K_ν` has no zeros with `z ≠ 0` and `|ph z| ≤ π/2` (DLMF §10.42). For
+real `ν < −1`, `ν ∉ ℤ`, the entire function `z ↦ 𝐅(ν + 1)(−z²/4)` has exactly `2⌊−ν⌋` non-real
+zeros, two of them on the imaginary axis when `⌊−ν⌋` is odd (DLMF §10.21(i), Hurwitz; Watson 1944,
+§15.27). Consequently (DLMF §10.42, by 10.27.6), for real `ν` the entire function
+`z ↦ 𝐅(ν + 1)(z²/4)` has nonzero real zeros only when `−2ℓ < ν < −(2ℓ − 1)` for some integer
+`ℓ ≥ 1`, and then exactly two, `±x₀`; equivalently `I_ν` has exactly one zero on `(0, ∞)` in that
+case and none otherwise. At negative integer `ν` that function also vanishes at `0`, since
+`1/Γ(ν + 1) = 0`. The reduced functions `z ↦ 𝐅(ν + 1)(∓z²/4)` are defined by the series and equal
+`(z/2)^{−ν} J_ν(z)` and `(z/2)^{−ν} I_ν(z)` for `z ≠ 0`. At `z = 0` the totalized product need not
+agree: at `ν = 1` it is `0` and the series is `1`. The zero-free statement for `K_ν` is for `z ≠ 0`,
+since `K_ν(0)` is totalized to `0`. The distribution of the complex zeros of `K_n(nz)`, which DLMF
+gives only by figures, is not a target. The route: the phase `θ_ν` of 5.4 is strictly increasing
+with `θ_ν(0+) = −π/2` and `θ_ν(x) → ∞`, so 10.21.12 locates the zeros; reality of the zeros of `J_ν`
+is the Lommel integral 10.22.5 against `J_ν(z̄ t)`.
 
 **Checks.**
 - `j_{0,1} = 2.40482 55577…`, `j_{1,1} = 3.83170 59702…`, `y_{0,1} = 0.89357 69663…`.
@@ -1042,34 +1112,63 @@ Bochner integral since `Re a > |ℑ b|`:
   `(1 + √s) a`. The theorem is the existence of a holomorphic `G` on `ℂ \ [1, ∞)` equal to the
   series on the unit disc, with 10.22.49 holding with `G` in place of the series
   (`exists_integral_cpow_mul_exp_mul_besselJ`). `G` is unique since `ℂ \ [1, ∞)` is connected.
-  Route: at `a = 1` the left side divided by `(b/2)^ν` is an even holomorphic function of `b` on
-  the strip `|ℑ b| < 1`, which `b ↦ −b²` maps onto `ℂ \ [1, ∞)`; this defines `G`, and
-  homogeneity in `(a, b)` gives the general case.
+  Route, in the variables `u = a + ib`, `v = a − ib`, which range over the product `D` of two
+  open right half-planes, a convex set. Let `F(u, v)` be the left side divided by
+  `(b/2)^ν a^{−μ−ν} Γ(μ + ν)`, with `(b/2)^{−ν} J_ν(bt)` read as the entire even function
+  `(t/2)^ν 𝐅(ν + 1)(−b²t²/4)` of `b` (2.2).
+  - `F` is holomorphic on `D`, by differentiation under the integral sign.
+  - `F(λu, λv) = F(u, v)` for real `λ > 0`, by the substitution `t ↦ t/λ`. Holomorphy then gives
+    the same for complex `λ` with `(λu, λv) ∈ D`, by the identity theorem in `λ`. So
+    `F(u, v) = Φ(u/v)` with `Φ` holomorphic on the slit plane `|ph r| < π`, which `u/v`
+    fills.
+  - Evenness in `b` exchanges `u` and `v`, so `Φ(1/r) = Φ(r)`.
+  - The Möbius map `s = (r − 1)/(r + 1)` takes the slit plane onto
+    `Ω = ℂ \ ((−∞, −1] ∪ [1, ∞))` and `r ↦ 1/r` to `s ↦ −s`. So `Ψ(s) = Φ(r)` is an even
+    holomorphic function on `Ω`, and `−b²/a² = s²`.
+  - An even holomorphic function on `Ω` is `G(s²)` with `G` holomorphic on `{s² : s ∈ Ω}`,
+    which is `ℂ \ [1, ∞)`. Away from `0`, `G(w) = Ψ(√w)` for either root, holomorphic since
+    `s ↦ s²` is locally biholomorphic there. At `w = 0` the singularity is removable.
+  - On the unit disc `G` is the series, by the disc case.
+
+  The surjectivity of `(a, b) ↦ −b²/a²` onto `ℂ \ [1, ∞)` uses complex `a`; with `a = 1` the
+  image is only the parabolic region `Re w < 1 − (Im w)²/4`.
 
 10.22.64 is owned for `n = 0, 1, 2, …`, `Re μ > −n − 1`, `a, b > 0`, as an improper integral:
 `∫₀^∞ J_{μ+2n+1}(at) J_μ(bt) dt` equals
 `b^μ Γ(μ + n + 1)/(a^{μ+1} n!) 𝐅(−n, μ + n + 1; μ + 1; b²/a²)` for `b < a` and `0` for `b > a`
-(`tendsto_integral_besselJ_mul_besselJ`). Here `𝐅` is Mathlib's regularized Gauss function,
+and `(−1)ⁿ/(2a)` for `b = a` (`tendsto_integral_besselJ_mul_besselJ`, the three cases in one
+statement). Here `𝐅` is Mathlib's regularized Gauss function,
 whose series terminates since its first parameter is `−n`
 (`Complex.radius_regularizedGaussHGFunSeries_eq_top_of_left`), so it is a polynomial of degree
-`n` in `b²/a²`, also when `μ + 1` is a nonpositive integer. The case `a = b` is not part of
-DLMF's statement and is not owned. Route: the Mellin–Parseval formula (3.3) with the Mellin
-transforms of `J_{μ+2n+1}(a·)` and `J_μ(b·)` (10.22.43). In the resulting Mellin–Barnes integrand,
+`n` in `b²/a²`, also when `μ + 1` is a nonpositive integer. Route for `b ≠ a`: the
+Mellin–Parseval formula (3.3) with the Mellin transforms of `J_{μ+2n+1}(a·)` and `J_μ(b·)`
+(10.22.43). In the resulting Mellin–Barnes integrand,
 `Γ((μ + 2n + 1 + s)/2)/Γ((μ + 1 + s)/2)` is a polynomial of degree `n` in `s`, and of the poles
 of `Γ((μ + 1 − s)/2)` only `n + 1` survive the zeros of `1/Γ((μ + 2n + 3 − s)/2)`. Closing the
 contour on the side without poles gives `0` (for `b > a`); closing it on the other side gives
-`n + 1` residues, which sum to the polynomial (for `b < a`).
+`n + 1` residues, which sum to the polynomial (for `b < a`). Route for `b = a`: scale to `a = 1`
+and induct on `n`. By 10.6.1, `J_{μ+2n+1} = (2(μ + 2n)/t) J_{μ+2n} − J_{μ+2n−1}`. The integral
+`∫₀^∞ J_{μ+2n}(t) J_μ(t) dt/t` vanishes for `n ≥ 1` and `Re μ > −n`: by the primitive 10.22.6
+(8.1) it is the limit at infinity of the primitive, which by 5.2 is
+`(2/π) sin(nπ)/((μ + 2n)² − μ²) = 0`, and the primitive vanishes at `0+`. So the integral at `n`
+is minus the one at `n − 1`, and the case `n = 0` is 10.22.63 at `b = a`, with value `1/2`. This
+gives `Re μ > −n`; the strip `−n − 1 < Re μ ≤ −n` follows by the identity theorem in `μ`. The
+improper integral is holomorphic in `μ` there: integrate the tail by parts once with 5.2, which
+makes the convergence locally uniform.
 
 **Checks.**
 - 10.22.49 at `μ = 1`, `ν = 0`, `a = 1`, `b = 2`, outside the disc:
   `∫₀^∞ e^{−t} J_0(2t) dt = 5^{−1/2} = 0.44721 35954…`, and `𝐅(½, 1; 1; −4) = 5^{−1/2}`.
 - 10.22.49 at `μ = 1.3`, `ν = 0.7`, `a = 1`, `b = 2.5`: both sides equal `0.21257 29798…`.
 - 10.22.49 at `b → 0`: both sides are `∼ (b/2)^ν Γ(μ + ν)/(Γ(ν + 1) a^{μ+ν})`.
-- 10.22.64 at `μ = 0`, `n = 0`: `∫₀^∞ J_1(at) J_0(bt) dt` is `1/a` for `b < a` and `0` for
-  `b > a`; at `a = b` the integral is `1/(2a)`, which is why that case is excluded.
+- 10.22.64 at `μ = 0`, `n = 0`: `∫₀^∞ J_1(at) J_0(bt) dt` is `1/a` for `b < a`, `1/(2a)` for
+  `b = a` and `0` for `b > a`.
+- At `b = a` the value `(−1)ⁿ/(2a)` is the mean of the one-sided limits `(−1)ⁿ/a` and `0`: by
+  Chu–Vandermonde `𝐅(−n, μ + n + 1; μ + 1; 1) = (−1)ⁿ n!/Γ(μ + n + 1)`. Numerically,
+  `∫₀^∞ J_{5/2}(t) J_{1/2}(t) dt = −½` and `∫₀^∞ J_{6.3}(t) J_{1.3}(t) dt = ½`.
 - 10.22.64 at `μ = ½`, `n = 1`, `a = 2`, `b = 1`: both sides equal `0.30935 92167…`.
 
-*Needs:* 8.1, 5.2, 3.3; for 10.22.49 and 10.22.64, 2.2 and Mathlib
+*Needs:* 8.1, 5.2, 3.3, 1.4; for 10.22.49 and 10.22.64, 2.2 and Mathlib
 `Complex.regularizedGaussHGFun`.
 
 ### 8.3 Triple products
@@ -1169,9 +1268,12 @@ DLMF 10.54.1–10.54.5, 10.55.1 and 10.56.1–10.56.5. 10.54.2–10.54.3 use `P_
 
 DLMF 10.57.1, 10.58.1–10.58.2, 10.59.1 and 10.60.1–10.60.14, with `P_n` as in 9.3 and `Si` from
 SpecialFunctionsEiLiErfIncompleteGamma in 10.60.11. In particular the plane-wave expansion
-`e^{iz cos α} = ∑ (2n + 1) iⁿ 𝗃_n(z) P_n(cos α)` (10.60.7; `hasSum_planeWave`).
+`e^{iz cos α} = ∑ (2n + 1) iⁿ 𝗃_n(z) P_n(cos α)` (10.60.7; `hasSum_planeWave`). 10.59.1 is
+10.22.64 (8.2): by parity it is `2∫₀^∞ cos(bt) 𝗃_n(t) dt` for even `n` and
+`2i∫₀^∞ sin(bt) 𝗃_n(t) dt` for odd `n`, with `b ≥ 0`. With `𝗃_n(t) = (π/(2t))^{1/2} J_{n+½}(t)` and `cos`, `sin` as
+`J_{∓½}`, this is 10.22.64 at `μ = ∓½` and `a = 1`, and the cases `b = ±1` are its case `b = a`.
 
-*Needs:* 9.1–9.3, 7.1, 2.4.
+*Needs:* 9.1–9.3, 7.1, 2.4, 8.2.
 
 ### Examples
 
@@ -1377,7 +1479,8 @@ counterparts; the mathematical targets and dependencies are specified by the lay
 | 7 | the files for DLMF §§10.21, 10.42 |
 | 8 | the files for DLMF §§10.22–10.23, 10.43–10.44 |
 | 2.5 | `DLMF/SphericalHarmonics/BesselAddition.lean` (10.23.8 for `J`, `Re ν > 0`, real arguments) |
-| 9–10 | the files for DLMF §§10.47–10.71 |
+| 9 | `Bessel/Basic` (`sphericalJ`, `sphericalI`), `Bessel/SphericalSeriesTools`, `Bessel/SphericalProductTools` |
+| 10 | none: the Kelvin functions of DLMF §§10.61–10.71 are new here |
 
 ## References
 

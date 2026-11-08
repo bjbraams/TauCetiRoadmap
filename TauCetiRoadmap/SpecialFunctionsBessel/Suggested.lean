@@ -414,6 +414,32 @@ theorem isBigO_besselI_debye (N : ℕ) :
         (√(2 * π * q.1) * (1 + q.2 ^ 2) ^ (1 / 4 : ℝ)) * q.1 ^ (-(N : ℝ)) := by
   sorry
 
+/-- DLMF 10.41.12 on `(0, ∞)`: for fixed `ν > 0` and `ℓ ≥ 1`, as `z → ∞`, the remainder is
+`O(z^{−ℓ})` inside the bracket (DLMF §10.41(iv)). -/
+theorem isBigO_besselI_debye_atTop {ν : ℝ} (hν : 0 < ν) {ℓ : ℕ} (hℓ : 1 ≤ ℓ) :
+    (fun z : ℝ =>
+        _root_.Real.besselI ν (ν * z) -
+          Real.exp (ν * (√(1 + z ^ 2) + Real.log (z / (1 + √(1 + z ^ 2))))) /
+            (√(2 * π * ν) * (1 + z ^ 2) ^ (1 / 4 : ℝ)) *
+            ∑ k ∈ Finset.range ℓ, debyeU k (1 / √(1 + z ^ 2)) / ν ^ k)
+      =O[atTop]
+      fun z => Real.exp (ν * (√(1 + z ^ 2) + Real.log (z / (1 + √(1 + z ^ 2))))) /
+        (1 + z ^ 2) ^ (1 / 4 : ℝ) * z ^ (-(ℓ : ℝ)) := by
+  sorry
+
+/-- DLMF 10.41.13 on `(0, ∞)`: for fixed `ν > 0` and `ℓ ≥ 1`, as `z → ∞`, the remainder is
+`O(z^{−ℓ})` inside the bracket (DLMF §10.41(iv)). -/
+theorem isBigO_besselK_debye_atTop {ν : ℝ} (hν : 0 < ν) {ℓ : ℕ} (hℓ : 1 ≤ ℓ) :
+    (fun z : ℝ =>
+        besselK ν (ν * z) -
+          √(π / (2 * ν)) * Real.exp (-(ν * (√(1 + z ^ 2) + Real.log (z / (1 + √(1 + z ^ 2)))))) /
+            (1 + z ^ 2) ^ (1 / 4 : ℝ) *
+            ∑ k ∈ Finset.range ℓ, (-1) ^ k * debyeU k (1 / √(1 + z ^ 2)) / ν ^ k)
+      =O[atTop]
+      fun z => Real.exp (-(ν * (√(1 + z ^ 2) + Real.log (z / (1 + √(1 + z ^ 2)))))) /
+        (1 + z ^ 2) ^ (1 / 4 : ℝ) * z ^ (-(ℓ : ℝ)) := by
+  sorry
+
 /-! ### Layer 7: zeros -/
 
 /-- The positive zeros of `J_ν`, `ν > −1`, are simple, increasing in `m`, and all enumerated. -/
@@ -488,16 +514,16 @@ theorem exists_integral_cpow_mul_exp_mul_besselJ {μ ν : ℂ} (hμν : 0 < (μ 
   sorry
 
 /-- DLMF 10.22.64, a Weber–Schafheitlin integral whose Gauss function is the polynomial
-`𝐅(−n, μ + n + 1; μ + 1; ·)`, as an improper integral, for `Re μ > −n − 1`, `a, b > 0` and
-`a ≠ b`. -/
+`𝐅(−n, μ + n + 1; μ + 1; ·)`, as an improper integral, for `Re μ > −n − 1` and `a, b > 0`,
+with its three cases `b < a`, `b = a` and `b > a`. -/
 theorem tendsto_integral_besselJ_mul_besselJ {μ : ℂ} {n : ℕ} (hμ : -(n : ℝ) - 1 < μ.re)
-    {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : a ≠ b) :
+    {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     Tendsto (fun R => ∫ t in (0 : ℝ)..R,
         besselJ (μ + 2 * n + 1) ((a * t : ℝ) : ℂ) * besselJ μ ((b * t : ℝ) : ℂ)) atTop
       (𝓝 (if b < a then
         (b : ℂ) ^ μ * Gamma (μ + n + 1) / ((a : ℂ) ^ (μ + 1) * n !) *
           Complex.regularizedGaussHGFun (-n) (μ + n + 1) (μ + 1) ((b / a : ℝ) ^ 2 : ℝ)
-        else 0)) := by
+        else if b = a then (-1) ^ n / (2 * a) else 0)) := by
   sorry
 
 end Complex
