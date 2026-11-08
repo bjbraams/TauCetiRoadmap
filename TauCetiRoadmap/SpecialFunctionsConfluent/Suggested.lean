@@ -149,6 +149,10 @@ theorem kummerU_kummer_equation (a b : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     z * deriv (deriv (kummerU a b)) z + (b - z) * deriv (kummerU a b) z - a * kummerU a b z =
       0 := sorry
 
+/-- **1.3** `𝐌` at a nonpositive integer denominator parameter (DLMF 13.2.5). -/
+theorem regularizedHGFun_neg_nat (a : ℂ) (n : ℕ) (z : ℂ) :
+    𝐌(a, -(n : ℂ)) z = poch(a, n + 1) * z ^ (n + 1) * 𝐌(a + n + 1, (n : ℂ) + 2) z := sorry
+
 /-- **1.3** The polynomial case `U(−m, b, z)` (DLMF 13.2.7), for every `b`. -/
 theorem kummerU_neg_nat (m : ℕ) (b : ℂ) {z : ℂ} (hz : z ≠ 0) :
     kummerU (-m) b z =
@@ -255,10 +259,11 @@ theorem kummerU_half_half_sq {x : ℝ} (hx : 0 < x) :
     kummerU (1 / 2) (1 / 2) ((x : ℂ) ^ 2) =
       (Real.sqrt π : ℂ) * cexp ((x : ℂ) ^ 2) * (TauCeti.Real.erfc x : ℂ) := sorry
 
-/-- **5.2** The lower incomplete Gamma function (DLMF 13.6.5) at real argument. -/
-theorem regularizedHGFun_self_add_one_neg {s x : ℝ} (hs : 0 < s) (hx : 0 < x) :
-    Gamma ((s : ℂ) + 1) * 𝐌((s : ℂ), (s : ℂ) + 1) (-(x : ℂ)) =
-      ((s * x ^ (-s) * TauCeti.lowerIncompleteGamma s x : ℝ) : ℂ) := sorry
+/-- **5.2** The upper incomplete Gamma function (DLMF 13.6.6, `U(a, a, z) = e^z Γ(1 − a, z)`) at
+real argument, with `Γ(s, x) = Γ(s) − γ(s, x)` for `s > 0`. -/
+theorem kummerU_one_sub_one_sub {s x : ℝ} (hs : 0 < s) (hx : 0 < x) :
+    kummerU (1 - s) (1 - s) x =
+      cexp x * ((Real.Gamma s - TauCeti.lowerIncompleteGamma s x : ℝ) : ℂ) := sorry
 
 /-- **5.2** Airy's function (DLMF 13.6.11). -/
 theorem kummerU_airyAi {z : ℂ} (hz : z ≠ 0) (harg : |arg z| < 2 * π / 3) :
@@ -371,6 +376,7 @@ theorem parabolicCylinderU_eq_whittakerW (a : ℂ) {z : ℂ} (hz : 0 < z.re) :
 #check @_root_.Complex.regularizedHGFun_zero_zero
 #check @_root_.Complex.slitPlane
 #check @_root_.Polynomial.hermite
+#check @_root_.Real.Gamma
 #check @_root_.Real.eulerMascheroniConstant
 #check @_root_.TauCeti.Real.erf
 #check @_root_.TauCeti.Real.erfc

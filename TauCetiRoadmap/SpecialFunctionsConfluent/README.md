@@ -120,7 +120,16 @@ not targets; the targets are the remaining cases. The inputs are:
 - 13.2.1 for `𝐌`, Kummer's transformation 13.2.39 and 13.3.15 divided by `Γ(b)`
   (SpecialFunctionsParabolicCylinder §§1.2–1.4);
 - `𝐌(a, b, z)` entire in `a` and in `b` (SpecialFunctionsParabolicCylinder §1.5);
-- `𝐌(0, 0, z) = e^z` (Mathlib `Complex.regularizedHGFun_zero_zero`).
+- `₀F₀ = exp` (Mathlib `Complex.regularizedHGFun_zero_zero`, in which both parameter multisets are
+  empty), with its consequences `𝐌(a, a, z) = Γ(a)⁻¹ e^z` for every `a` and `𝐌(0, b, z) = Γ(b)⁻¹`
+  (the examples of [SpecialFunctionsParabolicCylinder Layer 1](../SpecialFunctionsParabolicCylinder/README.md#layer-1-the-regularized-kummer-function)):
+  these are 13.6.1 and the `M` half of 13.6.3, since `M = Γ(b) 𝐌` where `M` exists;
+- 13.6.5: its first equality is 13.2.39 at `b = a + 1`, and its second is DLMF 8.5.1,
+  `γ(a, z) = a⁻¹ z^a Γ(a + 1) 𝐌(a, a + 1, −z)` for `a ∉ −ℕ`
+  ([SpecialFunctionsEiLiErfIncompleteGamma §2.2](../SpecialFunctionsEiLiErfIncompleteGamma/README.md#22-kummer-representations));
+- 13.6.7, which is DLMF 7.11.4
+  ([SpecialFunctionsEiLiErfIncompleteGamma §11.4](../SpecialFunctionsEiLiErfIncompleteGamma/README.md#114-series-derivatives-and-hypergeometric-forms))
+  with `M(½, 3/2, ·) = Γ(3/2) 𝐌(½, 3/2, ·)`.
 
 13.6.9 and 13.6.10 are DLMF 10.39.5 and 10.39.6 rearranged; 10.39.5 is a target of
 SpecialFunctionsBessel (its 4.3) and is consumed for 13.6.9, and 10.39.6 is a target here (10.2).
@@ -330,7 +339,7 @@ The following are consumed with the hypotheses and conventions stated there.
   `TauCeti.Real.erfc` (`TauCeti/Analysis/SpecialFunctions/Erf.lean`) and
   `TauCeti.lowerIncompleteGamma` (`TauCeti/Analysis/SpecialFunctions/IncompleteGamma.lean`), the
   real restrictions of the functions of SpecialFunctionsEiLiErfIncompleteGamma, for the real forms
-  of 13.6.5 and 13.6.7–13.6.8 in 5.2.
+  of 13.6.6 and 13.6.8 in 5.2.
 - **Residues.** `TauCeti.Contour.residue` and the residue theorem
   (`TauCeti/Analysis/Contour/Residue/`, from ContourIntegration), for the separating contours of
   4.3 and 4.4.
@@ -386,7 +395,7 @@ each layer are statements to prove, and they test the conventions on explicit va
   `𝐌(a − n + 1, 2 − n, ·)`, with `e^{(1−n)w} e^{(n−1)w} = 1`; for `n ≤ 0` by 13.2.5 for
   `𝐌(a, n, ·)`; and at `n = 1` the two terms coincide;
 - `(a, b, w) ↦ kummerULog a b w` is holomorphic on `ℂ × ℂ × ℂ` (`differentiable_kummerULog`),
-  and the integer case is the limit of the non-integer case (`tendsto_kummerULog_int`);
+  and the integer case is the limit of the non-integer case (`tendsto_kummerULog_intCast`);
 - `kummerU a b` is holomorphic on the slit plane (`analyticOnNhd_kummerU`);
 - `U` solves Kummer's equation 13.2.1 on the slit plane (`kummerU_kummer_equation`), and
   `w ↦ kummerULog a b w` solves the same equation transported to `z = e^w`, which is
@@ -681,21 +690,26 @@ DLMF 13.5.1–13.5.4 and 13.17.1–13.17.4. The fraction 13.5.1 for
 for `|ph z| < π` where `U(a, b − 1, z) ≠ 0`; 13.17.1–13.17.4 likewise, with DLMF's parameter
 hypotheses, such as `μ + ½ ± (κ + 1) ∉ {−1, −2, …}` for 13.17.3. The partial numerators divide
 by the shifted denominators `(b + 2n)(b + 2n + 1)` and `(2μ + 2n)(2μ + 2n + 1)`, so the parameter
-exclusions are needed even where the left side is defined. "Converges to the meromorphic function" is stated as
-convergence of the convergents at each point where the left side is defined and finite. The proof
-is Pincherle's theorem for the contiguous relations of 3.1, with the minimal solutions identified
-by bounding the ratios of consecutive terms through the integrals 13.4.1 and 13.4.4 (Gautschi
-1967), and holomorphy in the parameters for the remaining parameters.
+exclusions are needed even where the left side is defined. "Converges to the meromorphic function"
+is stated as convergence of the convergents at each point where the left side is defined and finite.
+The proof is Pincherle's theorem for the contiguous relations of 3.1, with the minimal solutions
+identified by bounding the ratios of consecutive terms through the integrals 13.4.1 and 13.4.4
+(Gautschi 1967), and holomorphy in the parameters for the remaining parameters.
 
 *Needs:* 3.1, 4.1; SpecialFunctionsEiLiErfIncompleteGamma §4.1.
 
 ### 5.2 Kummer functions
 
 DLMF 13.6.1–13.6.18 with 13.6.11_1–13.6.11_2, and 13.6.21 in the terminating cases:
-- elementary functions 13.6.1–13.6.4;
-- incomplete Gamma and error functions 13.6.5–13.6.8 through SpecialFunctionsEiLiErfIncompleteGamma,
-  and at real argument through Tau Ceti's `TauCeti.lowerIncompleteGamma` and `TauCeti.Real.erfc`:
-  for `x > 0`, `U(½, ½, x²) = √π e^{x²} erfc x` (`kummerU_half_half_sq`);
+- elementary functions: 13.6.2 for every `z`, and 13.6.4 and the `U` half `U(0, b, z) = 1` of
+  13.6.3 for `z ∈ slitPlane`; 13.6.1 and the `M` half of 13.6.3 are inputs;
+- incomplete Gamma and error functions: 13.6.6 for `z ∈ slitPlane` and 13.6.8 for `Re z > 0`,
+  through SpecialFunctionsEiLiErfIncompleteGamma; 13.6.5 and 13.6.7 are inputs. At real argument,
+  through Tau Ceti's `TauCeti.lowerIncompleteGamma` and `TauCeti.Real.erfc`:
+  `U(1 − s, 1 − s, x) = e^x (Γ(s) − γ(s, x))` for `s, x > 0` (`kummerU_one_sub_one_sub`) and
+  `U(½, ½, x²) = √π e^{x²} erfc x` for `x > 0` (`kummerU_half_half_sq`). 13.6.6 and 13.6.8 are
+  DLMF 8.5.3, 8.19.16 and 7.11.5 rearranged; they are proved here, and 10.1 restates them in the
+  notation of Chapters 7 and 8;
 - modified Bessel functions 13.6.9–13.6.10 and 13.6.11_1–13.6.11_2 for `z ∈ slitPlane`, and Airy's
   function 13.6.11 for `z ≠ 0`, `|ph z| < 2π/3` (`kummerU_airyAi`);
 - Weber's function 13.6.12–13.6.15 for `Re z > 0` (`kummerU_parabolicCylinderU`);
@@ -714,7 +728,9 @@ SpecialFunctionsAiry; SpecialFunctionsParabolicCylinder.
 DLMF 13.18.1–13.18.16: elementary functions 13.18.1–13.18.3, incomplete Gamma and error functions
 13.18.4–13.18.7, modified Bessel and Airy functions 13.18.8–13.18.10
 (`whittakerW_zero_eq_besselK` for 13.18.9), Weber's function 13.18.11–13.18.13 and Hermite
-polynomials 13.18.14–13.18.16, with the domains of 5.2 transported by 13.14.2–13.14.3.
+polynomials 13.18.14–13.18.16, with the domains of 5.2 transported by 13.14.2–13.14.3. 13.18.4
+and 13.18.6 come from the inputs 13.6.5 and 13.6.7 by 13.14.2, and 13.18.5 and 13.18.7 from 13.6.6
+and 13.6.8 by 13.14.3; they are targets here because the Whittaker functions are.
 
 *Needs:* 1.5, 5.2.
 
@@ -785,16 +801,27 @@ Layers 1–4; AsymptoticExpansions Layers 1, 4 and 10.
 DLMF §13.9(i) without 13.9.8–13.9.10:
 - for `a, b − a ∉ {0, −1, …}`, `M(a, b, ·)` has infinitely many complex zeros; for real `a`, `b`
   the number of real zeros is finite; all zeros away from `0` are simple;
-- the counts 13.9.1–13.9.6 of positive zeros `p(a, b)` for real `a`, `b`, and 13.9.7 for the
-  negative zeros, `n(a, b) = p(b − a, b)`, by 13.2.39;
+- the counts 13.9.1–13.9.6 of positive zeros `p(a, b)` for real `a`, `b`, with the corrected
+  hypotheses below, and 13.9.7 for the negative zeros, `n(a, b) = p(b − a, b)`, by 13.2.39;
 - the zero-free parabolic regions `P_α = {x + iy | y² ≤ 4α(x + α)}` of the paragraph after 13.9.9,
   for the three parameter ranges stated there, and the same for the partial sums of 13.2.2;
 - for fixed `a`, `z`, `M(a, b, z)` has finitely many `b`-zeros.
 
-The counts 13.9.1 and 13.9.2 are stated for `b > 0` (`card_pos_zeros_regularizedHGFun`). At
+The counts 13.9.1 and 13.9.2 are stated for `b > 0` (`ncard_pos_zeros_regularizedHGFun_of_neg`,
+`regularizedHGFun_ne_zero_of_nonneg`); DLMF prints `b ≥ 0`. At
 `b = 0`, where `M(a, 0, x)` is undefined, `𝐌(a, 0, x) = a x 𝐌(a + 1, 2, x)` has one positive zero
 fewer than 13.9.1 gives when `a < 0`: as `b ↓ 0` the smallest positive zero of `M(a, b, ·)` tends
 to `0`. 13.9.4–13.9.6 have `b < 0` and are stated for `b ∉ ℤ`.
+
+DLMF (Release 1.2.8) prints 13.9.3 and 13.9.4 for `a ≥ 0` and 13.9.6 for every `a` with
+`⌈−b⌉ > ⌈−a⌉ > 0`. Each fails on part of that region, so the targets are:
+- 13.9.3 and 13.9.4 for `a > 0`. At `a = 0`, `M(0, b, x) = 1` has no zeros, while 13.9.3 at
+  `b = −1/2` and 13.9.4 at `b = −5/2` give `1`;
+- 13.9.6 for `a ∉ {−1, −2, …}`. At `a = −1`, `b = −3/2` it gives `1`, but
+  `M(−1, −3/2, x) = 1 + 2x/3` has no positive zero. The NIST draft of §13.9 dated 2026-11-06 adds
+  this hypothesis; it keeps `a ≥ 0` in 13.9.3 and 13.9.4;
+- 13.9.7 with the same exclusions on the pair `(b − a, b)`. At `a = b = −1/2` and at `a = −1/2`,
+  `b = −3/2` the printed value is `1`, and there are no negative zeros.
 
 The proof counts sign changes through Sturm comparison on the self-adjoint form
 `(x^b e^{−x} w′)′ = a x^{b−1} e^{−x} w` and continuity of the zeros in the parameters, with the
@@ -803,6 +830,9 @@ polynomial cases `a = −n` (Laguerre) as base cases.
 **Checks.**
 - `M(−0.5, 0.01, ·)` has one positive zero, at `x = 0.01990 14758…`, and `𝐌(−0.5, 0, ·)` has
   none.
+- On the grid `a ∈ {−5.5, −5.25, …, 3}`, `b < 0` non-integer with `b ≥ −5.5`, the corrected counts
+  13.9.3–13.9.6 agree with a sign-change count of `M(a, b, ·)` on `(0, 80]`; the printed ones
+  fail only at `a = 0` (13.9.3, 13.9.4) and at negative integer `a` (13.9.6).
 
 *Needs:* Layers 1–2, 6.
 
