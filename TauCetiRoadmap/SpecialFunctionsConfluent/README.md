@@ -60,8 +60,10 @@ irregular singularities. Other functions are consumed as follows:
   [SpecialFunctionsBessel](../SpecialFunctionsBessel/README.md).
 
 This roadmap builds the removable singularity in `b` behind the definition of `U` at integer `b`,
-the logarithmic coordinate on which `U` and `W_{κ,μ}` are entire, the loop contours of §13.4(ii)
-and the coefficients of the Bessel-series expansions 13.11.3 and 13.24.2.
+the logarithmic coordinate on which `U` and `W_{κ,μ}` are entire, the loop contours of §13.4(ii),
+the coefficients of the Bessel-series expansions 13.11.3 and 13.24.2, and the zero-counting tools
+of Layer 7: Sturm comparison, continuity of zeros in the parameters and the positive zeros of the
+polynomials `M(−n, b, ·)`.
 
 Suggested home: `TauCeti/Analysis/SpecialFunctions/Confluent/`, beside Tau Ceti's
 `TauCeti/Analysis/SpecialFunctions/RegularizedHypergeometric.lean`, which this roadmap extends.
