@@ -182,6 +182,33 @@ Tau Ceti nor a consumed roadmap provides:
 
 See the last section for these.
 
+**Coordination with other roadmaps.** This roadmap owns the Bessel function results that are not
+yet in Mathlib or Tau Ceti. Three open roadmap pull requests specify some of them for their own
+use:
+- AnalyticNumberTheoryPartI
+  ([#1126](https://github.com/TauCetiProject/TauCetiRoadmap/pull/1126)), §2.1a: a `besselK` for
+  complex order and real `x > 0` by the integral 10.32.9, with 10.27.3, holomorphy in `ν`,
+  Bessel's equation, positivity, decay and `K_{1/2}`;
+- the same roadmap, §3.23b: a series and recurrence API on `Complex.besselJ`, a `besselY` on
+  `Re z > 0` by Schläfli's integral 10.9.7, and remainder bounds for 10.40.2 at real argument;
+- AutomorphicSpectralTheory
+  ([#925](https://github.com/TauCetiProject/TauCetiRoadmap/pull/925)), §0.25: `I_ν` for real
+  argument by the regularized `₀F₁` series, as in 1.7.
+
+AutomorphicLFunctionsAndLocalFactors
+([#924](https://github.com/TauCetiProject/TauCetiRoadmap/pull/924)), AL.0.5, consumes the
+`besselK` of #1126. Each of these results is a target here, on the slit plane and for complex
+order:
+- that `besselK` is `Complex.besselK` at `z = x > 0`, which is `besselK_eq_integral` (10.32.9,
+  3.1);
+- that `besselY` is `Complex.besselY` on `Re z > 0`, which is `besselY_eq_schlafli` (10.9.7,
+  3.1);
+- the `J` API is 1.4 and 2.2, the remainder bounds are 5.3, and `I_ν` is 1.7.
+
+Those roadmaps should cite these targets for the Bessel results in place of their own
+specifications. This roadmap keeps the ownership whichever merges first, since a roadmap does
+not put a result into Tau Ceti, and the agreement targets keep the specifications compatible.
+
 **The boundary in one sentence:** this roadmap owns `Y_ν`, `H⁽¹⁾_ν`, `H⁽²⁾_ν`, `I_ν`, `K_ν`, the
 spherical and Kelvin functions and everything in DLMF Chapter 10 stated through them and
 functions that Mathlib, Tau Ceti or a consumed roadmap defines, on the principal sheet, together
@@ -696,7 +723,8 @@ Layer 1; Mathlib's digamma and Euler–Mascheroni constant.
 
 DLMF 10.9.1–10.9.16 and 10.32.1–10.32.12, with the conditions stated there. In particular
 Bessel's integral `J_n(z) = π⁻¹ ∫₀^π cos(z sin θ − nθ) dθ` (10.9.2; `besselJ_int_eq_integral`),
-Poisson's integral 10.9.4, Schläfli's integrals 10.9.6–10.9.7, the Mehler–Sonine integrals
+Poisson's integral 10.9.4, Schläfli's integrals 10.9.6–10.9.7 (10.9.7 for `Re z > 0`;
+`besselY_eq_schlafli`), the Mehler–Sonine integrals
 10.9.8–10.9.12 as improper integrals, and `K_ν(z) = ∫₀^∞ e^{−z cosh t} cosh(νt) dt` for
 `|ph z| < π/2` (10.32.9; `besselK_eq_integral`).
 
@@ -1270,7 +1298,8 @@ DLMF 10.57.1, 10.58.1–10.58.2, 10.59.1 and 10.60.1–10.60.14, with `P_n` as i
 SpecialFunctionsEiLiErfIncompleteGamma in 10.60.11. In particular the plane-wave expansion
 `e^{iz cos α} = ∑ (2n + 1) iⁿ 𝗃_n(z) P_n(cos α)` (10.60.7; `hasSum_planeWave`). 10.59.1 is
 10.22.64 (8.2): by parity it is `2∫₀^∞ cos(bt) 𝗃_n(t) dt` for even `n` and
-`2i∫₀^∞ sin(bt) 𝗃_n(t) dt` for odd `n`, with `b ≥ 0`. With `𝗃_n(t) = (π/(2t))^{1/2} J_{n+½}(t)` and `cos`, `sin` as
+`2i∫₀^∞ sin(bt) 𝗃_n(t) dt` for odd `n`, with `b ≥ 0`. With
+`𝗃_n(t) = (π/(2t))^{1/2} J_{n+½}(t)` and `cos`, `sin` as
 `J_{∓½}`, this is 10.22.64 at `μ = ∓½` and `a = 1`, and the cases `b = ±1` are its case `b = a`.
 
 *Needs:* 9.1–9.3, 7.1, 2.4, 8.2.

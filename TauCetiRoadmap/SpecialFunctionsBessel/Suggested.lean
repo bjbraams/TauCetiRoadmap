@@ -338,6 +338,14 @@ theorem besselK_eq_integral (ν : ℂ) {z : ℂ} (hz : |arg z| < π / 2) (hz₀ 
     besselK ν z = ∫ t in Ioi (0 : ℝ), cexp (-z * Real.cosh t) * Complex.cosh (ν * t) := by
   sorry
 
+/-- DLMF 10.9.7, Schläfli's integral for `Y_ν`, for complex `ν` and `Re z > 0`. -/
+theorem besselY_eq_schlafli (ν : ℂ) {z : ℂ} (hz : 0 < z.re) :
+    besselY ν z =
+      (π : ℂ)⁻¹ * ∫ θ in (0 : ℝ)..π, Complex.sin (z * Real.sin θ - ν * θ) -
+        (π : ℂ)⁻¹ * ∫ t in Ioi (0 : ℝ),
+          (cexp (ν * t) + cexp (-(ν * t)) * Complex.cos (ν * π)) * cexp (-(z * Real.sinh t)) := by
+  sorry
+
 /-- DLMF 10.9.30, Nicholson's formula, for `Re z > 0`. -/
 theorem besselJ_sq_add_besselY_sq (ν : ℂ) {z : ℂ} (hz : 0 < z.re) :
     besselJ ν z ^ 2 + besselY ν z ^ 2 =
