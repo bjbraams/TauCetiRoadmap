@@ -352,7 +352,7 @@ theorem besselJ_one_half {z : ℂ} (hz : z ∈ slitPlane) :
     besselJ (1 / 2) z = (2 / (π * z)) ^ (1 / 2 : ℂ) * Complex.sin z := by
   sorry
 
-/-- DLMF 10.16.5 with the lower signs, through Olver's `𝐌`. -/
+/-- DLMF 10.16.5 with the upper signs (`e^{−iz}`, `+2iz`), through Olver's `𝐌`. -/
 theorem besselJ_eq_kummer {ν : ℂ} (hν : ∀ n : ℕ, 2 * ν + 1 ≠ -n) {z : ℂ} (hz : z ∈ slitPlane) :
     besselJ ν z = (z / 2) ^ ν * cexp (-(I * z)) * (Gamma (2 * ν + 1) / Gamma (ν + 1)) *
       𝐌(ν + 1 / 2, 2 * ν + 1) (2 * I * z) := by
@@ -379,8 +379,9 @@ end Complex
 
 namespace Real
 
-/-- DLMF 10.14.1, `|J_ν(x)| ≤ 1` for `ν ≥ 0`. -/
-theorem abs_besselJ_le_one {ν : ℝ} (hν : 0 ≤ ν) (x : ℝ) : |besselJ ν x| ≤ 1 := by
+/-- DLMF 10.14.1, `|J_ν(x)| ≤ 1` for `ν ≥ 0` and real `x`, with the complex modulus of the
+principal value. -/
+theorem norm_besselJ_le_one {ν : ℝ} (hν : 0 ≤ ν) (x : ℝ) : ‖Complex.besselJ ν x‖ ≤ 1 := by
   sorry
 
 /-- DLMF 10.18.4 and 10.18.8: `J_ν = M_ν cos θ_ν`, `Y_ν = M_ν sin θ_ν` and
@@ -415,8 +416,8 @@ theorem isBigO_besselI_debye (N : ℕ) :
 
 /-! ### Layer 7: zeros -/
 
-/-- The positive zeros of `J_ν`, `ν ≥ 0`, are simple, increasing in `m`, and all enumerated. -/
-theorem besselJZero_spec {ν : ℝ} (hν : 0 ≤ ν) :
+/-- The positive zeros of `J_ν`, `ν > −1`, are simple, increasing in `m`, and all enumerated. -/
+theorem besselJZero_spec {ν : ℝ} (hν : -1 < ν) :
     (∀ m, 1 ≤ m → 0 < besselJZero ν m ∧ besselJ ν (besselJZero ν m) = 0 ∧
         deriv (besselJ ν) (besselJZero ν m) ≠ 0 ∧ besselJZero ν m < besselJZero ν (m + 1)) ∧
       ∀ x, 0 < x → besselJ ν x = 0 → ∃ m, 1 ≤ m ∧ x = besselJZero ν m := by
@@ -440,8 +441,8 @@ theorem isBigO_besselJZero_mcmahon {ν : ℝ} (hν : 0 ≤ ν) :
       =O[atTop] fun m => ((m + ν / 2 - 1 / 4) * π) ^ (-3 : ℤ) := by
   sorry
 
-/-- DLMF 10.22.37, the orthogonality of the Fourier–Bessel system, for `ν ≥ 0`. -/
-theorem integral_besselJ_mul_besselJZero {ν : ℝ} (hν : 0 ≤ ν) {l m : ℕ} (hl : 1 ≤ l)
+/-- DLMF 10.22.37, the orthogonality of the Fourier–Bessel system, for `ν > −1`. -/
+theorem integral_besselJ_mul_besselJZero {ν : ℝ} (hν : -1 < ν) {l m : ℕ} (hl : 1 ≤ l)
     (hm : 1 ≤ m) :
     ∫ t in (0 : ℝ)..1, t * besselJ ν (besselJZero ν l * t) * besselJ ν (besselJZero ν m * t) =
       if l = m then deriv (besselJ ν) (besselJZero ν l) ^ 2 / 2 else 0 := by
@@ -585,7 +586,10 @@ end Complex
 #check @_root_.Complex.arg
 #check @_root_.Complex.besselJ
 #check @_root_.Complex.besselJ_def
+#check @_root_.Complex.besselJ_int_neg
 #check @_root_.Complex.besselJ_neg_int
+#check @_root_.Complex.even_besselJ
+#check @_root_.Complex.odd_besselJ
 #check @_root_.Complex.besselJ_zero
 #check @_root_.Complex.betaIntegral
 #check @_root_.Complex.cpow
@@ -603,6 +607,9 @@ end Complex
 #check @_root_.Real.besselI_def
 #check @_root_.Real.besselI_eq_rpow_mul
 #check @_root_.Real.besselI_pos
+#check @_root_.Real.besselI_sub_besselI
+#check @_root_.Real.besselI_zero
+#check @_root_.Real.tendsto_rpow_neg_mul_besselI_nhdsGT_zero
 #check @_root_.Real.eulerMascheroniConstant
 #check @_root_.Real.hasDerivAt_besselI
 #check @_root_.Real.hasSum_besselI

@@ -40,7 +40,9 @@ groups: material planned for follow-up roadmaps, chiefly the Airy-type uniform e
 §10.20 and what rests on them and the formulas through Struve, Whittaker, Legendre and Gauss
 functions, which belong with roadmaps for DLMF Chapters 11 and 13–15; and material deferred
 without a planned roadmap, such as imaginary order, complex zeros, exponentially improved
-expansions, the Hankel and Kontorovich–Lebedev transforms and the numerics of §§10.72–10.75.
+expansions, the Hankel and Kontorovich–Lebedev transforms and the numerics of §§10.72–10.75;
+the notation, graphs, approximations and software sections (§§10.1, 10.3, 10.26, 10.48, 10.62,
+10.76, 10.77) have nothing to formalize.
 
 The general asymptotic and contour tools are consumed from
 [AsymptoticExpansions](../AsymptoticExpansions/README.md) (DLMF Chapter 2): the expansion API,
@@ -111,6 +113,27 @@ specified in the layers:
 | 9.6.2–9.6.9 (`K`, `H` and complex `I` forms), 9.6.15–9.6.20, 9.8.9–9.8.12, 9.12.22–9.12.23, 9.13.2 and 9.13.4 (`K` forms) | Airy relations (11.1). |
 | 12.7.8–12.7.11 | Parabolic cylinder relations (11.2). |
 | 6.7.15–6.7.16, 6.10.4–6.10.8, 7.6.8–7.6.11, 8.6.6, 8.7.4–8.7.5, 8.21.16–8.21.17 | Relations to the functions of Chapters 6–8 (11.3). |
+
+Cases of these formulas that Mathlib or Tau Ceti already proves are inputs, not targets; the
+targets are the remaining cases. The inputs are:
+- DLMF 10.2.2, the definition of `J_ν` (Mathlib `Complex.besselJ_def`).
+- The `J` half of 10.4.1, `J_{−n} = (−1)ⁿ J_n` (Mathlib `Complex.besselJ_neg_int`); the `Y`
+  half is a target.
+- The first identity of 10.6.1 for `J`, `2ν J_ν = z J_{ν−1} + z J_{ν+1}` (Mathlib
+  `Complex.two_mul_self_mul_besselJ`); the derivative identity, and both for `Y`, `H⁽¹⁾`, `H⁽²⁾`,
+  are targets.
+- 10.11.1 at integer order and `m = ±1`, `J_n(−z) = (−1)ⁿ J_n(z)` (Mathlib
+  `Complex.besselJ_int_neg`, `Complex.odd_besselJ`, `Complex.even_besselJ`).
+- For real `ν` and real `x`, the restriction of `I_ν` to `(0, ∞)` with its series (10.25.2;
+  Tau Ceti `Real.besselI_eq_rpow_mul`, `Real.hasSum_besselI`);
+  `I_{ν−1}(x) − I_{ν+1}(x) = (2ν/x) I_ν(x)` and `I′_ν(x) = I_{ν+1}(x) + (ν/x) I_ν(x)` for
+  `x ≠ 0`, one form each of 10.29.1
+  and 10.29.2 (`Real.besselI_sub_besselI`, `Real.hasDerivAt_besselI`); 10.30.1 on the positive
+  axis (`Real.tendsto_rpow_neg_mul_besselI_nhdsGT_zero`); the values `I_ν(0)`
+  (`Real.besselI_zero`); `I_ν(x) > 0` for `ν > −1`, `x > 0` (`Real.besselI_pos`); and 10.32.3
+  at real argument and natural order (`Real.integral_exp_mul_cos_mul_cos`, over `[−π, π]`).
+  The targets of 1.7–1.8, 2.1 and 3.1 are the complex argument, `K_ν`, and the other forms of
+  10.29.1–10.29.2 (`I_{ν−1} + I_{ν+1} = 2I′_ν`, `I′_ν = I_{ν−1} − (ν/z) I_ν`).
 
 It also owns the following auxiliary results, which the layers need and which neither Mathlib,
 Tau Ceti nor a consumed roadmap provides:
@@ -354,7 +377,9 @@ The following are consumed with the hypotheses and conventions stated there.
 ### From Tau Ceti
 
 - **Modified Bessel function.** `Real.besselI`, `Real.besselI_eq_rpow_mul`, `Real.hasSum_besselI`,
-  `Real.hasDerivAt_besselI` and `Real.integral_exp_mul_cos_mul_cos`
+  `Real.hasDerivAt_besselI`, `Real.besselI_sub_besselI`,
+  `Real.tendsto_rpow_neg_mul_besselI_nhdsGT_zero`, `Real.besselI_zero`, `Real.besselI_pos` and
+  `Real.integral_exp_mul_cos_mul_cos` (10.32.3 at real argument)
   (`TauCeti/Analysis/SpecialFunctions/BesselI.lean`, owned by StandardDistributions). 1.7 proves
   that `Complex.besselI` restricts to it on `(0, ∞)`.
 - **Regularized hypergeometric series.**
@@ -369,9 +394,11 @@ The following are consumed with the hypotheses and conventions stated there.
 ### From Mathlib
 
 - **Bessel function.** `Complex.besselJ`, `Complex.besselJ_def`, `Complex.analyticOnNhd_besselJ`,
-  `Complex.analyticOnNhd_besselJ_int`, `Complex.besselJ_neg_int` (10.4.1), `Complex.besselJ_zero`
-  and `Complex.two_mul_self_mul_besselJ` (10.6.1)
-  (`Mathlib/Analysis/SpecialFunctions/Bessel.lean`).
+  `Complex.analyticOnNhd_besselJ_int`, `Complex.besselJ_neg_int` (the `J` half of 10.4.1),
+  `Complex.besselJ_int_neg`, `Complex.odd_besselJ` and `Complex.even_besselJ` (10.11.1 at integer
+  order, `m = ±1`), `Complex.besselJ_zero` and `Complex.two_mul_self_mul_besselJ` (the first
+  identity of 10.6.1 for `J`) (`Mathlib/Analysis/SpecialFunctions/Bessel.lean`). Nothing else in
+  that file concerns this chapter.
 - **Regularized hypergeometric series.** `Complex.regularizedHGFun`,
   `Complex.regularizedHGFunCoeff` and `Complex.analyticOnNhd_regularizedHGFun_of_card_le`; the
   regularized Gauss series `Complex.regularizedGaussHGFun`,
@@ -810,12 +837,23 @@ and the expansions 10.18.17–10.18.21 as `x → ∞`, through the integration o
 
 ### 5.5 Inequalities and monotonicity
 
-DLMF 10.14.1–10.14.8 and 10.37.1. In particular `|J_ν(x)| ≤ 1` for `ν ≥ 0` and real `x`
-(10.14.1; `abs_besselJ_le_one`), the bound 10.14.4 for `ν ≥ −½`, and the Kapteyn bound 10.14.8
-for `n ∈ ℕ` and every complex `z`, with the principal branch of `(1 − z²)^{1/2}` on
-`ℂ \ ((−∞, −1] ∪ [1, ∞))` and its boundary values as stated there.
+DLMF 10.14.1–10.14.8 and §10.37. In particular `|J_ν(x)| ≤ 1` for `ν ≥ 0` and real `x`, where
+`|·|` is the complex modulus of the principal value, which is not real for `x < 0` and
+`ν ∉ ℤ` (10.14.1; `norm_besselJ_le_one`), the bound 10.14.4 for `ν ≥ −½`, and the Kapteyn
+bound 10.14.8 for `n ∈ ℕ` and every complex `z`, with the principal branch of `(1 − z²)^{1/2}` on
+`ℂ \ ((−∞, −1] ∪ [1, ∞))` and its boundary values as stated there. From §10.37: for fixed
+`ν ≥ 0`, `I_ν` is positive and increasing and `K_ν` is positive and decreasing on `(0, ∞)`; for
+fixed `x > 0`, `ν ↦ I_ν(x)` is decreasing and `ν ↦ K_ν(x)` is increasing on `(0, ∞)`; and
+`|K_ν(z)| < |K_μ(z)|` for `0 ≤ ν < μ` and `|ph z| ≤ π/2` (10.37.1). `K_ν(x) > 0` holds for all
+real `ν` and `x > 0`, from 10.32.9.
 
-*Needs:* 2.2, 3.1, 5.4.
+**Checks.**
+- At `x = 1.3`: `I_{1/2}, I_1, I_2 = 1.18851…, 0.79733…, 0.24262…` (decreasing in `ν`), and
+  `K_{1/2}, K_1, K_2 = 0.29957…, 0.37255…, 0.85140…` (increasing in `ν`).
+- 10.14.1 at `ν = ½`, `x = −π/2`: `J_{1/2}(−π/2) = (2/π) i`, of modulus `2/π ≤ 1`, while its real
+  part is `0`.
+
+*Needs:* 2.2, 3.1, 5.4; 1.7 and 3.1 (10.32.9) for §10.37.
 
 ### Examples
 
@@ -879,9 +917,19 @@ Layers 1–5; AsymptoticExpansions Layers 5 and 11.
 ### 7.1 Reality, simplicity and enumeration
 
 For real `ν ≥ 0` the positive zeros of `J_ν`, `Y_ν`, `J′_ν`, `Y′_ν` are simple, infinitely
-many, and enumerated increasingly by `Real.besselJZero` and the others (`besselJZero_spec`). For
+many, and enumerated increasingly by `Real.besselJZero` and the others (`besselJZero_spec`). The
+statement for `J_ν` holds for `ν > −1`: there are infinitely many positive zeros by Sturm
+comparison for `x^{1/2} J_ν(x)` (10.13.1 at `λ = 1`), and they are simple because `x > 0` is an
+ordinary point of 10.2.1. For
 `ν ≥ −1` all zeros of `J_ν` are real (DLMF §10.21(i)), so the zeros of `I_ν` are on the imaginary
-axis; for real `ν`, `K_ν` has no zeros in `|ph z| ≤ π/2` (DLMF §10.42). The route: the phase
+axis; for real `ν`, `K_ν` has no zeros in `|ph z| ≤ π/2` (DLMF §10.42). For real `ν < −1`,
+`ν ∉ ℤ`, the entire function `(z/2)^{−ν} J_ν(z) = 𝐅(ν + 1)(−z²/4)` has exactly `2⌊−ν⌋` non-real
+zeros, two of them on the imaginary axis when `⌊−ν⌋` is odd (DLMF §10.21(i), Hurwitz; Watson
+1944, §15.27). Consequently (DLMF §10.42, by 10.27.6), for real `ν` the entire function
+`(z/2)^{−ν} I_ν(z) = 𝐅(ν + 1)(z²/4)` has real zeros only when `−2ℓ < ν < −(2ℓ − 1)` for some
+integer `ℓ ≥ 1`, and then exactly two, `±x₀`; equivalently `I_ν` has exactly one zero on
+`(0, ∞)` in that case and none otherwise. The distribution of the complex zeros of `K_n(nz)`,
+which DLMF gives only by figures, is not a target. The route: the phase
 `θ_ν` of 5.4 is strictly increasing with `θ_ν(0+) = −π/2` and `θ_ν(x) → ∞`, so 10.21.12 locates
 the zeros; reality of the zeros of `J_ν` is the Lommel integral 10.22.5 against `J_ν(z̄ t)`.
 
@@ -889,8 +937,10 @@ the zeros; reality of the zeros of `J_ν` is the Lommel integral 10.22.5 against
 - `j_{0,1} = 2.40482 55577…`, `j_{1,1} = 3.83170 59702…`, `y_{0,1} = 0.89357 69663…`.
 - `j′_{0,1} = 0` and `j′_{0,2} = j_{1,1}` (10.21.1).
 - `j_{1/2,m} = mπ` and `y_{1/2,m} = (m − ½)π`, from 10.16.1.
+- `I_{−3/2}` has one zero on `(0, ∞)`, since `𝐅(−½)(0) = 1/Γ(−½) < 0` and `𝐅(−½)(x²/4) → ∞`;
+  `I_{−5/2}` has none.
 
-*Needs:* 5.4; Tau Ceti `TauCeti.wronskian_eq_of_hasDerivAt`.
+*Needs:* 5.4, 1.7; Tau Ceti `TauCeti.wronskian_eq_of_hasDerivAt`.
 
 ### 7.2 Interlacing and the phases at the zeros
 
@@ -944,9 +994,10 @@ DLMF 10.21.48–10.21.54: for `λ > 1`, the `m`th positive zeros of the cross-pr
 ### 7.6 Fourier–Bessel series
 
 DLMF 10.22.37–10.22.38 and 10.23.18–10.23.21: the orthogonality relations
-(`integral_besselJ_mul_besselJZero` for 10.22.37), and for `ν ≥ −½` and `f` of bounded variation
-near `x ∈ (0, 1)` with 10.23.18, the series 10.23.20 with the coefficients 10.23.19 converges to
-`½(f(x−) + f(x+))` (auxiliary, Watson 1944, §18.24); 10.23.21 is an instance.
+(`integral_besselJ_mul_besselJZero` for 10.22.37, for `ν > −1`), and for `ν ≥ −½` and `f` of
+bounded variation near `x ∈ (0, 1)` with 10.23.18, the series 10.23.20 with the coefficients
+10.23.19 converges to `½(f(x−) + f(x+))` (auxiliary, Watson 1944, §18.24); 10.23.21 is an
+instance.
 
 *Needs:* 7.1, 5.2.
 
@@ -1300,6 +1351,8 @@ Contributors should not attempt it under this roadmap.
   the remainder theory of DLMF §2.11.
 - **Hankel and Kontorovich–Lebedev transforms** (DLMF 10.22.76–10.22.79, 10.43.30–10.43.31).
 - **Applications, computation and tables** (DLMF §§10.72–10.75).
+- **Sections with nothing to formalize**: the notation of §10.1, the graphs of §§10.3, 10.26,
+  10.48 and 10.62, the approximation references of §10.76 and the software list of §10.77.
 
 ## Prior formalization
 
