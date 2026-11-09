@@ -6,6 +6,8 @@ public import TauCeti.Probability.Quantile
 public import TauCeti.Probability.Distributions.ChiSquared.Basic
 public import TauCeti.Probability.Distributions.StudentT.Basic
 public import TauCeti.Probability.Distributions.Gaussian.Density
+public import TauCeti.Probability.Process.EmpiricalMeasure
+public import TauCeti.MeasureTheory.Measure.TotalVariation
 
 /-!
 # Foundations of mathematical statistics: target signatures
@@ -469,6 +471,21 @@ def IsBayesRule [MeasurableSpace Θ] (R : D → Θ → ℝ) (π : Measure Θ) (�
 def IsMinimaxRule (R : D → Θ → ℝ) (δ : D) : Prop :=
   BddAbove (range (R δ)) ∧ ∀ δ', BddAbove (range (R δ')) → ⨆ θ, R δ θ ≤ ⨆ θ, R δ' θ
 
+/-- **7.1** A Bayes rule for a probability prior whose risk is at most its Bayes risk is minimax,
+when every rule has integrable risk. -/
+theorem IsMinimaxRule.of_isBayesRule_of_risk_le [MeasurableSpace Θ] (R : D → Θ → ℝ)
+    (π : Measure Θ) [IsProbabilityMeasure π] (hint : ∀ δ, Integrable (R δ) π) (δ : D)
+    (hδ : IsBayesRule R π δ) (hle : ∀ θ, R δ θ ≤ ∫ θ', R δ θ' ∂π) :
+    IsMinimaxRule R δ ∧ ∀ π' : Measure Θ, IsProbabilityMeasure π' → Integrable (R δ) π' →
+      ∫ θ, R δ θ ∂π' ≤ ∫ θ, R δ θ ∂π := sorry
+
+/-- **7.1** A Bayes rule that is unique up to its risk function is admissible, when every rule
+has integrable risk. -/
+theorem IsBayesRule.isAdmissibleRisk_of_unique [MeasurableSpace Θ] (R : D → Θ → ℝ)
+    (π : Measure Θ) [IsFiniteMeasure π] (hint : ∀ δ, Integrable (R δ) π) (δ : D)
+    (hδ : IsBayesRule R π δ) (huniq : ∀ δ', IsBayesRule R π δ' → R δ' = R δ) :
+    IsAdmissibleRisk R δ := sorry
+
 /-- **7.2** The minimax theorem for finite statistical games. -/
 theorem exists_statistical_game_saddle_point {X A : Type*} [MeasurableSpace X] [Fintype Θ]
     [Nonempty Θ] [MeasurableSpace Θ] [MeasurableSingletonClass Θ] [Fintype A] [Nonempty A]
@@ -583,11 +600,6 @@ end Layer8
 
 section Layer9
 
-/-- **9.1** The empirical distribution of a finite sample. -/
-def empiricalDistribution {E : Type*} [MeasurableSpace E] {n : ℕ} (x : Fin n → E) :
-    Measure E :=
-  (n : ℝ≥0∞)⁻¹ • ∑ i, Measure.dirac (x i)
-
 /-- **9.1** The mean of a finite sample. -/
 def sampleMean {E : Type*} [AddCommMonoid E] [Module ℝ E] {n : ℕ} (x : Fin n → E) : E :=
   (n : ℝ)⁻¹ • ∑ i, x i
@@ -612,7 +624,15 @@ def uStatistic {E : Type*} (m n : ℕ) (h : (Fin m → E) → ℝ) (x : Fin n �
 
 /-- **9.1** The empirical distribution function is that of the empirical distribution. -/
 theorem empiricalCDF_eq_measureReal {Ω : Type*} (X : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) (t : ℝ) :
-    empiricalCDF X n ω t = (empiricalDistribution (fun i : Fin n ↦ X i ω)).real (Iic t) := sorry
+    empiricalCDF X n ω t =
+      (TauCeti.Probability.empiricalFiniteMeasure (fun i : Fin n ↦ X i ω) : Measure ℝ).real
+        (Iic t) := sorry
+
+/-- **9.1** The sequence form of Tau Ceti's empirical measure uses the first `n + 1` terms. -/
+theorem empiricalCDF_succ_eq_cdf_empiricalMeasure {Ω : Type*} (X : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω)
+    (t : ℝ) :
+    empiricalCDF X (n + 1) ω t =
+      cdf (TauCeti.Probability.empiricalMeasure (fun i ↦ X i ω) n : Measure ℝ) t := sorry
 
 /-- **9.2** The statistical form of the total variation distance. -/
 theorem abs_measureReal_sub_le_tvDist_div_two {X : Type*} [MeasurableSpace X] (P Q : Measure X)
@@ -626,6 +646,12 @@ def kolmogorovDistance (P Q : Measure ℝ) : ℝ := sSup (range fun t ↦ |cdf P
 def kolmogorovSmirnovStatistic {Ω : Type*} (X : ℕ → Ω → ℝ) (P : Measure ℝ) (n : ℕ) (ω : Ω) :
     ℝ :=
   sSup (range fun t : ℚ ↦ |empiricalCDF X n ω t - cdf P t|)
+
+/-- **9.2** The Kolmogorov–Smirnov statistic is a Kolmogorov distance, for `n > 0`. -/
+theorem kolmogorovSmirnovStatistic_eq_kolmogorovDistance {Ω : Type*} (X : ℕ → Ω → ℝ)
+    (P : Measure ℝ) [IsProbabilityMeasure P] {n : ℕ} (hn : 0 < n) (ω : Ω) :
+    kolmogorovSmirnovStatistic X P n ω = kolmogorovDistance
+      (TauCeti.Probability.empiricalFiniteMeasure (fun i : Fin n ↦ X i ω) : Measure ℝ) P := sorry
 
 /-- **9.2** The Huber score. -/
 def huberScore (k x : ℝ) : ℝ := max (-k) (min k x)
@@ -647,6 +673,11 @@ def HasRestrictedIsometry {p n : ℕ}
 def benjaminiHochbergCount {m : ℕ} (p : Fin m → ℝ) (α : ℝ) : ℕ :=
   ((Finset.range (m + 1)).filter fun k : ℕ ↦
     k ≤ (Finset.univ.filter fun i ↦ p i ≤ (k : ℝ) * α / m).card).sup id
+
+/-- **9.3** For `0 ≤ α` the Benjamini–Hochberg rejection set has exactly `k` elements. -/
+theorem card_benjaminiHochberg_rejections {m : ℕ} (p : Fin m → ℝ) {α : ℝ} (hα : 0 ≤ α) :
+    (Finset.univ.filter fun i ↦ p i ≤ (benjaminiHochbergCount p α : ℝ) * α / m).card =
+      benjaminiHochbergCount p α := sorry
 
 /-- **9.4** The Poisson likelihood for an arbitrary real intensity. -/
 def poissonMass (θ : ℝ) (x : ℕ) : ℝ := Real.exp (-θ) * θ ^ x / x.factorial
@@ -681,6 +712,11 @@ def momentumFlip {E : Type*} [Neg E] (z : E × E) : E × E := (z.1, -z.2)
 theorem leapfrogStep_reversible {d : ℕ}
     (g : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (h : ℝ) :
     momentumFlip ∘ leapfrogStep g h ∘ momentumFlip ∘ leapfrogStep g h = id := sorry
+
+/-- **9.4** For a measurable force field, the leapfrog step preserves Lebesgue measure. -/
+theorem measurePreserving_leapfrogStep {d : ℕ}
+    (g : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (hg : Measurable g) (h : ℝ) :
+    MeasurePreserving (leapfrogStep g h) volume volume := sorry
 
 /-- **9.4** The posterior of a normal location with known variance. -/
 def normalPosterior (prior : ℝ → ℝ) (v : ℝ≥0) (n : ℕ) (m : ℝ) : Measure ℝ :=
@@ -748,19 +784,34 @@ def sampleAutocovariance {Ω : Type*} (X : ℕ → Ω → ℝ) (lag n : ℕ) (ω
   (∑ i ∈ Finset.range (n - lag),
     (X (i + lag) ω - sampleAverage X n ω) * (X i ω - sampleAverage X n ω)) / n
 
-/-- **9.6** The size of the risk set at the observed time of subject `i`. -/
-def riskSetSize {Ω : Type*} (T C : ℕ → Ω → ℝ) (n i : ℕ) (ω : Ω) : ℕ :=
-  ((Finset.range n).filter fun j ↦ min (T i ω) (C i ω) ≤ min (T j ω) (C j ω)).card
+/-- **9.6** The number of subjects whose observed time is at least `s`. -/
+def atRiskCount {Ω : Type*} (T C : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) (s : ℝ) : ℕ :=
+  ((Finset.range n).filter fun i ↦ s ≤ min (T i ω) (C i ω)).card
+
+/-- **9.6** The number of observed failures at time exactly `s`. -/
+def failureCount {Ω : Type*} (T C : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) (s : ℝ) : ℕ :=
+  ((Finset.range n).filter fun i ↦ T i ω ≤ C i ω ∧ T i ω = s).card
+
+/-- **9.6** The distinct observed failure times up to `t`. -/
+def observedFailureTimes {Ω : Type*} (T C : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) (t : ℝ) : Finset ℝ :=
+  ((Finset.range n).filter fun i ↦ T i ω ≤ C i ω ∧ T i ω ≤ t).image fun i ↦ T i ω
 
 /-- **9.6** The Nelson–Aalen estimator of the cumulative hazard. -/
 def nelsonAalenEstimator {Ω : Type*} (T C : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) (t : ℝ) : ℝ :=
-  ∑ i ∈ Finset.range n,
-    if T i ω ≤ C i ω ∧ T i ω ≤ t then (riskSetSize T C n i ω : ℝ)⁻¹ else 0
+  ∑ s ∈ observedFailureTimes T C n ω t,
+    (failureCount T C n ω s : ℝ) / atRiskCount T C n ω s
 
-/-- **9.6** The Kaplan–Meier estimator of the survival function. -/
+/-- **9.6** The Kaplan–Meier estimator of the survival function, one factor per distinct observed
+failure time. -/
 def kaplanMeierEstimator {Ω : Type*} (T C : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) (t : ℝ) : ℝ :=
-  ∏ i ∈ Finset.range n,
-    if T i ω ≤ C i ω ∧ T i ω ≤ t then 1 - (riskSetSize T C n i ω : ℝ)⁻¹ else 1
+  ∏ s ∈ observedFailureTimes T C n ω t,
+    (1 - (failureCount T C n ω s : ℝ) / atRiskCount T C n ω s)
+
+/-- **9.6** Without tied failures, Kaplan–Meier is the product over observed failures. -/
+theorem kaplanMeierEstimator_eq_prod_subject {Ω : Type*} (T C : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω)
+    (t : ℝ) (hdistinct : Set.InjOn (fun i ↦ T i ω) {i | i < n ∧ T i ω ≤ C i ω}) :
+    kaplanMeierEstimator T C n ω t = ∏ i ∈ Finset.range n,
+      if T i ω ≤ C i ω ∧ T i ω ≤ t then 1 - (atRiskCount T C n ω (T i ω) : ℝ)⁻¹ else 1 := sorry
 
 /-- **9.6** Kaplan–Meier is bounded by the exponential of minus Nelson–Aalen. -/
 theorem kaplanMeierEstimator_le_exp_neg_nelsonAalen {Ω : Type*} (T C : ℕ → Ω → ℝ) (n : ℕ)

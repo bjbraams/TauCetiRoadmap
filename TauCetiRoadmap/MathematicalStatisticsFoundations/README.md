@@ -173,6 +173,11 @@ These are fixed for every target. A statement that departs from them is a differ
   `cdf_map_orderStatistic_pi_eq_regularizedIncompleteBeta`, `cdf_betaMeasure_eq`, the quantile
   function `MeasureTheory.Measure.quantile`, `measurePreserving_quantile`,
   `monotoneOn_quantile` and `cdf_map_eq_volume_restrict`.
+- **Empirical measures:** `TauCeti.Probability.empiricalFiniteMeasure`, `empiricalMeasure`,
+  `integral_empiricalFiniteMeasure`, `empiricalFiniteMeasure_comp_equiv`,
+  `map_empiricalFiniteMeasure` and `isProbabilityMeasure_empiricalFiniteMeasure`.
+- **Total variation:** `MeasureTheory.etvDist_eq_two_mul_iSup_sub`,
+  `etvDist_eq_iSup_sub_add_iSup_sub` and `etvDist_le_two_mul_iff`.
 - **Measure theory:** `TauCeti.pi_withDensity`, `integrableOn_norm_rpow_ball`, and determinacy
   by the moment generating function `TauCeti.Measure.ext_of_mgf`.
 
@@ -497,8 +502,9 @@ Layers 1–2.
   unbiased estimator of `g`.
 - **U-statistics are UMVU** (`isMinimumVarianceUnbiasedEstimator_uStatistic`): let `C` be a set
   of probability laws on `X` that is closed under binary mixtures and complete for the identity
-  statistic, as in 2.4, and let `h : (Fin m → X) → ℝ` be measurable with `m ≤ n`. If
-  `uStatistic m n h` (9.1) is square-integrable under every `Pⁿ`, `P ∈ C`, it is UMVU for
+  statistic, as in 2.4, and let `h : (Fin m → X) → ℝ` be measurable with `m ≤ n` and
+  `Pᵐ`-integrable for every `P ∈ C`. If `uStatistic m n h` (9.1) is square-integrable under every
+  `Pⁿ`, `P ∈ C`, it is UMVU for
   `P ↦ ∫ h dPᵐ` in the model `{Pⁿ | P ∈ C}`. The proof averages an unbiased estimator over the
   permutations of the sample, which does not increase its variance, and applies 2.4 to the
   difference of the average and the U-statistic.
@@ -551,8 +557,10 @@ Layers 1–2.
 - For a Gaussian sample the sample mean is UMVU for the mean, and the Pitman estimator is the
   sample mean.
 - For `N(θ, 1)` the Fisher information is `1`, and the sample mean attains the bound.
-- The laws on `ℝ` with a Lebesgue density and a finite mean are closed under mixtures and
-  complete, so the sample mean is UMVU for the mean in that model.
+- The laws on `ℝ` with a Lebesgue density and a finite second moment are closed under mixtures
+  and complete, so for `n ≥ 1` the sample mean is UMVU for the mean in that model. A finite mean
+  is not enough: the density `2 (1 + x)⁻³` on `x ≥ 0` has mean `1` and infinite second moment,
+  and `IsMinimumVarianceUnbiasedEstimator` requires square-integrability under every law.
 
 ### Dependencies
 
@@ -742,12 +750,24 @@ When the rules are the randomized rules, the class `D` is the subtype
 `π`, `IsBayesRule` holds for this class iff Mathlib's `IsBayesEstimator` holds for the loss
 `ENNReal.ofReal ∘ L`.
 
-Two consequences:
-- `IsBayesRule.isAdmissibleRisk_of_unique` and `IsBayesRule.isAdmissibleRisk_of_pos`: a unique
-  Bayes rule is admissible, and so is a Bayes rule for a prior that charges every nonempty open
-  set when risks are continuous;
-- `IsMinimaxRule.of_isBayesRule_of_risk_le`: a Bayes rule whose risk is at most its Bayes risk
-  is minimax, and its prior is least favorable.
+The three definitions compare a rule with different competitors: all rules, rules of
+integrable risk, and rules of risk bounded above. The consequences below therefore assume that
+every rule of `D` has `π`-integrable risk, which holds for instance for nonnegative bounded
+measurable losses and a finite prior. Without it they are false: on `Θ = ℕ` with
+`π {n} = 2^{-(n+1)}`, the risks `0` and `-2^{n+1}` make the first rule the unique Bayes rule,
+although the second dominates it everywhere and has smaller supremum.
+- `IsBayesRule.isAdmissibleRisk_of_unique`: for a finite prior `π`, if every rule of `D` has
+  `π`-integrable risk and every Bayes rule for `π` has the same risk function as `δ`, then `δ`
+  is admissible.
+- `IsBayesRule.isAdmissibleRisk_of_pos`: for a topological `Θ` with an opens-measurable
+  structure and a finite prior `π` that charges every nonempty open set, if every rule of `D`
+  has continuous `π`-integrable risk, then every Bayes rule for `π` is admissible.
+- `IsMinimaxRule.of_isBayesRule_of_risk_le`: for a probability prior `π`, if every rule of `D` has
+  `π`-integrable risk and `δ` is Bayes for `π` with `R δ θ ≤ ∫ R δ dπ` for every `θ`, then `δ` is
+  minimax, and `π` is least favorable: `∫ R δ dπ' ≤ ∫ R δ dπ` for every probability prior `π'`
+  under which `R δ` is integrable, so no prior has larger Bayes risk. The prior must be a
+  probability: with risk vectors `(1, 2)` and `(1.1, 1.1)` and the prior `2 δ₀`, the first rule
+  is the unique Bayes rule and satisfies the risk bound, but it is not minimax.
 
 ### 7.2 Finite games and complete classes
 
@@ -781,7 +801,8 @@ Two consequences:
 - **Blyth's method** (`isAdmissibleRisk_of_blyth`): suppose the parameter set is a convex subset
   of Euclidean space with nonempty interior and the risk functions are continuous. Suppose
   finite measures `πₙ` with Bayes rules `δₙ` give uniformly positive mass to each convex set
-  with nonempty interior, and `∫ R δ₀ dπₙ - ∫ R δₙ dπₙ → 0`. Then `δ₀` is admissible.
+  with nonempty interior, every rule of `D` has `πₙ`-integrable risk for every `n`, and
+  `∫ R δ₀ dπₙ - ∫ R δₙ dπₙ → 0`. Then `δ₀` is admissible.
 
 ### 7.4 Simultaneous contrasts
 
@@ -796,28 +817,39 @@ Two consequences:
 
 ### 7.5 Comparison of experiments
 
-- `standardExperiment P` and `exists_dilation_of_convexOrder` (below).
+- `likelihoodVector P`, `standardExperiment P` and `exists_dilation_of_convexOrder` (below).
 - `IsMoreInformative P Q` (Blackwell): for every finite action set `Fin n` and every bounded loss,
   every randomized rule based on `Q` is matched at every parameter by a rule based on `P` with
   risk at most its risk.
 - `IsGarbling.isMoreInformative`: a garbling is less informative (by 1.5).
 - **Blackwell's theorem** (`isMoreInformative_iff_isGarbling`): for a finite parameter set,
-  probability laws `P θ` and `Q θ`, and `Q` on a nonempty standard Borel space, `P` is more
-  informative than `Q` iff `Q` is a garbling of `P`.
+  probability laws `P θ` on an arbitrary measurable space `X` and `Q θ` on a nonempty standard
+  Borel space `Y`, `P` is more informative than `Q` iff `Q` is a garbling of `P`.
 
-  The proof:
-  - `standardExperiment P`, the law under `∑ θ, P θ` of the vector `(dP θ / d∑P)_θ` on the
-    simplex, is a garbling of `P` and conversely `P` is a garbling of it, because the vector is
-    sufficient (Layer 2);
-  - the Bayes risk of a finite decision problem is a minimum of finitely many linear functions
-    of that vector, so `IsMoreInformative P Q` says `∫ ψ dσ_P ≥ ∫ ψ dσ_Q` for every convex
-    piecewise-linear `ψ` on the simplex, hence for every continuous convex `ψ`;
+  For an empty parameter set both sides hold, by a constant kernel into `Y`. For a nonempty
+  `Θ` with `d` elements, the proof:
+  - `likelihoodVector P x = (dP θ / d∑P (x))_θ`, a measurable map into the simplex `Δ`, and
+    `standardExperiment P`, the law `σ_P` of `likelihoodVector P` under the uniform mixture
+    `d⁻¹ ∑ θ, P θ`, a probability measure on `Δ`. The law of `likelihoodVector P` under `P θ`
+    is `d s_θ σ_P(ds)`. This is a forward map only; no kernel back into `X` is needed;
+  - the Bayes risk of a finite decision problem is the same for `P` as for its likelihood
+    vector, since a Bayes rule may be chosen measurably as a function of the posterior. It is a
+    minimum of finitely many linear functions of the vector, so `IsMoreInformative P Q` says
+    `∫ ψ dσ_P ≥ ∫ ψ dσ_Q` for every convex piecewise-linear `ψ` on `Δ`, hence for every
+    continuous convex `ψ`;
   - **Strassen's theorem** (`exists_dilation_of_convexOrder`, a target here): for probability
     measures `σ, τ` on a compact convex subset of `ℝ^d` with `∫ ψ dσ ≤ ∫ ψ dτ` for every continuous
     convex `ψ`, there is a Markov kernel `D` with `τ = D ∘ₘ σ` and barycentre of `D s` equal to
     `s`. Its proof is the Hahn–Banach separation of `τ` from the weak-* compact convex set of
     such images;
-  - composing the kernels and disintegrating on the standard Borel `Y` gives the garbling.
+  - Strassen applied to `σ_Q` and `σ_P` gives a dilation `D` with `σ_P = D ∘ₘ σ_Q`. Disintegrating
+    the coupling `σ_Q ⊗ₘ D` on the standard Borel `Δ` along its second coordinate gives a
+    Markov kernel `E` from `Δ` to `Δ`. Because `D s` has barycentre `s`, `E` carries the law of
+    `likelihoodVector P` under `P θ` to that of `likelihoodVector Q` under `Q θ`, for every `θ`;
+  - the likelihood vector of `Q` is sufficient (Layer 2.2), and `Y` is standard Borel, so its
+    conditional law `condDistrib` gives a Markov kernel `K` from `Δ` to `Y` with
+    `Q θ = K ∘ₘ (Q θ).map (likelihoodVector Q)`;
+  - the composite of `likelihoodVector P`, `E` and `K` is the garbling.
 
 ### Examples
 
@@ -850,8 +882,10 @@ Layers 1–6.
 - `IsBoundedInProbability μ X`, for `X : ℕ → Ω → E` and `E` a seminormed group: for every `ε > 0`
   there is `C > 0` with `μ.real {C < ‖X n‖} ≤ ε` eventually. The sets are measured by the outer
   measure, so no measurability of `X n` is required.
-- `isBoundedInProbability_iff_isTightMeasureSet`: for a.e.-measurable `X n` and finite `μ`,
-  boundedness in probability is tightness of the laws.
+- `isBoundedInProbability_iff_isTightMeasureSet`: for a finite-dimensional real normed space `E`
+  with its Borel σ-algebra, a.e.-measurable `X n` and finite `μ`, boundedness in probability is
+  tightness of the laws. In infinite dimension only boundedness follows: the unit vectors of
+  `ℓ²` are bounded in probability, and their Dirac laws are not tight.
 - `IsBoundedInProbability.of_tendstoInDistribution` and `.of_tendstoInMeasure`; also
   `exists_measureReal_lt_norm_le_of_tendstoInDistribution`.
 - `IsBoundedInProbability.add`, `.smul_const`, `.of_norm_le`.
@@ -919,16 +953,19 @@ definitions and do not redefine them.
 
 ### 9.1 Empirical objects
 
-- `empiricalDistribution x = n⁻¹ ∑ᵢ δ_{xᵢ}` for `x : Fin n → E`, the zero measure for `n = 0`.
-  The name avoids Mathlib's dynamical `MeasureTheory.empiricalMeasure`. Its theory:
-  - `isProbabilityMeasure_empiricalDistribution` for `n > 0`;
-  - `integral_empiricalDistribution`: `∫ f d(empiricalDistribution x) = n⁻¹ ∑ f(xᵢ)`;
-  - invariance under permutations of the sample.
+- The empirical distribution of a finite sample `x : Fin n → E` is Tau Ceti's
+  `empiricalFiniteMeasure x`, as a measure: `n⁻¹ ∑ᵢ δ_{xᵢ}`, the zero measure for `n = 0`. Its
+  probability instance, integral formula `integral_empiricalFiniteMeasure`, and invariance
+  under permutations `empiricalFiniteMeasure_comp_equiv` are suppliers, not targets. The
+  sequence form `TauCeti.Probability.empiricalMeasure x n` uses the first `n + 1` terms; the
+  adapter `empiricalMeasure_eq_empiricalFiniteMeasure` identifies it with
+  `empiricalFiniteMeasure` of `x` on `Fin (n + 1)`. No second definition is introduced.
 - `sampleMean x = n⁻¹ ∑ xᵢ` for `x : Fin n → E` in a real module, and `sampleAverage X n ω`, the
   mean of the first `n` observations of a sequence, with `sampleAverage_eq_sampleMean`.
 - `empiricalCDF X n ω t = #{i < n | X i ω ≤ t} / n`. Its theory:
   - `empiricalCDF_eq_measureReal`: it is the distribution function of the empirical
-    distribution of the first `n` observations;
+    distribution `empiricalFiniteMeasure` of the first `n` observations, and
+    `empiricalCDF_succ_eq_cdf_empiricalMeasure` relates it to `empiricalMeasure` at `n + 1`;
   - it is monotone and right-continuous, with limits `0` and `1` for `n > 0`, and values in
     `{k / n}`.
 - `sampleQuantile X n ω p = sInf {t | p ≤ empiricalCDF X n ω t}` (the left empirical quantile).
@@ -944,17 +981,23 @@ definitions and do not redefine them.
 
 ### 9.2 Distances and scores
 
-- **Total variation, statistical form.** `abs_measureReal_sub_le_tvDist_div_two` gives
-  `|P A - Q A| ≤ tvDist P Q / 2` for measurable `A`. `tvDist_eq_two_mul_iSup` gives
-  `tvDist P Q = 2 ⨆_{A measurable} |P A - Q A|` for probability measures, and the supremum is
-  attained at `{dP/d(P+Q) > dQ/d(P+Q)}`.
+- **Total variation, statistical form.** These are real-valued adapters of Tau Ceti's
+  `MeasureTheory.etvDist_eq_two_mul_iSup_sub` and `etvDist_le_two_mul_iff`, not a new
+  development of the supremum theory. For probability measures:
+  - `abs_measureReal_sub_le_tvDist_div_two`: `|P A - Q A| ≤ tvDist P Q / 2` for measurable `A`;
+  - `tvDist_eq_two_mul_iSup`: `tvDist P Q = 2 ⨆_{A measurable} |P A - Q A|`;
+  - `tvDist_eq_two_mul_measureReal_sub`: the supremum is attained at
+    `{dP/d(P+Q) > dQ/d(P+Q)}`.
 - `kolmogorovDistance P Q = sup_t |cdf P t - cdf Q t|`. Its theory:
   - it is a metric on probability measures on `ℝ`: symmetric, satisfies the triangle
     inequality, and is `0` iff `P = Q` (`ProbabilityTheory.cdf` determines the law);
   - `kolmogorovDistance_le_tvDist_div_two`.
 - `kolmogorovSmirnovStatistic X P n ω = sup_{t ∈ ℚ} |empiricalCDF X n ω t - cdf P t|`, with
-  `kolmogorovSmirnovStatistic_eq_kolmogorovDistance`: it is the Kolmogorov distance from the
-  empirical distribution to `P`, the rational supremum being the real one by right continuity.
+  `kolmogorovSmirnovStatistic_eq_kolmogorovDistance`: for `n > 0` and a probability measure `P`,
+  it is the Kolmogorov distance from the empirical distribution to `P`, the rational supremum
+  being the real one by right continuity. At `n = 0` the empirical distribution function is
+  `0` while Mathlib's `cdf` of the zero measure is a distribution function, so the identity
+  fails there.
   Hence it is measurable in `ω` for measurable `X i`.
 - `huberScore k x = max (-k) (min k x)`. For `k ≥ 0` it is monotone, bounded by `k`, odd and
   `1`-Lipschitz, and it is the derivative of the Huber loss
@@ -979,9 +1022,9 @@ definitions and do not redefine them.
   It passes to smaller orders and larger constants, and `HasRestrictedIsometry.injOn` shows that
   for `δ < 1` and order `2s`, `A` is injective on `s`-sparse vectors.
 - `benjaminiHochbergCount p α`: the largest `k ≤ m` with at least `k` p-values at most `k α / m`.
-  It is at most `m`, monotone in `α`, and antitone in each p-value. The rejection set
-  `{i | p i ≤ k α / m}`, with `k` this count, has exactly `k` elements
-  (`card_benjaminiHochberg_rejections`).
+  It is at most `m`, monotone in `α`, and antitone in each p-value. For `0 ≤ α` the rejection
+  set `{i | p i ≤ k α / m}`, with `k` this count, has exactly `k` elements
+  (`card_benjaminiHochberg_rejections`). For negative `α` it can have more.
 
 ### 9.4 Bayesian and Monte Carlo objects
 
@@ -998,8 +1041,8 @@ definitions and do not redefine them.
   `momentumFlip (x, p) = (x, -p)`. The targets:
   - `leapfrogStep_reversible`: the composite
     `momentumFlip ∘ leapfrogStep g h ∘ momentumFlip ∘ leapfrogStep g h` is the identity;
-  - `measurePreserving_leapfrogStep`: it preserves Lebesgue measure, being a composition of
-    shears;
+  - `measurePreserving_leapfrogStep`: for measurable `g`, it preserves Lebesgue measure, being a
+    composition of shears;
   - `leapfrogStep_injective`.
 - `normalPosterior prior v n m`: the normalized measure with density
   `prior θ · exp(-n (θ - m)²/(2v))`. For `v > 0` and a nonnegative measurable prior for which
@@ -1054,8 +1097,20 @@ definitions and do not redefine them.
 - `sampleAutocovariance X h n ω = n⁻¹ ∑_{i < n-h} (X_{i+h} - X̄)(X_i - X̄)`. The target
   `sampleAutocovariance_posSemidef`: with divisor `n`, the matrix `(γ̂(|i - j|))_{i, j < k}` is
   positive semidefinite for every `k`.
-- `riskSetSize T C n i ω`, `nelsonAalenEstimator T C n ω t` and `kaplanMeierEstimator T C n ω t`
-  for failure times `T` and censoring times `C`. The targets:
+- For failure times `T` and censoring times `C` of subjects `i < n`, the observed time of `i` is
+  `min (T i) (C i)` and its failure is observed when `T i ≤ C i`. At a time `s`:
+  - `atRiskCount T C n ω s`, the number of subjects with observed time at least `s`;
+  - `failureCount T C n ω s`, the number of observed failures at time exactly `s`;
+  - `observedFailureTimes T C n ω t`, the finite set of distinct observed failure times `≤ t`.
+
+  Then `nelsonAalenEstimator T C n ω t = ∑_s d(s) / Y(s)` and
+  `kaplanMeierEstimator T C n ω t = ∏_s (1 - d(s) / Y(s))`, over `s` in
+  `observedFailureTimes T C n ω t`, with `d = failureCount` and `Y = atRiskCount`. Tied failures
+  enter through one factor `1 - d/Y`: two subjects failing together at the only failure time
+  give `0`, not `(1 - 1/2)²`. The targets:
+  - `kaplanMeierEstimator_eq_prod_subject`: when the observed failure times are distinct, the
+    estimator is the product over observed failures `i` of `1 - 1 / Y(T i)`, and likewise for
+    Nelson–Aalen;
   - `kaplanMeierEstimator_mem_Icc` and `antitone_kaplanMeierEstimator`;
   - `nelsonAalenEstimator_nonneg` and `monotone_nelsonAalenEstimator`;
   - `kaplanMeierEstimator_eq_one_sub_empiricalCDF`: when every failure is observed
@@ -1125,6 +1180,10 @@ admitted proofs. The completions this roadmap adds are not there:
 - Scheffé's intervals;
 - contiguity beyond the definition;
 - most of the Layer 9 theory.
+
+`CKSD/Processes/Basic.lean` defines Kaplan–Meier and Nelson–Aalen with one factor per failed
+subject, which is wrong for tied failures; 9.6 defines them per distinct failure time.
+`CKSD` also has its own empirical distribution, where 9.1 uses Tau Ceti's.
 
 The map, which is not prescriptive:
 
