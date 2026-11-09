@@ -98,11 +98,16 @@ Tau Ceti provides:
 | The shift relations in `c` and in `b`, and the existence of the continuation by iterating them down to Euler's integral | 1.2 |
 | The identity principle on the cut plane: an identity between functions holomorphic on the cut plane that holds on a nonempty open subset of the unit disk holds on the cut plane | 1.4 |
 | Abel's identity for the hypergeometric equation, and the resulting criterion: if `f₁`, `f₂` solve 15.10.1 on a connected open set with nonvanishing Wronskian, every solution there is a combination of them | 3.1 |
+| The shift construction with fixed counts: holomorphy on its region, agreement with Euler's integral, and compatibility of different counts | 1.2 |
+| The logarithmic solutions continued to `slitPlane ∩ {1 − z ∈ slitPlane}` as parameter derivatives of the regularized pair | 3.3 |
+| Dougall's series: convergence and holomorphy in `d`, the recurrence, the integer values, the growth bound, and the periodic Carlson lemma | 4.2 |
+| The Mellin–Barnes integral of `(1 + u)^{−a}`, independence of the separating contour, and Barnes's first lemma (DLMF 5.13.3) | 6.3 |
 
 **What it does not own:**
 - The Gauss series on the disk and the facts listed above as inputs (Mathlib), and the complete
   elliptic integrals `K`, `E` with 15.9.24–15.9.25 (Tau Ceti).
-- The Gamma function on vertical strips (ZerosOfLFunctions 1.3), consumed for 15.6.6–15.6.7.
+- The Gamma function on vertical strips (ZerosOfLFunctions 1.3), consumed for 15.4.25 and
+  15.6.6–15.6.7.
 - The continued fractions of §15.7, and the relations 15.9.1–15.9.4 and 15.9.8–15.9.23 to the
   Jacobi, Gegenbauer, Krawtchouk, Meixner and Meixner–Pollaczek polynomials and to the Jacobi,
   Gegenbauer and Legendre functions.
@@ -188,9 +193,11 @@ E(a, b, c, z) = (Γ(b) Γ(c − b))⁻¹ ∫₀¹ t^{b−1} (1 − t)^{c−b−1
 
 - [§1.3 Vertical strips](../ZerosOfLFunctions/README.md#13-vertical-strips):
   `log ‖Γ(σ + it)‖ = (σ − ½) log |t| − π|t|/2 + ½ log(2π) + O(1/|t|)` uniformly for `σ` in a
-  compact interval, as `|t| → ∞`. It gives the exponential decay of the integrands of
-  15.6.6–15.6.7 along vertical lines, and the vanishing of the horizontal sides of the rectangles
-  that move the line (6.3).
+  compact interval, as `|t| → ∞`. It gives the bounds for `|Γ|` and `|1/Γ|` on vertical strips of
+  bounded width: the exponential decay of the integrands of 15.6.6–15.6.7 along a fixed vertical
+  line, the vanishing of the horizontal sides of a rectangle between two fixed lines (6.3), and
+  the growth bounds in Dougall's sum (4.2). It is not used for contours whose real part tends to
+  infinity, and none is closed that way.
 
 ### From Tau Ceti
 
@@ -240,16 +247,20 @@ Layer 1 defines `𝐅` by Euler's integral and uniqueness. Uniqueness is two app
 identity theorem in one variable: in `c` on the half-plane `Re c > Re b` at fixed `b` with
 `Re b > 0`, then in `b` on the half-plane `Re b > 0`. Existence is the construction by the two
 shift relations, which raise `Re b`, respectively `Re(c − b)`, by one and terminate in the
-region of Euler's integral. Agreement with Mathlib's series on the disk is termwise integration of
-the binomial series of `(1 − zt)^{−a}`, and every identity proved on a piece of the disk then
-extends to the cut plane by the identity principle 1.4 and to all parameters by holomorphy in the
-parameters. This is how Layer 2 proves the contiguous relations and Layer 3 the equation, from
-the series. Layer 3 also proves Abel's identity for Wronskians, which replaces the general theory
-of linear differential equations: two solutions with nonvanishing Wronskian span all solutions.
+region of Euler's integral; it is assembled from constructions with fixed numbers of shifts, each
+holomorphic on an open region, which agree where their regions overlap. Agreement with Mathlib's
+series on the disk is termwise integration of the binomial series of `(1 − zt)^{−a}`, and every
+identity proved on a piece of the disk then extends to the cut plane by the identity principle 1.4
+and to all parameters by holomorphy in the parameters. This is how Layer 2 proves the contiguous
+relations and Layer 3 the equation, from the series. Layer 3 also proves Abel's identity for
+Wronskians, which replaces the general theory of linear differential equations: two solutions with
+nonvanishing Wronskian span all solutions.
 Layer 4 evaluates Euler's integral at `z = 1` (Gauss's sum) and controls the series on its circle.
 Layer 5 obtains each connection formula by expanding a solution in a fundamental pair at another
 singularity (Layer 3) and fixing the two coefficients by the limits at `z = 1` (Layer 4), and
-composes these with the Euler and Pfaff transformations. Layers 6–9 apply Layers 1–5. The
+composes these with the Euler and Pfaff transformations. Layers 6–9 apply Layers 1–5; the
+Mellin–Barnes integrals of Layer 6 are obtained from Mellin inversion of the Beta integral on
+fixed vertical lines, never by closing a contour at infinity. The
 `**Checks.**` and `### Examples` of each layer are statements to prove; they test the conventions
 on explicit values.
 
@@ -285,13 +296,26 @@ holomorphic in `(a, z)` and continuous in `t`. Prove:
 
   (the regularized forms of 15.5.15 and 15.5.16_5; `regularizedGaussHypergeometric_shift_c`,
   `regularizedGaussHypergeometric_shift_b`);
-- **existence** (`exists_isEulerContinuation`): a function with the
-  properties of the definition exists. It is constructed by recursion: with `p = ⌈1 − Re b⌉₊`
-  shifts in `b` and then `q = ⌈1 + p − Re(c − b)⌉₊` shifts in `c` the parameters reach the region
-  `Re b ≥ 1`, `Re(c − b) ≥ 1` of Euler's integral, and the recursion defines `G` there by `E` and
-  elsewhere by the right-hand sides of the shift relations. `G` is entire in `b` and `c` because
-  each shift is, and it equals `E` where `0 < Re b < Re c` because `E` satisfies the shift
-  relations there (proved on the disk from the series and extended by the identity theorem);
+- **the shift construction with fixed counts** (`shiftConstruction p q`): for `p, q : ℕ`,
+  `S_{0,0} = E`,
+  `S_{0,q+1}(a, b, c, z) = (c − a) S_{0,q}(a, b, c + 1, z) + a S_{0,q}(a + 1, b, c + 1, z)`
+  and `S_{p+1,q}(a, b, c, z) = S_{p,q}(a, b + 1, c, z) − a z S_{p,q}(a + 1, b + 1, c + 1, z)`, the
+  right-hand sides of the shift relations. The targets are:
+  - `S_{p,q}` is holomorphic in `(a, b, c, z)` on the open set
+    `R_{p,q} = {Re b > −p, Re(c − b) > p − q} × {1 − z ∈ slitPlane}`
+    (`differentiableOn_shiftConstruction`), by induction, since each step only reads `S_{p,q}`
+    at parameters that lie in the region of the previous step;
+  - `S_{p,q} = E` on the region of Euler's integral, because `E` satisfies the shift relations
+    there (proved on the disk from the series, 1.3, and extended by the identity theorem);
+  - compatibility: `S_{p,q} = S_{p′,q′}` on `R_{p,q} ∩ R_{p′,q′}`, by the identity theorem in `c`
+    and then in `b` on the convex slices of the intersection, from their agreement with `E`;
+- **existence** (`exists_isEulerContinuation`): the sets `R_{p,q}` cover `ℂ³ × {1 − z ∈ slitPlane}`
+  and are open, so by compatibility `G = S_{p,q}` on `R_{p,q}` is well defined. Near every point it
+  equals one `S_{p,q}` with fixed counts on a neighbourhood, so it is holomorphic in `(a, b, c, z)`
+  and in particular entire in `b` and in `c`. The counts `⌈1 − Re b⌉₊` and `⌈1 + p − Re(c − b)⌉₊`
+  are not locally constant, which is why the fixed-count functions and their compatibility are
+  separate targets. Then `regularizedGaussHypergeometric = S_{p,q}` on `R_{p,q}`
+  (`regularizedGaussHypergeometric_eq_shiftConstruction`), by uniqueness;
 - `regularizedGaussHypergeometric a b c z = E(a, b, c, z)` for `0 < Re b < Re c` and
   `1 − z ∈ slitPlane` (15.6.1, `regularizedGaussHypergeometric_eq_eulerIntegral`), and
   `regularizedGaussHypergeometric a b c z = 0` when `1 − z ∉ slitPlane`.
@@ -376,9 +400,20 @@ as iterates of the operators `w ↦ z (d/dz)(z w)` and `w ↦ (1 − z)(d/dz)((1
 DLMF 15.5.11–15.5.21, including 15.5.16_5, on the cut plane, for `F` with the third parameters
 outside `{0, −1, −2, …}`, and each also in the regularized form, which holds for all parameters
 (for 15.5.11, `regularizedGaussHypergeometric_contiguous_15_5_11`).
-Also: for integers `k`, `ℓ`, `m`, `F(a + k, b + ℓ; c + m; z)` is a combination of `F(a, b; c; z)`
-and `F(a + 1, b; c; z)` with coefficients rational in `a`, `b`, `c`, `z` (stated for the three
-generating shifts, from which the general case follows by induction).
+Also, the reduction of integer shifts, with cleared denominators: for integers `k`, `ℓ`, `m` there
+are polynomials `A`, `B`, `D` in `(a, b, c, z)` with `D` not identically zero such that
+
+```text
+D 𝐅(a + k, b + ℓ; c + m; z) = A 𝐅(a, b; c; z) + B 𝐅(a + 1, b; c; z)
+```
+
+for all parameters and `1 − z ∈ slitPlane`. The polynomials for the three generating shifts
+`(1, 0, 0)`, `(0, 1, 0)`, `(0, 0, 1)` and their inverses are pinned from 15.5.11–15.5.18, and the
+general case follows by induction, multiplying the denominators. Dividing by `D` gives the
+rational form of DLMF only where `D ≠ 0`: the pair `𝐅(a, b; c; ·)`, `𝐅(a + 1, b; c; ·)` can
+degenerate. At `a = b = c = 1` the pair is `1/(1 − z)`, `1/(1 − z)²` (times `Γ(1)⁻¹`), while
+`F(1, 1; 2; z) = −z⁻¹ log(1 − z)` is no combination of them with coefficients rational in `z`, so
+`D` vanishes there for the shift `(0, 0, 1)`.
 
 *Needs:* 2.1; Layer 1.
 
@@ -412,12 +447,20 @@ Layer 1.
 ### 3.2 Fundamental solutions
 
 DLMF 15.10.2–15.10.7 on `U₀ = slitPlane ∩ {1 − z ∈ slitPlane}` (for the pairs at `0` and at
-`1`) and on `U∞ = {−z ∈ slitPlane} ∩ {1 − z ∈ slitPlane}` (for the pair at `∞`, with `z^{−a}`
-and `z^{−b}` principal):
+`1`) and on `U∞ = {z | z ∈ slitPlane ∧ z − 1 ∈ slitPlane} = ℂ \ (−∞, 1]` (for the pair at `∞`,
+with `z^{−a}`, `z^{−b}` and `(z − 1)^{c−a−b−1}` principal as printed):
 - each function of the pairs 15.10.2, 15.10.4 and 15.10.6 solves 15.10.1 where its third
   parameter is not a nonpositive integer;
 - their Wronskians are 15.10.3, 15.10.5 and 15.10.7, so each pair is fundamental when `c`,
-  `c − a − b`, respectively `a − b`, is not an integer.
+  `c − a − b`, respectively `a − b`, is not an integer (for the pair at `∞` on `U∞`,
+  `wronskian_gaussHypergeometric_infty`).
+
+`U∞` is the domain of the printed powers: the principal `z^{−a}` jumps across the negative real
+axis, so the pair at `∞` is not a solution on `−z ∈ slitPlane`. At `(a, b, c) = (½, 1, 3/2)` the
+first function is `z^{−1/2}`, whose limits at `−2` from above and below are `∓i/√2`. On
+`{−z ∈ slitPlane} ∩ {1 − z ∈ slitPlane}` the functions `(−z)^{−a} F(a, a − c + 1; a − b + 1; 1/z)`
+and `(−z)^{−b} F(b, b − c + 1; b − a + 1; 1/z)` of 15.8.2 are the solutions, with Wronskian
+`(b − a) (−z)^{−c} (1 − z)^{c−a−b−1}`; 5.1 and 5.3 use this form.
 
 The pairs are also stated in regularized form (third parameters `𝐅`), which removes the
 hypotheses on the third parameters; the Wronskians then carry the reciprocal Gamma factors. For
@@ -428,11 +471,25 @@ the pair at `0` the regularized Wronskian is `(sin πc/π) z^{−c} (1 − z)^{c
 
 ### 3.3 Logarithmic cases
 
-DLMF 15.10.8–15.10.10 and the rules (a)–(e) after them: for `c = n ∈ {1, 2, …}` the functions
-15.10.8–15.10.10 solve 15.10.1 on `U₀` under the hypotheses printed with them, and together with
-`F(a, b; n; z)` form a fundamental pair (their Wronskian is `z^{−n} (1 − z)^{n−a−b−1}` times a
-nonzero constant, computed here); the case (a) with the interpretation 15.2.5; and the cases (c),
-(d), (e) at `c = 2 − n`, at `1` and at `∞`, stated as the corresponding transforms of (a) and (b).
+DLMF 15.10.8–15.10.10 and the rules (a)–(e) after them. 15.10.8 and 15.10.9 contain power series
+of radius `1`, which diverge elsewhere: in 15.10.8 at `n = 1`, `a = b = 2` the series term is
+`2(k + 1) zᵏ`, which does not tend to `0` at `z = 2i ∈ U₀`, and Lean's `tsum` of a divergent
+series is not a continuation. So the targets are local, with a separate continuation:
+- for `c = n ∈ {1, 2, …}`, the functions 15.10.8 and 15.10.9 solve 15.10.1 on
+  `U₀ ∩ {‖z‖ < 1}` under the hypotheses printed with them, and 15.10.10, whose sums are finite, on
+  all of `U₀`; with `F(a, b; n; z)` each forms a fundamental pair there, with Wronskian
+  `z^{−n} (1 − z)^{n−a−b−1}` times a nonzero constant computed here; the case (a) holds with the
+  interpretation 15.2.5;
+- the continuation to `U₀`: with the regularized pair `f₁ = 𝐅(a, b; c; ·)`,
+  `f₂ = z^{1−c} 𝐅(a − c + 1, b − c + 1; 2 − c; ·)` of 3.2, and `κ(c)` such that `f₂ − κ f₁`
+  vanishes at `c = n` (by 15.2.3_5), the derivative `∂_c (f₂ − κ f₁)` at `c = n` solves 15.10.1 on
+  all of `U₀` (the equation depends holomorphically on `c`, and the derivative of a family of
+  solutions that vanishes at `c = n` is a solution there). On `U₀ ∩ {‖z‖ < 1}` it is an explicit
+  combination of 15.10.8 (or 15.10.9) and `F(a, b; n; z)`, computed here;
+- the cases (c), (d), (e) at `c = 2 − n`, at `1` and at `∞`, as the corresponding transforms of
+  (a) and (b), with the series on the disks `‖z‖ < 1`, `‖1 − z‖ < 1` and `‖z‖ > 1` respectively
+  and the continuations obtained in the same way.
+
 The symbols `a`, `b` are interchangeable in 15.10.9–15.10.10.
 
 *Needs:* 3.1–3.2; Mathlib `Complex.digamma`.
@@ -474,11 +531,34 @@ Layers 1–2.
 
 ### 4.1 Elementary functions
 
-DLMF 15.4.1–15.4.19 as identities of principal branches on the cut plane, and on the disks
-`|z| < π/4` (15.4.8, 15.4.10) and `|z| < π/2` (15.4.12, 15.4.14, 15.4.16) printed in the paragraph
-before 15.4.1. Each is proved on a neighbourhood of `0` from the series and extended by 1.4. In
-15.4.6 and 15.4.17–15.4.19 the third parameter is outside `{0, −1, −2, …}`; at a nonpositive
-integer they hold with the interpretation 15.2.6, stated as the limit in the parameter.
+DLMF 15.4.1–15.4.19 as identities of principal branches. Each is proved on a neighbourhood of
+`0` from the series and extended by 1.4. The domain is attached to the hypergeometric argument
+`w`, not to the auxiliary variable: the identity holds where `1 − w ∈ slitPlane` and the
+elementary side is holomorphic, which gives the following.
+- **Argument `z`** (15.4.1, 15.4.6, 15.4.17–15.4.19): `1 − z ∈ slitPlane`.
+- **Argument `z²`** (15.4.2, 15.4.4, 15.4.7, 15.4.9): `1 − z² ∈ slitPlane`, that is
+  `z ∉ (−∞, −1] ∪ [1, ∞)`, where `1 ± z ∈ slitPlane` and `(1 + z)/(1 − z) ∈ slitPlane`. At
+  `a = ½`, `z = −2` in 15.4.7 the argument `z² = 4` is on the cut: the left side is the junk `0`
+  and the right side is `−1/3`, so the hypothesis is needed (`gaussHypergeometric_sq_15_4_7`).
+- **Argument `−z²`** (15.4.3, 15.4.5, 15.4.11, 15.4.13, 15.4.15): `1 + z² ∈ slitPlane`, that is
+  `z ∉ i(−∞, −1] ∪ i[1, ∞)`, where `√(1 + z²) ± z` have positive real part.
+- **Trigonometric arguments** (15.4.8, 15.4.10, 15.4.12, 15.4.14, 15.4.16): on the disks
+  `|z| < π/4`, respectively `|z| < π/2`, printed before 15.4.1.
+- **Elementary functions.** `arctan` is Mathlib's `Complex.arctan`; `arcsin z` in 15.4.4 is
+  written `−i log(iz + √(1 − z²))` (DLMF 4.23.19), and the logarithm in 15.4.5 as
+  `log(z + √(1 + z²))`, with principal `log` and `√`.
+- **Removable points.** Where the elementary side has a denominator that can vanish (`z` in
+  15.4.1–15.4.5, `(2 − 4a)z` in 15.4.9 and 15.4.15, `(1 − 2a) sin z` in 15.4.10, `(2a − 1) sin z`
+  in 15.4.16, `a` in 15.4.19), the target is the identity multiplied by that denominator, for all
+  parameters and all `z` in the domain. Then the quotient form is stated where the denominator is
+  nonzero, with the value at the removable point separately: `F = 1` at `z = 0`, and at
+  `a = ½` in 15.4.9, 15.4.10, 15.4.15 and 15.4.16 the limit in `a` (at 15.4.9 it is 15.4.2, at
+  15.4.15 it is 15.4.5). For instance 15.4.1 is `z F(1, 1; 2; z) = −log(1 − z)` on the cut plane
+  (`mul_gaussHypergeometric_one_one_two`), since at `z = 0` the literal right side
+  `−z⁻¹ log(1 − z)` is Lean's `0` while `F(1, 1; 2; 0) = 1`.
+- **Third parameters.** In 15.4.6 and 15.4.17–15.4.19 the third parameter is outside
+  `{0, −1, −2, …}`; at a nonpositive integer they hold with the interpretation 15.2.6, stated as the
+  limit in the parameter.
 
 **Checks.**
 - 15.4.6 at `a = −m`: `₂F₁ (−m) b (−m) z` (interpretation 15.2.5) is the sum of the first
@@ -508,14 +588,32 @@ integer they hold with the interpretation 15.2.6, stated as the limit in the par
 
 Gauss's sum is Euler's integral at `z = 1` for `0 < Re b < Re c` and `Re(c − a − b) > 0`, which is a
 Beta integral, extended to the rest of `Re(c − a − b) > 0` by holomorphy of both sides in the
-parameters (the series at `1` converges uniformly on compact subsets of that region). Dougall's
-sum is proved as a function of `a`: both sides are meromorphic and satisfy the same first-order
-recurrence under `a ↦ a + 1`, their ratio is a periodic entire function of at most exponential
-growth in `|Im a|` of type less than `2π`, hence constant, and the constant is fixed at
-`a = c − 1` by Gauss's sum.
+parameters (the series at `1` converges uniformly on compact subsets of that region).
 
-*Needs:* 4.1; Layer 1; Mathlib `Complex.Gamma_mul_Gamma_eq_betaIntegral`,
-`Complex.Gamma_mul_Gamma_one_sub`.
+Dougall's sum is proved as a function of `d`, for fixed `a, b ∉ ℤ` and `c`, through the following
+auxiliary targets:
+- **convergence and holomorphy**: `|Γ(a + n) Γ(b + n)/(Γ(c + n) Γ(d + n))| = O(|n|^{Re(a+b−c−d)})`
+  as `n → ±∞` (from the Gamma ratio along the integers and, for `n → −∞`, the reflection formula),
+  so the series converges absolutely and locally uniformly on `Re d > 1 + Re(a + b − c)` and is
+  holomorphic in `d` there;
+- **recurrence**: both sides satisfy the same first-order recurrence under `d ↦ d + 1`;
+- **integer values**: at `d = m ∈ ℤ` the terms with `m + n ≤ 0` vanish, the series is a Gauss
+  series at `1`, and 4.2 gives the right side;
+- **growth**: on every vertical strip of width `1` in the half-plane, the difference of the two
+  sides, normalized so that the recurrence makes it `1`-periodic, is bounded by
+  `C (1 + |Im d|)^K e^{σ|Im d|}` with `σ < π`. This uses bounds for `|Γ|` and `|1/Γ|` on vertical
+  strips: ZerosOfLFunctions 1.3 for large `|Im d|` and compactness otherwise, and
+  `|sin πd| ≤ e^{π|Im d|}`;
+- **the periodic Carlson lemma**: a `1`-periodic function holomorphic on a neighbourhood of
+  `Re w ≥ 0`, bounded by `C (1 + |Im w|)^K e^{σ|Im w|}` with `σ < π` on `0 ≤ Re w ≤ 1` and vanishing
+  at `0`, vanishes on `Re w ≥ 0` (`eq_zero_of_periodic_of_bound`). Its proof is the classical
+  one: divide by `sin πw`, which is bounded below by `e^{π|Im w|}/C′` away from the integers; the
+  quotient is entire, periodic and `o(1)` as `|Im w| → ∞`, hence `0` by Liouville's theorem.
+
+The normalized difference is periodic, of type below `π` and zero at the integers, so it is `0`.
+
+*Needs:* 4.1; Layer 1; ZerosOfLFunctions 1.3; Mathlib `Complex.Gamma_mul_Gamma_eq_betaIntegral`,
+`Complex.Gamma_mul_Gamma_one_sub`, `Differentiable.apply_eq_apply_of_bounded` (Liouville).
 
 ### 4.3 The circle of convergence
 
@@ -658,14 +756,37 @@ parameters.
 ### 6.3 Mellin–Barnes integrals
 
 15.6.6 on `−z ∈ slitPlane` (`regularizedGaussHypergeometric_eq_mellinBarnes`) and 15.6.7 on
-`1 − z ∈ slitPlane`, with the hypotheses printed. The
-separating contour is the line `Re t = σ` plus the residues at the finitely many poles on the wrong
-side of it. For 15.6.6, with `σ` chosen so that `−Re a, −Re b < σ < 0` when such `σ` exists, the
-integral is over the line alone. The integrands decay like `e^{−(π − |ph(·)|)|Im t|}` along vertical
-lines by ZerosOfLFunctions 1.3, which justifies convergence and the movement of the line. 15.6.6 is
-proved for `|z| < 1` by closing the contour to the right and summing the residues at
-`t = 0, 1, 2, …`, and extended by 1.4; 15.6.7 is proved likewise in `1 − z` with the residues of
-`Γ(−t)` and `Γ(c − a − b − t)`, using 15.8.4.
+`1 − z ∈ slitPlane`, with the hypotheses printed. Every contour is a vertical line `Re t = σ`
+followed by finitely many residues, and no contour is closed at infinity: the supplier estimate
+of ZerosOfLFunctions 1.3 is uniform only on compact intervals of real parts, which controls the
+tails of a fixed line and the horizontal sides between two fixed lines, but not a vertical side
+whose real part tends to infinity. The targets and their route:
+- **the Mellin–Barnes integral of `(1 + u)^{−a}`**: for `0 < σ′ < Re a` and `u > 0`,
+  `Γ(a) (1 + u)^{−a} = (1/2π) ∫ Γ(σ′ + iy) Γ(a − σ′ − iy) u^{−σ′−iy} dy`, the Mellin inversion
+  (Mathlib `mellinInv_mellin_eq`) of the Beta integral
+  `∫₀^∞ t^{s−1} (1 + t)^{−a} dt = Γ(s) Γ(a − s)/Γ(a)` (DLMF 5.12.3), with vertical integrability
+  from ZerosOfLFunctions 1.3;
+- **15.6.6** for `Re a, Re b > 0` on a line `−min(Re a, Re b) < σ < 0`: for `z = −x`, `x > 0`, and
+  `0 < Re b < Re c`, insert the Mellin–Barnes integral of `(1 + xt)^{−a}` into Euler's integral
+  (1.2), exchange the integrals by Fubini and evaluate the inner Beta integral. Both sides are
+  holomorphic in `z` on `−z ∈ slitPlane` (the integrand decays like `e^{−(π − |ph(−z)|)|y|}`) and
+  entire in `c` (the integrand is entire in `c`, with bounds locally uniform in `c` from the
+  `|1/Γ|` bound of ZerosOfLFunctions 1.3), so the identity theorem in `z` and then in `c` gives
+  15.6.6 on `−z ∈ slitPlane` for all `c`;
+- **the separating contour**: for other `a`, `b` with `a, b ∉ {0, −1, −2, …}`, DLMF's contour is
+  the line `Re t = σ` with `σ < 0`, `σ ∉ −a − ℕ`, `σ ∉ −b − ℕ`, plus the residues at the finitely
+  many poles `t = −a − k`, `t = −b − k` with real part above `σ`; the target is that this sum does
+  not depend on `σ` and continues 15.6.6 analytically in `a` and `b`. Moving the line between two
+  fixed abscissae uses the rectangle form of the residue theorem and the strip estimate;
+- **Barnes's first lemma** (DLMF 5.13.3, `integral_Gamma_mul_Gamma_mul_Gamma_mul_Gamma`): for
+  positive real parts, `(1/2π) ∫ Γ(a + iy) Γ(b + iy) Γ(c − iy) Γ(d − iy) dy` equals
+  `Γ(a + c) Γ(a + d) Γ(b + c) Γ(b + d)/Γ(a + b + c + d)`,
+  proved by inserting the Mellin–Barnes integral of `(1 + u)^{−(b + d)}` into a Beta integral and
+  using Fubini;
+- **15.6.7** for `|z| < 1` and the line conditions printed: expand `(1 − z)^t` by the binomial
+  series, integrate termwise (dominated convergence, from the decay of the integrand) and
+  evaluate each term by Barnes's first lemma, which gives the Gauss series; then extend to
+  `1 − z ∈ slitPlane` by 1.4, since the integral is holomorphic in `z` there.
 
 **Checks.**
 - 15.6.6 at `(a, b, c, z) = (0.6, 0.8, 1.7, −2)` on the line `Re t = −0.3`: both sides are
@@ -790,8 +911,14 @@ integrals.
   `0 < Re s < min(Re a, Re b)`, `x ↦ x^{s−1} 𝐅(a, b; c; −x)` is integrable on
   `(0, ∞)` and its integral is `Γ(s) Γ(a − s) Γ(b − s)/(Γ(a) Γ(b) Γ(c − s))`, proved from 15.6.1
   and Fubini where `0 < Re b < Re c` and extended by holomorphy in `c`;
-- 15.15.1: for `z₀ ≠ 0` and `|z − z₀| > max(|z₀|, |z₀ − 1|)`, the series converges and equals
-  `𝐅(a, b; c; 1/z)`, with `(1 − z₀/z)^{−a}` principal.
+- 15.15.1 (`hasSum_regularizedGaussHypergeometric_inv`): for `z₀ ≠ 0` and
+  `|z − z₀| > max(|z₀|, |z₀ − 1|)`, the series converges and equals `𝐅(a, b; c; 1/z)`, with
+  `(1 − z₀/z)^{−a}` principal. The coefficients `𝐅(−s, b; c; 1/z₀)` are Mathlib's polynomial
+  `regularizedGaussHGFun (−s) b c z₀⁻¹`, defined for every argument and every `c`, not the
+  continued function: `1/z₀` may lie on the cut, where the continued function is the junk `0`. At
+  `a = 0`, `b = c = 1`, `z₀ = ½`, `z = −1` the left side is `1`, and with continued coefficients the
+  right side would be `0`. Nor are they `₂F₁ (−s) b c (1/z₀)/Γ(c)`, which loses the polynomial at
+  the poles of `Γ(c)`.
 
 **Checks.**
 - 15.14.1 at `(a, b, c, s) = (1.5, 2.2, 1.1, 0.7)`: both sides are `0.61835 14093 65…`.

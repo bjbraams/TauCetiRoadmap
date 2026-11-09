@@ -19,7 +19,10 @@ off the cut plane), `F = Γ(c) 𝐅`, reciprocal Gamma factors, and the cut plan
 `1 - z ∈ slitPlane`. Theorems are stated with `sorry`.
 
 The construction of the continuation by contiguous shifts is a theorem
-(`exists_isEulerContinuation`, with the shift relations), not the definition.
+(`exists_isEulerContinuation`, with the shift relations and the fixed-count `shiftConstruction`),
+not the definition. Where the README pins a domain or a removable point, the prototypes state it:
+the pair at `∞` on `ℂ \ (−∞, 1]`, 15.4.1 with its denominator cleared, 15.4.7 with the domain of
+its argument `z²`, and the coefficients of 15.15.1 as Mathlib's terminating series.
 -/
 
 @[expose] public section
@@ -67,6 +70,16 @@ def regularizedGaussHypergeometric (a b c z : ℂ) : ℂ :=
 (DLMF 15.2.1); the value `0` at `c ∈ {0, −1, −2, …}` is Mathlib's junk value of `Γ`. -/
 def gaussHypergeometric (a b c z : ℂ) : ℂ := Gamma c * regularizedGaussHypergeometric a b c z
 
+/-- The shift construction with fixed counts (auxiliary): `p` shifts in `b`, then `q` shifts in
+`c`, ending in Euler's integral. It is holomorphic on `Re b > −p`, `Re (c − b) > p − q` times the
+cut plane, and the existence proof glues these functions. -/
+def shiftConstruction : ℕ → ℕ → ℂ → ℂ → ℂ → ℂ → ℂ
+  | 0, 0, a, b, c, z => eulerIntegral a b c z
+  | 0, q + 1, a, b, c, z =>
+      (c - a) * shiftConstruction 0 q a b (c + 1) z + a * shiftConstruction 0 q (a + 1) b (c + 1) z
+  | p + 1, q, a, b, c, z =>
+      shiftConstruction p q a (b + 1) c z - a * z * shiftConstruction p q (a + 1) (b + 1) (c + 1) z
+
 end Complex
 
 open Complex
@@ -87,6 +100,18 @@ theorem differentiableOn_eulerIntegral :
 theorem IsEulerContinuation.eq {G₁ G₂ : ℂ → ℂ → ℂ → ℂ → ℂ} (h₁ : IsEulerContinuation G₁)
     (h₂ : IsEulerContinuation G₂) {a b c z : ℂ} (hz : 1 - z ∈ slitPlane) :
     G₁ a b c z = G₂ a b c z := sorry
+
+/-- **1.2** The shift construction with fixed counts is holomorphic on its region. -/
+theorem differentiableOn_shiftConstruction (p q : ℕ) :
+    DifferentiableOn ℂ (fun x : ℂ × ℂ × ℂ × ℂ => shiftConstruction p q x.1 x.2.1 x.2.2.1 x.2.2.2)
+      {x | -(p : ℝ) < x.2.1.re ∧ (p : ℝ) - q < (x.2.2.1 - x.2.1).re ∧
+        1 - x.2.2.2 ∈ slitPlane} := sorry
+
+/-- **1.2** On its region the shift construction is `𝐅`; in particular constructions with
+different counts agree where their regions overlap. -/
+theorem regularizedGaussHypergeometric_eq_shiftConstruction (p q : ℕ) {a b c z : ℂ}
+    (hb : -(p : ℝ) < b.re) (hbc : (p : ℝ) - q < (c - b).re) (hz : 1 - z ∈ slitPlane) :
+    𝐅 a b c z = shiftConstruction p q a b c z := sorry
 
 /-- **1.2** Existence: a continuation of Euler's integral exists, constructed by iterating the
 shift relations in `b` and in `c` down to the region of Euler's integral. -/
@@ -172,7 +197,26 @@ theorem wronskian_regularizedGaussHypergeometric_zero (a b c : ℂ) {z : ℂ}
     f₁ z * deriv f₂ z - deriv f₁ z * f₂ z =
       Real.pi⁻¹ * Complex.sin (π * c) * z ^ (-c) * (1 - z) ^ (c - a - b - 1) := sorry
 
+/-- **3.2** DLMF 15.10.7: the Wronskian of the pair at `∞`, with the printed principal powers, on
+`ℂ \ (−∞, 1]`; the principal `z ^ (-a)` jumps across the negative real axis. -/
+theorem wronskian_gaussHypergeometric_infty {a b c z : ℂ} (hab : ∀ n : ℤ, a - b ≠ n)
+    (hz₀ : z ∈ slitPlane) (hz₁ : z - 1 ∈ slitPlane) :
+    let f₁ := fun ζ : ℂ => ζ ^ (-a) * gaussHypergeometric a (a - c + 1) (a - b + 1) ζ⁻¹
+    let f₂ := fun ζ : ℂ => ζ ^ (-b) * gaussHypergeometric b (b - c + 1) (b - a + 1) ζ⁻¹
+    f₁ z * deriv f₂ z - deriv f₁ z * f₂ z = (a - b) * z ^ (-c) * (z - 1) ^ (c - a - b - 1) :=
+  sorry
+
 /-! ### Layer 4: elementary functions and unit argument -/
+
+/-- **4.1** DLMF 15.4.1, with the denominator cleared: at `z = 0` the literal right side
+`−z⁻¹ log(1 − z)` is Lean's `0`. -/
+theorem mul_gaussHypergeometric_one_one_two {z : ℂ} (hz : 1 - z ∈ slitPlane) :
+    z * gaussHypergeometric 1 1 2 z = -Complex.log (1 - z) := sorry
+
+/-- **4.1** DLMF 15.4.7, with the domain attached to the argument `z²`. -/
+theorem gaussHypergeometric_sq_15_4_7 (a : ℂ) {z : ℂ} (hz : 1 - z ^ 2 ∈ slitPlane) :
+    gaussHypergeometric a (1 / 2 + a) (1 / 2) (z ^ 2) =
+      ((1 + z) ^ (-(2 * a)) + (1 - z) ^ (-(2 * a))) / 2 := sorry
 
 /-- **4.2** DLMF 15.4.20 (Gauss): the series at `z = 1`. -/
 theorem ordinaryHypergeometric_one {a b c : ℂ} (hc : ∀ k : ℕ, c ≠ -k)
@@ -196,6 +240,14 @@ theorem hasSum_dougall {a b c d : ℂ} (ha : ∀ n : ℤ, a ≠ n) (hb : ∀ n :
       ((π : ℂ) ^ 2 / (Complex.sin (π * a) * Complex.sin (π * b)) * Gamma (c + d - a - b - 1) *
         ((Gamma (c - a))⁻¹ * (Gamma (d - a))⁻¹ * (Gamma (c - b))⁻¹ * (Gamma (d - b))⁻¹)) :=
   sorry
+
+/-- **4.2** The periodic Carlson lemma (auxiliary, for Dougall's sum). -/
+theorem eq_zero_of_periodic_of_bound {f : ℂ → ℂ} {δ : ℝ} (hδ : 0 < δ)
+    (hf : DifferentiableOn ℂ f {w : ℂ | -δ < w.re})
+    (hper : ∀ w : ℂ, 0 ≤ w.re → f (w + 1) = f w) {C σ : ℝ} {K : ℕ} (hσ : σ < π)
+    (hb : ∀ w : ℂ, 0 ≤ w.re → w.re ≤ 1 →
+      ‖f w‖ ≤ C * (1 + |w.im|) ^ K * Real.exp (σ * |w.im|))
+    (h0 : f 0 = 0) : ∀ w : ℂ, 0 ≤ w.re → f w = 0 := sorry
 
 /-! ### Layer 5: linear transformations and connection formulas -/
 
@@ -258,6 +310,14 @@ theorem regularizedGaussHypergeometric_eq_mellinBarnes (a b c : ℂ) {z : ℂ}
     𝐅 a b c z = (2 * π * Gamma a * Gamma b)⁻¹ *
       ∫ y : ℝ, Gamma (a + (σ + y * I)) * Gamma (b + (σ + y * I)) * Gamma (-(σ + y * I)) *
         (Gamma (c + (σ + y * I)))⁻¹ * (-z) ^ (σ + y * I) := sorry
+
+/-- **6.3** Barnes's first lemma (DLMF 5.13.3, auxiliary, for 15.6.7). -/
+theorem integral_Gamma_mul_Gamma_mul_Gamma_mul_Gamma {a b c d : ℂ} (ha : 0 < a.re)
+    (hb : 0 < b.re) (hc : 0 < c.re) (hd : 0 < d.re) :
+    (2 * π : ℂ)⁻¹ * ∫ y : ℝ, Gamma (a + y * I) * Gamma (b + y * I) * Gamma (c - y * I) *
+        Gamma (d - y * I) =
+      Gamma (a + c) * Gamma (a + d) * Gamma (b + c) * Gamma (b + d) / Gamma (a + b + c + d) :=
+  sorry
 
 /-! ### Layer 7: quadratic transformations -/
 
@@ -322,7 +382,19 @@ theorem integral_cpow_mul_regularizedGaussHypergeometric_neg {a b c s : ℂ} (hs
     ∫ x in Ioi (0 : ℝ), (x : ℂ) ^ (s - 1) * 𝐅 a b c (-x) =
       Gamma s * Gamma (a - s) * Gamma (b - s) / (Gamma a * Gamma b * Gamma (c - s)) := sorry
 
+/-- **9.2** DLMF 15.15.1. The coefficients `𝐅(−s, b; c; 1/z₀)` are Mathlib's terminating series
+`regularizedGaussHGFun (-s) b c z₀⁻¹`, defined for every argument: `1/z₀` may lie on the cut,
+where the continued `𝐅` is the junk `0`. -/
+theorem hasSum_regularizedGaussHypergeometric_inv {a b c z z₀ : ℂ} (hz₀ : z₀ ≠ 0)
+    (hz : max ‖z₀‖ ‖z₀ - 1‖ < ‖z - z₀‖) :
+    HasSum (fun s : ℕ => poch(a, s) / s ! * Complex.regularizedGaussHGFun (-s) b c z₀⁻¹ *
+        ((1 - z / z₀)⁻¹) ^ s)
+      ((1 - z₀ / z) ^ a * 𝐅 a b c z⁻¹) := sorry
+
 #check @_root_.Complex.regularizedGaussHGFun
+#check @_root_.Complex.arctan
+#check @_root_.Differentiable.apply_eq_apply_of_bounded
+#check @_root_.mellinInv_mellin_eq
 #check @_root_.Complex.ordinaryHypergeometric_div_Gamma_eq
 #check @_root_.Complex.starConvex_one_slitPlane
 #check @_root_.Complex.Gamma_mul_Gamma_eq_betaIntegral
