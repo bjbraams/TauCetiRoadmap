@@ -12,9 +12,9 @@ one or more per layer. The definitive document is `README.md`, which states ever
 file states a selection of them, and discharging it finishes neither a layer nor the roadmap.
 
 The definitions below are roadmap-local copies of the definitions `README.md` pins. The four
-theta functions, the modulus, the modular function `λ` and the theta functions of order `N` live
-in `TauCeti`; here they live in this file's namespace. They are stated with their intended bodies
-so that the conventions are checked by the compiler: Mathlib's `jacobiTheta₂` with `z ↦ z / π`,
+theta functions, the modulus, the modular function `λ` and the basis of theta functions of order
+`N` live in `TauCeti`; here they live in this file's namespace. They are stated with their
+intended bodies so that the conventions are checked by the compiler: Mathlib's `jacobiTheta₂` with `z ↦ z / π`,
 the multiplier `M(z|τ) = e^{iz + iπτ/4}`, and `q^α = e^{iαπτ}` written out. Theorems are stated
 with `sorry`.
 
@@ -89,17 +89,34 @@ theorem hasDerivAt_jacobiThetaOne_snd (z : ℂ) {τ : ℂ} (hτ : 0 < τ.im) :
       (-(I * π / 4) * deriv^[2] (fun w ↦ jacobiThetaOne w τ) z) τ := by
   sorry
 
-/-! ## Layer 2: products, zeros and values at `z = 0` -/
+/-! ### Theta functions of order `N` with characteristics (README 1.5) -/
 
-/-- The analytic triple product (auxiliary target of 2.1). -/
-theorem hasSum_hasProd_triple {a x : ℂ} (ha : a ≠ 0) (hx : ‖x‖ < 1) :
-    ∃ s : ℂ, HasSum (fun n : ℤ ↦ a ^ n * x ^ (n ^ 2).natAbs) s ∧
-      HasProd (fun n : ℕ ↦ (1 - x ^ (2 * n + 2)) * (1 + a * x ^ (2 * n + 1)) *
-        (1 + a⁻¹ * x ^ (2 * n + 1))) s := by
+/-- The basis `Θ^{a,b}_{N,r}(z|τ) = ∑_{n∈ℤ} (−1)^{bn} q^{(nN+s)²/N} e^{2i(nN+s)z}`, `s = r + a/2`,
+of the theta functions of order `N` with characteristic `(a, b)`. -/
+def thetaBasis (N r a b : ℕ) (z τ : ℂ) : ℂ :=
+  cexp (π * I * τ * ((r : ℂ) + a / 2) ^ 2 / N + 2 * I * ((r : ℂ) + a / 2) * z) *
+    jacobiTheta₂ (N * z / π + ((r : ℂ) + a / 2) * τ + b / 2) (N * τ)
+
+/-- README 1.5: an entire function with the quasi-periodicity of order `N` and characteristic
+`(a, b)` is a combination of the `Θ^{a,b}_{N,r}`, `r < N`. -/
+theorem exists_eq_sum_thetaBasis {N a b : ℕ} (hN : 1 ≤ N) (ha : a ≤ 1) (hb : b ≤ 1) {τ : ℂ}
+    (hτ : 0 < τ.im) {f : ℂ → ℂ} (hf : Differentiable ℂ f)
+    (h₁ : ∀ z, f (z + π) = (-1) ^ a * f z)
+    (h₂ : ∀ z, f (z + π * τ) =
+      (-1) ^ b * cexp (-(π * I * τ * N)) * cexp (-(2 * I * N * z)) * f z) :
+    ∃ c : Fin N → ℂ, ∀ z, f z = ∑ r : Fin N, c r * thetaBasis N r a b z τ := by
   sorry
 
+/-- The characteristic of `θ₁`: `i θ₁ = Θ^{1,1}_{1,0}`. -/
+theorem I_mul_jacobiThetaOne_eq_thetaBasis (z τ : ℂ) :
+    I * jacobiThetaOne z τ = thetaBasis 1 0 1 1 z τ := by
+  sorry
+
+/-! ## Layer 2: products, zeros and values at `z = 0` -/
+
 /-- DLMF 20.5.9 in its product form: with `p = e^{iπz}`,
-`θ₃(πz|τ) = ∏_{n≥1}(1 − q^{2n})(1 + q^{2n−1}p²)(1 + q^{2n−1}p^{−2})`. -/
+`θ₃(πz|τ) = ∏_{n≥1}(1 − q^{2n})(1 + q^{2n−1}p²)(1 + q^{2n−1}p^{−2})`. Proved in README 2.1 from
+the theta functions of order 1. -/
 theorem hasProd_jacobiThetaThree (z : ℂ) {τ : ℂ} (hτ : 0 < τ.im) :
     HasProd (fun n : ℕ ↦ (1 - cexp (π * I * τ) ^ (2 * n + 2)) *
       (1 + cexp (π * I * τ) ^ (2 * n + 1) * cexp (2 * π * I * z)) *
@@ -125,6 +142,17 @@ theorem deriv_jacobiThetaOne_zero_eq_eta {τ : ℂ} (hτ : 0 < τ.im) :
 
 /-! ## Layer 3: logarithmic derivatives, double products and power series -/
 
+/-- DLMF 20.5.17 with the paired cutoffs of README 3.2: the inner limits over `−M ≤ m ≤ M`
+exist, and `θ₄(0|τ) ∏_{n=1−N}^{N} L(n) → θ₄(z|τ)`. The symmetric outer range `−N ≤ n ≤ N`
+would give `e^{iz} θ₄(z|τ)`. -/
+theorem tendsto_jacobiThetaFour_doubleProd (z : ℂ) {τ : ℂ} (hτ : 0 < τ.im) :
+    ∃ L : ℤ → ℂ,
+      (∀ n : ℤ, Tendsto (fun M : ℕ ↦ ∏ m ∈ Finset.Icc (-(M : ℤ)) M,
+          (1 + z / ((m + (n - 1 / 2) * τ) * π))) atTop (𝓝 (L n))) ∧
+      Tendsto (fun N : ℕ ↦ jacobiThetaFour 0 τ * ∏ n ∈ Finset.Icc (1 - (N : ℤ)) N, L n) atTop
+        (𝓝 (jacobiThetaFour z τ)) := by
+  sorry
+
 /-- DLMF 20.4.8: `θ₁‴(0)/θ₁′(0) = −1 + 24 ∑_{n≥1} q^{2n}/(1 − q^{2n})²`. -/
 theorem hasSum_iteratedDeriv_three_jacobiThetaOne {τ : ℂ} (hτ : 0 < τ.im) :
     HasSum (fun n : ℕ ↦ 24 * cexp (π * I * τ) ^ (2 * n + 2) /
@@ -134,19 +162,6 @@ theorem hasSum_iteratedDeriv_three_jacobiThetaOne {τ : ℂ} (hτ : 0 < τ.im) :
   sorry
 
 /-! ## Layer 4: identities -/
-
-/-- The basis `Θ_{N,r}(z|τ) = ∑_{n∈ℤ} q^{(nN+r)²/N} e^{2i(nN+r)z}` of the theta functions of
-order `N` (README 4.1). -/
-def thetaBasis (N : ℕ) (r : ℕ) (z τ : ℂ) : ℂ :=
-  cexp (π * I * τ * r ^ 2 / N + 2 * I * r * z) * jacobiTheta₂ (N * z / π + r * τ) (N * τ)
-
-/-- README 4.1: an entire function with the quasi-periodicity of order `N` is a combination of
-the `Θ_{N,r}`, `r < N`. -/
-theorem exists_eq_sum_thetaBasis {N : ℕ} (hN : 1 ≤ N) {τ : ℂ} (hτ : 0 < τ.im) {f : ℂ → ℂ}
-    (hf : Differentiable ℂ f) (h₁ : ∀ z, f (z + π) = f z)
-    (h₂ : ∀ z, f (z + π * τ) = cexp (-(π * I * τ * N)) * cexp (-(2 * I * N * z)) * f z) :
-    ∃ c : Fin N → ℂ, ∀ z, f z = ∑ r, c r * thetaBasis N r z τ := by
-  sorry
 
 /-- DLMF 20.7.5, Jacobi's quartic identity: `θ₃⁴(0|τ) = θ₂⁴(0|τ) + θ₄⁴(0|τ)`. -/
 theorem jacobiThetaThree_zero_pow_four {τ : ℂ} (hτ : 0 < τ.im) :

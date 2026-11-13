@@ -43,11 +43,9 @@ under [Scope and ownership](#scope-and-ownership). The rest of the chapter is li
 graphics of §20.3, the applications of §§20.12–20.13 other than the heat equation 20.13.1, and
 the computation sections §§20.14–20.16.
 
-The roadmap rests on Mathlib, Tau Ceti and two roadmaps. It consumes the formal Jacobi triple
-product of [ClassicalArithmeticCompletion](../ClassicalArithmeticCompletion/README.md) 4.40 for
-2.1, and the principal branch of the Gauss function `F` of
-[SpecialFunctionsHypergeometric](../SpecialFunctionsHypergeometric/README.md) for the
-complex-`τ` form of `K` in 5.3.
+The roadmap rests on Mathlib, Tau Ceti and one roadmap: it consumes the principal branch of the
+Gauss function `F` of [SpecialFunctionsHypergeometric](../SpecialFunctionsHypergeometric/README.md)
+for the complex-`τ` form of `K` in 5.3.
 
 Suggested home: `TauCeti/Analysis/SpecialFunctions/JacobiTheta/`, beside the elliptic integrals
 in `TauCeti/Analysis/SpecialFunctions/EllipticIntegral/`.
@@ -76,16 +74,17 @@ specified in the layers:
 | 20.2.6–20.2.9, 20.2.11–20.2.14, 20.7.26–20.7.29 | Lattice and half-period translations, `τ ↦ τ + 1` (1.3). |
 | 20.4.1, 20.4.7 | Vanishing derivatives at `0` (1.2). |
 | 20.13.1 | The heat equation (1.4). |
+| — | Theta functions of order `N` with characteristics (1.5). |
 | 20.5.9 | Jacobi's triple product in theta form (2.1). |
 | 20.5.1–20.5.8, the statements of §20.2(iv), 20.4.2–20.4.6 | Products, zeros, theta constants, Jacobi's derivative formula (2.2–2.3). |
 | 20.5.10–20.5.13, the statement of §20.5(ii) | Logarithmic derivatives (3.1). |
 | 20.5.14–20.5.17, the statement of §20.5(iii) | Double products (3.2). |
 | 20.6.1–20.6.10 | Power series in `z` (3.3). |
 | 20.4.8–20.4.12 | Higher derivatives at `0` (3.4). |
-| 20.7.1–20.7.10, 20.7.25 | Sums of squares, addition and duplication formulas (4.2). |
-| 20.7.11–20.7.24 | Changes of nome: Watson's and Landen's identities (4.3). |
-| 20.7.30–20.7.34 | `τ ↦ −1/τ` and the `iq` reduction (4.4). |
-| 20.8.1 | Watson's expansion (4.5). |
+| 20.7.1–20.7.10, 20.7.25 | Sums of squares, addition and duplication formulas (4.1). |
+| 20.7.11–20.7.24 | Changes of nome: Watson's and Landen's identities (4.2). |
+| 20.7.30–20.7.34 | `τ ↦ −1/τ` and the `iq` reduction (4.3). |
+| 20.8.1 | Watson's expansion (4.4). |
 | 20.9.1, the statements of §20.9(ii) | Modulus, `λ`, Jacobi's inversion (5.1). |
 | 20.9.2, 20.11.5 | `K` and `K′` through `θ₃` (5.2–5.3). |
 | 20.9.3–20.9.5 | Carlson's `R_F` (5.4). |
@@ -107,14 +106,20 @@ nor Tau Ceti provides:
 
 | Result | Target |
 |---|---|
-| The analytic triple product `∑_{n∈ℤ} aⁿ x^{n²} = ∏_{n≥1}(1 − x^{2n})(1 + a x^{2n−1})(1 + a⁻¹x^{2n−1})` for complex `a ≠ 0` and `‖x‖ < 1`, as a `HasSum` and a `HasProd`, from the formal identity of ClassicalArithmeticCompletion 4.40(a) | 2.1 |
-| Theta functions of order `N`: for `N ≥ 1` and `Im τ > 0`, the entire functions `f` with `f(z + π) = f(z)` and `f(z + πτ) = q^{−N} e^{−2iNz} f(z)` form the `N`-dimensional space spanned by `Θ_{N,r}(z|τ) = ∑_{n∈ℤ} q^{(nN+r)²/N} e^{2i(nN+r)z}`, `0 ≤ r < N` | 4.1 |
+| Theta functions of order `N` with characteristic `(a, b) ∈ {0, 1}²`: for `N ≥ 1` and `Im τ > 0`, the entire functions `f` with `f(z + π) = (−1)^a f(z)` and `f(z + πτ) = (−1)^b q^{−N} e^{−2iNz} f(z)` form the `N`-dimensional space with basis `Θ^{a,b}_{N,r}(z|τ) = ∑_{n∈ℤ} (−1)^{bn} q^{(nN+r+a/2)²/N} e^{2i(nN+r+a/2)z}`, `0 ≤ r < N` | 1.5 |
 | Weierstrass's `M`-test form of locally uniform convergence for the products and series of Layers 2–3, as `HasProdLocallyUniformlyOn` and `TendstoLocallyUniformlyOn` on compact subsets of the strip or plane | 2.2, 3.1 |
 | `λ(it)` is real, in `(0, 1)`, continuous in `t > 0`, with `λ(it) → 0` as `t → ∞` and `λ(it) → 1` as `t → 0+` | 5.1 |
+| `λ` maps `F` bijectively onto `ℂ ∖ ((−∞, 0] ∪ [1, ∞))`; in particular `λ(τ)` and `1 − λ(τ)` avoid `[1, ∞)` on `F` | 5.3 |
 
 **What it does not own:**
-- The formal triple product (ClassicalArithmeticCompletion 4.40) and the principal branch of `F`
-  (SpecialFunctionsHypergeometric).
+- The principal branch of `F` (SpecialFunctionsHypergeometric).
+- Jacobi's triple product in other forms. The formal identity in `R⟦x⟧` is
+  [ClassicalArithmeticCompletion](../ClassicalArithmeticCompletion/README.md) 4.40, and that
+  section assigns the analytic identity
+  `J(w; q) = (w; q)_∞ (q/w; q)_∞ (q; q)_∞ = ∑_{k∈ℤ} (−1)^k q^{k(k−1)/2} w^k` to the
+  GeometryOfNumbersAndQuadraticArithmetic roadmap (§4.3). 20.5.9 is the same identity in theta
+  form (`q ↦ q²`, `w = −q p²`), and 2.1 proves it here from 1.5, so that neither roadmap
+  consumes the other.
 - The real complete elliptic integrals, the AGM and Carlson's integrals: Tau Ceti
   (`TauCeti.Real.legendreK`, `Complex.carlsonRF`); the real-variable theory of
   [EllipticIntegrals](../EllipticIntegrals/README.md).
@@ -130,8 +135,8 @@ nor Tau Ceti provides:
 **The boundary in one sentence:** this roadmap owns `θ₁, …, θ₄` in DLMF's normalization, the
 modulus `k`, the modular function `λ` and Carlson's combined theta functions, and everything in
 DLMF Chapter 20 stated through them, `η`, `K`, `R_F`, `F`, `ζ`, `Γ` and elementary functions,
-except the graphics, applications and computation sections; it consumes the formal triple
-product from ClassicalArithmeticCompletion and `F` from SpecialFunctionsHypergeometric.
+except the graphics, applications and computation sections; it consumes `F` from
+SpecialFunctionsHypergeometric.
 
 ## Conventions
 
@@ -149,7 +154,7 @@ product from ClassicalArithmeticCompletion and `F` from SpecialFunctionsHypergeo
   The theta constants `θⱼ(0|τ)` are the functions at `z = 0`, not new definitions, and
   `θ₁′(0|τ)` is `deriv (jacobiThetaOne · τ) 0`. Primes are derivatives in `z`. DLMF's nome
   notation `θⱼ(z, q)` is not defined: every statement is in `τ`. `Suggested.lean` also uses the
-  local names `thetaMultiplier` for `M(z|τ)`, `thetaBasis N r` for `Θ_{N,r}` (4.1) and
+  local names `thetaMultiplier` for `M(z|τ)`, `thetaBasis N r a b` for `Θ^{a,b}_{N,r}` (1.5) and
   `thetaGaussSum` for `G(m, n)` (7.1).
 - **The definitions.** With `M(z|τ) = e^{iz + iπτ/4}` (20.2.10):
 
@@ -168,7 +173,7 @@ jacobiThetaOne z τ   = −i M(z|τ) · jacobiTheta₂ (z/π + 1/2 + τ/2) τ
   In particular `q^{1/4}` in 20.2.1–20.2.2, 20.4.2–20.4.3 and 20.5.1–20.5.2 is `e^{iπτ/4}`, and
   formulas in `q²` or `iq` are the formulas at `2τ` or `τ + ½`. Square roots of `τ`-dependent
   quantities, as in 20.7.30–20.7.34, are principal (`Complex.cpow · (1/2)`), and a formula that
-  holds only for one branch is stated with that branch made explicit (4.4).
+  holds only for one branch is stated with that branch made explicit (4.3).
 - **Domains.** `τ` is a complex number with `0 < τ.im`, not a point of `UpperHalfPlane`, as for
   Mathlib's `jacobiTheta₂`. The fundamental region of `Γ(2)` is
   `F = {τ | |Re τ| < 1, |τ − ½| > ½, |τ + ½| > ½}`, written out, not named; `F + 2n` is its
@@ -182,20 +187,14 @@ jacobiThetaOne z τ   = −i M(z|τ) · jacobiTheta₂ (z/π + 1/2 + τ/2) τ
 - **Series and products.** Infinite sums are `HasSum` statements over `ℕ` or `ℤ`, infinite
   products `HasProd` (with `Multipliable` where the product is not otherwise named), so that the
   totalized `∑'` and `∏'` hide no divergence. The double products 20.5.14–20.5.17 and the
-  lattice sums 20.6.6–20.6.9 converge only in Eisenstein's order, inner over `m`, outer
-  symmetric in `n`, and are stated as iterated limits (3.2–3.3).
+  lattice sums 20.6.6–20.6.9 converge only in Eisenstein's order, inner over `m`, and are
+  stated as iterated limits. The lattice sums use `∑'` over `ℤ` inside and out (3.3). The
+  double products use finite cutoffs that pair the factors around the half-integer shifts; the
+  cutoffs are part of the statement, because the symmetric cutoff changes the limit (3.2).
 - **Integrals.** The integrals of Layer 6 are Lebesgue integrals over `Set.Ioi 0`, with
   integrability part of the conclusion; the Mellin transforms are Mathlib's `mellin`.
 
 ## Exact supplier contracts
-
-### From [ClassicalArithmeticCompletion](../ClassicalArithmeticCompletion/README.md)
-
-- 4.40(a): for a commutative ring `R` and a unit `a`, in `R⟦x⟧` the family
-  `n ↦ (1 − x^{2n})(1 + a x^{2n−1})(1 + a⁻¹x^{2n−1})`, `n ≥ 1`, is multipliable,
-  `n ↦ aⁿx^{n²}`, `n ∈ ℤ`, is summable, and the product is the sum; equivalently, the
-  coefficients of the finite products are eventually those of the sum. 2.1 consumes the
-  coefficient form at `R = ℤ[a, a⁻¹]` (Mathlib's `LaurentPolynomial ℤ`) and evaluates it.
 
 ### From [SpecialFunctionsHypergeometric](../SpecialFunctionsHypergeometric/README.md)
 
@@ -215,12 +214,17 @@ jacobiThetaOne z τ   = −i M(z|τ) · jacobiTheta₂ (z/π + 1/2 + τ/2) τ
   `TauCeti.Real.legendreK_eq_pi_div_two_mul_agm` (`K(k) = π/(2M(1, k′))`),
   `TauCeti.Real.legendreK_eq_ordinaryHypergeometric` and
   `TauCeti.Real.ofReal_legendreK_eq_carlsonRF` (`K(k) = R_F(0, 1 − k², 1)`)
-  (`TauCeti/Analysis/SpecialFunctions/EllipticIntegral/`), for 5.2–5.4.
+  (`TauCeti/Analysis/SpecialFunctions/EllipticIntegral/`), for 5.2–5.4; and
+  `TauCeti.Real.legendreK_one_div_sqrt_two` (`K(2^{−1/2}) = Γ(¼)²/(4√π)`, `Lemniscate.lean`), for
+  the exact values at `τ = i` in 5.2.
+- **One-variable theta.** `TauCeti.tendsto_jacobiTheta_comap_im_atTop` (`θ(τ) → 1` as
+  `Im τ → ∞`, `TauCeti/NumberTheory/ModularForms/JacobiTheta/OneVariable.lean`), for 2.1 and 5.2.
 - **Carlson's integral.** `Complex.carlsonRF`, its symmetry lemmas and `Complex.carlsonRF_self`
   (`TauCeti/Analysis/SpecialFunctions/EllipticIntegral/Carlson/Basic.lean`), for 5.4.
 - **Gauss sums.** `TauCeti.sum_range_cexp_two_pi_I_sq_div`, Gauss's evaluation of
   `∑_{r<N} e^{2πir²/N}` (`TauCeti/NumberTheory/ModularForms/JacobiTheta/GaussSum.lean`), and the
-  method of its proof (the transformation of `jacobiTheta₂` at `τ → 2r/N`), for 7.1.
+  method of its proof (the transformation of `jacobiTheta₂` at a rational point approached
+  vertically), for 7.1.
 
 ### From Mathlib
 
@@ -231,7 +235,7 @@ jacobiThetaOne z τ   = −i M(z|τ) · jacobiTheta₂ (z/π + 1/2 + τ/2) τ
   `hasDerivAt_jacobiTheta₂_fst`, `hasFDerivAt_jacobiTheta₂`, `jacobiTheta₂_fderiv`,
   `differentiableAt_jacobiTheta₂_snd`, and the one-variable `jacobiTheta`.
 - **Dedekind's `η`.** `ModularForm.eta` (`η(τ) = e^{iπτ/12} ∏_{n≥1}(1 − e^{2πinτ})`) and
-  `ModularForm.eta_ne_zero`, for 2.3 and 4.4.
+  `ModularForm.eta_ne_zero`, for 2.3 and 4.3.
 - **Zeta and Gamma.** `riemannZeta`, `Complex.Gamma`, `mellin`, and the Mellin-transform
   construction of `completedRiemannZeta`, for Layer 6.
 - **AGM.** `NNReal.agm` and `NNReal.agm_mul_distrib`, for 5.2.
@@ -245,13 +249,14 @@ jacobiThetaOne z τ   = −i M(z|τ) · jacobiTheta₂ (z/π + 1/2 + τ/2) τ
 ## How to read the build
 
 Layer 1 transports Mathlib's `jacobiTheta₂` to the four functions and proves everything that
-follows from the series alone. Layer 2 is the analytic core: the triple product 2.1 turns each
-`θⱼ` into a product, which locates the zeros and gives the theta constants and Jacobi's
-derivative formula. Layer 3 differentiates the products logarithmically. Layer 4 proves the
-identities by one method, 4.1: both sides of each identity are entire in `z` with the same
-quasi-periodicity, so they lie in the same finite-dimensional space of theta functions of order
-`N`, where they are compared by finitely many Fourier coefficients or values; the products of
-Layer 2 supply the values. The transformation `τ ↦ −1/τ` comes from Mathlib's
+follows from the series alone. It ends with 1.5, the finite-dimensional spaces of theta functions
+of order `N` with characteristics. Each `θⱼ` lies in such a space of order 1, and a product of
+`N` of them at shifted arguments lies in one of order `N`. Two entire functions in the same space
+are equal once `N` Fourier coefficients agree. Layer 2 is the analytic core: the triple product
+2.1, proved from 1.5, turns each `θⱼ` into a product, which locates the zeros and gives the
+theta constants and Jacobi's derivative formula. Layer 3 differentiates the products
+logarithmically. Layer 4 proves the identities from 1.5 and from Watson's product formula
+20.7.13–20.7.14. The transformation `τ ↦ −1/τ` comes from Mathlib's
 `jacobiTheta₂_functional_equation` through the half-period translations. Layer 5 turns the
 identities into the theory of `λ` and, through Gauss's AGM, into `K = (π/2)θ₃²`; Layers 6–7
 apply Layers 1–5. The `**Checks.**` and `### Examples` of each layer are statements to prove;
@@ -339,6 +344,35 @@ other three follow from the definitions.
 
 *Needs:* 1.1–1.2; Mathlib `hasFDerivAt_jacobiTheta₂`, `jacobiTheta₂_fderiv`.
 
+### 1.5 Theta functions of order `N` with characteristics
+
+- The auxiliary spaces of [Scope and ownership](#scope-and-ownership). For `N ≥ 1`, `0 < τ.im`
+  and `a, b ∈ {0, 1}`, let `V^{a,b}_N(τ)` be the entire `f` with `f(z + π) = (−1)^a f(z)` and
+  `f(z + πτ) = (−1)^b q^{−N} e^{−2iNz} f(z)`. Every such `f` is `∑_{r<N} c_r Θ^{a,b}_{N,r}(z|τ)`,
+  and the `Θ^{a,b}_{N,r}` are linearly independent. Proof: by the first relation `f` is a
+  Fourier series `∑ c_k e^{i(2k+a)z}`, and the second is the recurrence
+  `c_{k+N} = (−1)^b q^{2k+a+N} c_k`; distinct `r` have disjoint Fourier supports. Written through
+  Mathlib, `Θ^{a,b}_{N,r}(z|τ) = e^{iπτ s²/N + 2isz} jacobiTheta₂ (Nz/π + sτ + b/2) (Nτ)` with
+  `s = r + a/2`.
+- The characteristics of the four functions: `θ₃ ∈ V^{0,0}_1`, `θ₄ ∈ V^{0,1}_1`, `θ₂ ∈ V^{1,0}_1`
+  and `θ₁ ∈ V^{1,1}_1`. In fact `θ₃ = Θ^{0,0}_{1,0}`, `θ₄ = Θ^{0,1}_{1,0}`, `θ₂ = Θ^{1,0}_{1,0}` and
+  `θ₁ = −i Θ^{1,1}_{1,0}`, by 1.1.
+- The product rule: if `fᵢ ∈ V^{aᵢ,bᵢ}_{Nᵢ}` and `c₁, …, c_k` satisfy `∑ Nᵢ cᵢ = 0`, then
+  `z ↦ ∏ᵢ fᵢ(z + cᵢ)` lies in `V^{a,b}_N` with `N = ∑ Nᵢ`, `a ≡ ∑ aᵢ` and `b ≡ ∑ bᵢ (mod 2)`.
+  Every identity of Layer 4 that 1.5 proves is stated between two elements of one `V^{a,b}_N`,
+  named in the proof.
+
+**Checks.**
+- `θ₂ = Θ^{1,0}_{1,0}` and `iθ₁ = Θ^{1,1}_{1,0}` at `(z, τ) = (0.2 + 0.1i, 0.3 + 0.8i)` to working
+  precision.
+- `θ₂` is not a multiple of `e^{icz}θ₃` for any `c`: `θ₂(π/2|τ) = 0 ≠ θ₃(π/2|τ) = θ₄(0|τ)`. The
+  two lie in different spaces `V^{1,0}_1` and `V^{0,0}_1`.
+- `z ↦ θ₁(z + w|τ)θ₁(z − w|τ)` lies in `V^{0,0}_2`. At `(z, w, τ) = (0.2 + 0.1i, 0.4 − 0.2i,
+  0.3 + 0.8i)` both of its relations hold to working precision.
+
+*Needs:* 1.1–1.3; Mathlib Fourier series of periodic entire functions (`fourierCoeff`,
+`hasSum_fourier_series_of_summable`), or directly the Laurent series of `f(z)` in `e^{2iz}`.
+
 ### Examples
 
 - `θ₃(z|τ + 2) = θ₃(z|τ)` and `θ₁(z|τ + 8) = θ₁(z|τ)`, from 20.7.26–20.7.29.
@@ -352,22 +386,30 @@ Mathlib `Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean`.
 
 ### 2.1 Jacobi's triple product
 
-- The auxiliary analytic triple product: for complex `a ≠ 0` and `‖x‖ < 1`,
-  `∑_{n∈ℤ} aⁿ x^{n²} = ∏_{n≥1}(1 − x^{2n})(1 + a x^{2n−1})(1 + a⁻¹x^{2n−1})`, with summability
-  and multipliability. Proof: by ClassicalArithmeticCompletion 4.40(a) the coefficient of `x^m`
-  in the finite product `P_N` is, once `2N − 1 > m`, the coefficient `c_m(a)` of the sum; the
-  coefficients of `P_N` are bounded by those of
-  `∏_{n≤N}(1 + |x|^{2n})(1 + |a||x|^{2n−1})(1 + |a|⁻¹|x|^{2n−1})`, whose limit converges for
-  `|x| < 1`, and dominated convergence for the coefficient sums gives the limit.
 - 20.5.9: for `0 < τ.im` and complex `z`, with `p = e^{iπz}`,
   `θ₃(πz|τ) = ∑_{n∈ℤ} p^{2n} q^{n²} = ∏_{n≥1}(1 − q^{2n})(1 + q^{2n−1}p²)(1 + q^{2n−1}p^{−2})`,
-  the case `x = q`, `a = p²`.
+  with multipliability. The analytic triple product for complex `a ≠ 0` and `‖x‖ < 1`,
+  `∑_{n∈ℤ} aⁿ x^{n²} = ∏_{n≥1}(1 − x^{2n})(1 + a x^{2n−1})(1 + a⁻¹x^{2n−1})`, is a corollary
+  (choose `τ` with `q = x` and `z` with `p² = a` when `x ≠ 0`; the case `x = 0` is immediate).
+- Proof, following Whittaker–Watson §21.3. Write `P(z|τ)` for the product at `p = e^{iz}`; the
+  product is then for `θ₃(z|τ)`.
+  - `P(·|τ)` is entire and `π`-periodic. Shifting `z` by `πτ` changes only one factor at each
+    end, so `P(z + πτ|τ) = q^{−1} e^{−2iz} P(z|τ)`. Hence `P ∈ V^{0,0}_1(τ)`, and
+    `P = G(τ) θ₃(·|τ)` by 1.5.
+  - At `z = π/4`, `P(π/4|τ) = ∏(1 − q^{2n})(1 + q^{4n−2})`, while `θ₃(π/4|τ) = θ₄(0|4τ)` from
+    the series.
+  - At `z = π/2` with `4τ` in place of `τ`, `P(π/2|4τ) = ∏(1 − q^{8n})(1 − q^{8n−4})²`, while
+    `θ₃(π/2|4τ) = θ₄(0|4τ)`.
+  - The two products are equal, by splitting `1 − q^{2n}` over even and odd `n`. They are
+    nonzero (`TauCeti.tprod_one_sub_pow_mul_ne_zero`), so `θ₄(0|4τ) ≠ 0` and `G(τ) = G(4τ)`.
+  - Finally `G(4^kτ) → 1`, because the product tends to `1` and `θ₃(0|4^kτ) → 1`
+    (`TauCeti.tendsto_jacobiTheta_comap_im_atTop`). Hence `G = 1`.
 
 **Checks.**
 - At `z = ½`, `p² = −1`: `θ₄(0|τ) = ∏_{n≥1}(1 − q^{2n})(1 − q^{2n−1})²`, which is 20.4.5.
 
-*Needs:* 1.1; ClassicalArithmeticCompletion 4.40(a); Tau Ceti
-`TauCeti/Analysis/SpecialFunctions/QPochhammer.lean`.
+*Needs:* 1.1–1.3, 1.5; Tau Ceti `TauCeti/Analysis/SpecialFunctions/QPochhammer.lean`,
+`TauCeti.tendsto_jacobiTheta_comap_im_atTop`.
 
 ### 2.2 Products and zeros
 
@@ -382,8 +424,8 @@ Mathlib `Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean`.
   `θ₄(0|τ)`; in particular these four never vanish for `0 < τ.im`.
 
 **Checks.**
-- `θ₃(0|i) = π^{1/4}/Γ(¾) = 1.08643 48112 13…`.
-- `θ₂(0|i) = θ₄(0|i) = 2^{−1/4} θ₃(0|i) = 0.91357 91381 56…`.
+- `θ₃(0|i) = 1.08643 48112 13…` and `θ₂(0|i) = θ₄(0|i) = 0.91357 91381 56…`, from the products;
+  the closed forms are in 5.2.
 - `θ₂(π/2 + πτ|τ) = 0` and `θ₃(π/2 + πτ/2|τ) = 0` at `τ = 0.4 + 0.9i`.
 
 *Needs:* 1.1–1.3, 2.1; Tau Ceti `TauCeti.tprod_one_sub_pow_mul_ne_zero`,
@@ -400,8 +442,8 @@ Mathlib `Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean`.
   denominators `sin²(nπτ)`, `cos²(nπτ)`, … do not vanish for `0 < τ.im`.
 
 **Checks.**
-- At `τ = i`: `θ₁′(0|i) = 2η(i)³ = 0.90676 76551 67…`, with `η(i) = Γ(¼)/(2π^{3/4}) =
-  0.76822 54223 26…`.
+- At `τ = i`: `θ₁′(0|i) = 2η(i)³ = 0.90676 76551 67…`, with `η(i) = 0.76822 54223 26…`; the
+  closed form `η(i) = Γ(¼)/(2π^{3/4})` follows in 5.2.
 - 20.5.5 at `(z, τ) = (0.3 + 0.2i, 0.4 + 0.9i)`: the product equals `θ₁` to working precision.
 
 *Needs:* 2.1–2.2; Mathlib `ModularForm.eta`; Tau Ceti
@@ -414,7 +456,7 @@ Mathlib `Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean`.
 
 ### Dependencies
 
-Layer 1; ClassicalArithmeticCompletion 4.40; Tau Ceti `QPochhammer.lean`; Mathlib
+Layer 1; Tau Ceti `QPochhammer.lean`, `JacobiTheta/OneVariable.lean`; Mathlib
 `DedekindEta.lean`.
 
 ## Layer 3: logarithmic derivatives, double products and power series
@@ -431,12 +473,29 @@ Layer 1; ClassicalArithmeticCompletion 4.40; Tau Ceti `QPochhammer.lean`; Mathli
 
 ### 3.2 Double products
 
-- 20.5.14–20.5.17: for `0 < τ.im` and all `z`, `θ₁(z|τ) = z θ₁′(0|τ) ∏_n ∏_m (1 + z/((m + nτ)π))`
-  over `(m, n) ≠ (0, 0)`, and the analogues with the shifted lattices of 20.5.15–20.5.17, as
-  iterated limits: for each `n` the limit over `M → ∞` of the product over `|m| ≤ M` exists, and
-  the product of these over `|n| ≤ N` tends to the left side as `N → ∞`.
+- 20.5.14–20.5.17, for `0 < τ.im` and all `z`, as iterated limits. Let `wⱼ(m, n)` be the
+  lattice point of 20.5.14–20.5.17: `(m + nτ)π`, `(m − ½ + nτ)π`, `(m − ½ + (n − ½)τ)π` and
+  `(m + (n − ½)τ)π` for `j = 1, 2, 3, 4`. For each `n : ℤ` the limit
+  `Lⱼ(n) = lim_{M→∞} ∏_{m∈Iⱼ(M)} (1 + z/wⱼ(m, n))` exists, omitting `(m, n) = (0, 0)` for
+  `j = 1`. Then `cⱼ ∏_{n∈Jⱼ(N)} Lⱼ(n) → θⱼ(z|τ)` as `N → ∞`, with `c₁ = z θ₁′(0|τ)` and
+  `cⱼ = θⱼ(0|τ)` for `j = 2, 3, 4`. The ranges are:
+
+| `j` | inner range `Iⱼ(M)` | outer range `Jⱼ(N)` |
+|---|---|---|
+| 1 | `−M ≤ m ≤ M` | `−N ≤ n ≤ N` |
+| 2 | `1 − M ≤ m ≤ M` | `−N ≤ n ≤ N` |
+| 3 | `1 − M ≤ m ≤ M` | `1 − N ≤ n ≤ N` |
+| 4 | `−M ≤ m ≤ M` | `1 − N ≤ n ≤ N` |
+
+  The pairing matters: for `j = 4` the inner limit is
+  `L₄(n) = sin(z + (n − ½)πτ)/sin((n − ½)πτ)`, and `L₄(−N) → e^{iz}` as `N → ∞`, so the
+  symmetric outer range `−N ≤ n ≤ N` gives `e^{iz} θ₄(z|τ)` instead of `θ₄(z|τ)`.
 - §20.5(iii): the double products do not converge absolutely; the family
   `(m, n) ↦ z/((m + nτ)π)` is not summable for `z ≠ 0`.
+
+**Checks.**
+- 20.5.17 at `(z, τ) = (π/2, i)`: the paired products tend to `θ₄(π/2|i) = θ₃(0|i) =
+  1.08643 48112 13…`; with the symmetric outer range they tend to `i θ₃(0|i)`.
 
 ### 3.3 Power series
 
@@ -481,44 +540,41 @@ Layers 1–2; Mathlib `logDeriv`, `TendstoLocallyUniformlyOn`.
 
 ## Layer 4: identities and Watson's expansion
 
-### 4.1 Theta functions of order `N`
-
-- The auxiliary space of [Scope and ownership](#scope-and-ownership): for `N ≥ 1`, `0 < τ.im`,
-  an entire `f` with `f(z + π) = f(z)` and `f(z + πτ) = q^{−N} e^{−2iNz} f(z)` is
-  `∑_{r<N} c_r Θ_{N,r}(z|τ)`, and the `Θ_{N,r}` are linearly independent. Here
-  `Θ_{N,r}(z|τ) = e^{iπτr²/N + 2irz} jacobiTheta₂ (Nz/π + rτ) (Nτ)`. Proof: `f` is a Fourier
-  series `∑ cₖ e^{2ikz}` by periodicity, and the second relation is the recurrence
-  `c_{k+N} = q^{2k+N} c_k`.
-- The product lemma: for `a₁ + ⋯ + a_N = 0`, `z ↦ ∏ᵢ θ₃(z + aᵢ|τ)` satisfies both relations
-  of order `N`, by 20.2.8; through 20.2.11–20.2.14 every product of `N` of the `θⱼ` at such
-  arguments is `e^{icz}` times one of these, for an explicit constant `c`.
-
-### 4.2 Sums of squares, addition and duplication
+### 4.1 Sums of squares, addition and duplication
 
 - 20.7.1–20.7.4, the quadratic relations among `θⱼ²(z|τ)` with theta-constant coefficients, and
-  20.7.5, Jacobi's quartic identity `θ₃⁴(0|τ) = θ₂⁴(0|τ) + θ₄⁴(0|τ)`, for `0 < τ.im`, by 4.1 at
-  `N = 2`.
-- 20.7.6–20.7.9, the addition formulas for `θⱼ(z + w) θⱼ(z − w)`, and 20.7.10, the duplication
-  formula for `θ₁(2z|τ)`, for all `z, w`.
+  20.7.5, Jacobi's quartic identity `θ₃⁴(0|τ) = θ₂⁴(0|τ) + θ₄⁴(0|τ)`, for `0 < τ.im`. Each
+  square `θⱼ²` lies in `V^{0,0}_2` by the product rule of 1.5. Evaluation at `z = 0` and
+  `z = π/2` is injective on `V^{0,0}_2`: on the basis `Θ^{0,0}_{2,0}`, `Θ^{0,0}_{2,1}` its
+  determinant is `−2θ₃(0|2τ)θ₂(0|2τ) ≠ 0`. So the relations hold once both sides agree at
+  these two points.
+- 20.7.6–20.7.9, the addition formulas for `θⱼ(z + w) θⱼ(z − w)`, as identities in `z` in
+  `V^{0,0}_2` for fixed `w`, and 20.7.10, the duplication formula for `θ₁(2z|τ)`, for all
+  `z, w`.
 - 20.7.25: `d/dz (θ₂(z|τ)/θ₄(z|τ)) = −θ₃²(0|τ) θ₁(z|τ) θ₃(z|τ)/θ₄²(z|τ)` as `HasDerivAt` at
   every `z` with `θ₄(z|τ) ≠ 0`.
 
 **Checks.**
 - 20.7.5 at `τ = i`: `θ₃⁴(0|i) = 1.39320 39296 85… = 2θ₂⁴(0|i)`.
 
-### 4.3 Changes of nome
+### 4.2 Changes of nome
 
 - 20.7.11–20.7.12 (`q² ↔ 2τ`): `θ₁(z|τ)θ₂(z|τ)/θ₁(2z|2τ) = θ₃(z|τ)θ₄(z|τ)/θ₄(2z|2τ) =
   θ₄(0|2τ)` and `θ₁(z|2τ)θ₄(z|2τ)/θ₁(z|τ) = θ₂(z|2τ)θ₃(z|2τ)/θ₂(z|τ) = θ₂(0|τ)/2`, each
   quotient where its denominator does not vanish.
 - 20.7.13–20.7.14, Watson's identities, for all `z, w`:
   `θ₁(z|τ)θ₁(w|τ) = θ₃(z + w|2τ)θ₂(z − w|2τ) − θ₂(z + w|2τ)θ₃(z − w|2τ)` and
-  `θ₃(z|τ)θ₃(w|τ) = θ₃(z + w|2τ)θ₃(z − w|2τ) + θ₂(z + w|2τ)θ₂(z − w|2τ)`.
+  `θ₃(z|τ)θ₃(w|τ) = θ₃(z + w|2τ)θ₃(z − w|2τ) + θ₂(z + w|2τ)θ₂(z − w|2τ)`. Proof: the left side
+  of 20.7.14 is the absolutely convergent double sum `∑_{j,k} q^{j²+k²} e^{2i(jz+kw)}`.
+  Reindexing by `(j + k, j − k)`, split by the parity of `j + k`, gives the right side, and
+  20.7.13 follows by 1.3.
+- 20.7.11–20.7.12 from 20.7.13–20.7.14 with the half-period translations of 1.3; for example
+  20.7.13 at `w = z + π/2` is `θ₁(z|τ)θ₂(z|τ) = θ₄(0|2τ)θ₁(2z|2τ)`.
 - 20.7.15–20.7.24, Landen's transformations of order 2 and 4, with `A(τ) = 1/θ₄(0|2τ)` (20.7.15)
   and `B(τ) = 1/(θ₃(0|τ)θ₄(0|τ)θ₃(π/4|τ))` (20.7.20) as written-out factors; `θ₃(π/4|τ) ≠ 0` is
   part of the target.
 
-### 4.4 The transformation `τ ↦ −1/τ`
+### 4.3 The transformation `τ ↦ −1/τ`
 
 - 20.7.30–20.7.33 for `0 < τ.im`, `τ′ = −1/τ`, principal `(−iτ)^{1/2}`:
   `(−iτ)^{1/2} θ₁(z|τ) = −i e^{iτ′z²/π} θ₁(zτ′|τ′)`,
@@ -541,7 +597,7 @@ Layers 1–2; Mathlib `logDeriv`, `TendstoLocallyUniformlyOn`.
   `+0.18715 75018 + 0.31106 51823 i`; at `τ = 0.7i` all three agree.
 - 20.7.30–20.7.33 at `(z, τ) = (0.3 + 0.2i, 1.7 + 0.6i)` hold to working precision.
 
-### 4.5 Watson's expansion
+### 4.4 Watson's expansion
 
 - 20.8.1: `θ₂(0|τ)θ₃(z|τ)θ₄(z|τ)/θ₂(z|τ) =
   2 ∑_{n∈ℤ} (−1)ⁿ q^{n²} e^{2inz}/(q^{−n} e^{−iz} + qⁿ e^{iz})` as `HasSum`, for `0 < τ.im` and
@@ -551,7 +607,8 @@ Layers 1–2; Mathlib `logDeriv`, `TendstoLocallyUniformlyOn`.
 **Checks.**
 - At `(z, τ) = (0.3 + 0.2i, 0.4 + 0.9i)` both sides are `1.02653 87728 08… + 0.05068 33609 77… i`.
 
-*Needs:* Layers 1–2; Mathlib `jacobiTheta₂_functional_equation`, `ModularForm.eta`.
+*Needs:* Layers 1–2 (with 1.5); Mathlib `jacobiTheta₂_functional_equation`,
+`ModularForm.eta`.
 
 ### Examples
 
@@ -572,7 +629,7 @@ Layers 1–2; Mathlib `jacobiTheta₂_functional_equation`, `DedekindEta.lean`.
   `modularLambda τ = thetaModulus τ ^ 2`; `k² + k′² = 1` by 20.7.5.
 - §20.9(ii), the elliptic modular function: `λ` is holomorphic on `{Im τ > 0}`, never `0` or `1`
   there, `λ(τ + 2) = λ(τ)`, `λ(τ + 1) = λ(τ)/(λ(τ) − 1)` and `λ(−1/τ) = 1 − λ(τ)`, by 1.3 and
-  4.4.
+  4.3.
 - The auxiliary results on the imaginary axis (Scope and ownership), and Jacobi's inversion
   (§20.9(ii)): for `0 < k < 1` there is exactly one `t > 0` with `thetaModulus (it) = k`.
   Existence is the intermediate value theorem; uniqueness is 5.2, which gives
@@ -587,25 +644,42 @@ Layers 1–2; Mathlib `jacobiTheta₂_functional_equation`, `DedekindEta.lean`.
 
 - 20.9.2 for `τ = it`, `t > 0`, with `k = thetaModulus (it)` (real, in `(0, 1)`) and Tau Ceti's
   `K(k) = TauCeti.Real.legendreK k`: `K(k) = (π/2) θ₃²(0|it)` and `K′(k) = K(k′) = t K(k)`.
-  Proof: by the two Examples of Layer 4, `(θ₃²(0|τ), θ₄²(0|τ))` is mapped by the AGM step to
-  `(θ₃²(0|2τ), θ₄²(0|2τ))`, which tends to `(1, 1)` as the step is iterated, so
-  `M(θ₃², θ₄²) = 1` by `NNReal.agm_mul_distrib`; then `legendreK_eq_pi_div_two_mul_agm` with
-  `k′ = θ₄²/θ₃²` gives `K = (π/2)θ₃²`, and `K′ = tK` follows from `λ(i/t) = 1 − λ(it)` and
-  20.7.32 at `z = 0`.
+  Proof:
+  - By the two Examples of Layer 4, the AGM step maps `(θ₃²(0|it), θ₄²(0|it))` to
+    `(θ₃²(0|2it), θ₄²(0|2it))`.
+  - The AGM is invariant under the step, and the iterates tend to `(1, 1)` by
+    `TauCeti.tendsto_jacobiTheta_comap_im_atTop` and 1.3. Hence `M(θ₃²(0|it), θ₄²(0|it)) = 1`.
+  - `NNReal.agm_mul_distrib` then gives `M(1, k′) = θ₃⁻²(0|it)` with `k′ = θ₄²/θ₃²`, and
+    `legendreK_eq_pi_div_two_mul_agm` gives `K = (π/2)θ₃²`.
+  - `K′ = tK` follows from `λ(i/t) = 1 − λ(it)` and 20.7.32 at `z = 0`.
 - The nome: `q = e^{−πt} = exp(−π K′(k)/K(k))` (§20.9(ii)).
 
 **Checks.**
 - At `τ = i`: `k = 2^{−1/2}`, `K(2^{−1/2}) = (π/2) θ₃²(0|i) = 1.85407 46773 01…`, `K′ = K`.
+
+### Examples
+
+- The closed forms at `τ = i`, from 5.2 and `TauCeti.Real.legendreK_one_div_sqrt_two`:
+  - `θ₃(0|i) = Γ(¼)/(2^{1/2} π^{3/4}) = π^{1/4}/Γ(¾)`;
+  - `θ₂(0|i) = θ₄(0|i) = 2^{−1/4} θ₃(0|i)`, by `λ(i) = ½`;
+  - `η(i) = Γ(¼)/(2π^{3/4})`, by 2.3 and 20.4.6.
 
 ### 5.3 `K` for complex `τ` and the hypergeometric form
 
 - 20.11.5 and 20.9.2 on `F + 2n`, `n : ℤ`: for such `τ`, `λ(τ) ∉ [1, ∞)` and
   `F(½, ½; 1; λ(τ)) = θ₃²(0|τ)` with the principal `Complex.gaussHypergeometric` of
   SpecialFunctionsHypergeometric, so `K(k) = (π/2)θ₃²(0|τ)` for the principal complex `K`; on
-  `F`, also `K′(k) = −iτ K(k)`, with `K′(k) = (π/2) F(½, ½; 1; 1 − λ(τ))`. Proof: on the
-  imaginary axis this is 5.2 with `legendreK_eq_ordinaryHypergeometric`; both sides are
-  holomorphic on the connected open set `F`, and `λ(τ + 2) = λ(τ)`, `θ₃(0|τ + 2) = θ₃(0|τ)`
-  carry it to `F + 2n`.
+  `F`, also `K′(k) = −iτ K(k)`, with `K′(k) = (π/2) F(½, ½; 1; 1 − λ(τ))`.
+- The auxiliary mapping theorem, and with it the cut avoidance that the principal branches
+  need: `λ` maps `F` bijectively onto `ℂ ∖ ((−∞, 0] ∪ [1, ∞))`. Proof: the boundary
+  correspondence and the argument principle on truncations of `F`.
+  - By 5.1 and 1.3, `λ` is real and negative on the lines `Re τ = ±1`, and real and greater
+    than `1` on the semicircles `|τ ± ½| = ½`.
+  - At the cusps, `λ → 0` at `i∞`, `λ → 1` at `0` and `λ → ∞` at `±1`.
+- Proof of the identities: on the imaginary axis they are 5.2 with
+  `legendreK_eq_ordinaryHypergeometric`. Both sides are holomorphic on the connected open set
+  `F`, by the mapping theorem, and `λ(τ + 2) = λ(τ)`, `θ₃(0|τ + 2) = θ₃(0|τ)` carry them to
+  `F + 2n`.
 - 20.11.5 in the rectangular case, with Mathlib's `ordinaryHypergeometric`.
 
 **Checks.**
@@ -636,7 +710,8 @@ Layers 1–2; Mathlib `jacobiTheta₂_functional_equation`, `DedekindEta.lean`.
 
 *Needs:* Layers 1–4; SpecialFunctionsHypergeometric Conventions, 1.3, 1.4; Tau Ceti
 `legendreK`, `legendreK_eq_pi_div_two_mul_agm`, `legendreK_eq_ordinaryHypergeometric`,
-`ofReal_legendreK_eq_carlsonRF`, `Complex.carlsonRF`; Mathlib `NNReal.agm`.
+`legendreK_one_div_sqrt_two`, `ofReal_legendreK_eq_carlsonRF`, `Complex.carlsonRF`,
+`tendsto_jacobiTheta_comap_im_atTop`; Mathlib `NNReal.agm`.
 
 ### Examples
 
@@ -688,8 +763,14 @@ Layers 1, 4; Mathlib `Mathlib/NumberTheory/LSeries/RiemannZeta.lean`.
 - 20.11.1: `G(m, n) = ∑_{k<n} e^{−πik²m/n}` for `m : ℤ`, `n : ℕ`, written out.
 - 20.11.2: for positive integers `m, n` with `mn` even,
   `n^{−1/2} G(m, n) = e^{−πi/4} m^{−1/2} ∑_{j<m} e^{πij²n/m}`, the second sum being
-  `G(−n, m)`. No coprimality is needed. Proof: 20.7.32 (`jacobiTheta₂_functional_equation`) at
-  `τ = 2m/n + iε`, `ε → 0+`, as in the proof of `TauCeti.sum_range_cexp_two_pi_I_sq_div`.
+  `G(−n, m)`. No coprimality is needed. Proof: apply 20.7.32 at `z = 0` (Mathlib's
+  `jacobiTheta₂_functional_equation`) to `τ = −m/n + iε`, and let `ε → 0+`, as in the proof of
+  `TauCeti.sum_range_cexp_two_pi_I_sq_div`.
+  - On the left, `e^{πik²τ}` has the phase `e^{−πik²m/n}` of `G(m, n)`. Because `mn` is even,
+    this phase has period `n` in `k`, so `θ₃(0|τ) ∼ G(m, n)/(n ε^{1/2})`.
+  - On the right, `−1/τ` approaches `n/m` from above. With the principal `(−iτ)^{1/2}` and the
+    same periodicity modulo `m`, this gives the sum `∑_{j<m} e^{πij²n/m}` and the factor
+    `e^{−πi/4}`.
 
 **Checks.**
 - `(m, n) = (1, 2)`: both sides are `e^{−πi/4}`. `(m, n) = (2, 4)`: both sides are `1 − i`.
@@ -726,7 +807,7 @@ Layers 1–2, 4.
   expressions of `σ`, `ζ`, `℘` (DLMF §23.6(i)), alongside the lattice functions of
   ModularCurves.
 - A roadmap for multidimensional theta functions (DLMF Chapter 21) consumes Layer 1 for its
-  one-dimensional case and Layer 4.1 as the model of its finite-dimensionality theorem.
+  one-dimensional case and 1.5 as the model of its finite-dimensionality theorem.
 - A roadmap for Lamé functions (DLMF Chapter 29) consumes Layer 5 through Chapter 22.
 
 ## Beyond this roadmap (a roadmap for a roadmap; do not implement)
@@ -759,8 +840,17 @@ B. Braams' [`lean-DLMF`](https://github.com/bjbraams/lean-DLMF) (Apache-2.0) for
 of Mathlib, Tau Ceti and [`lean-codes`](https://github.com/bjbraams/lean-codes). Its directory
 `DLMF/Theta/`, with `DLMF/Elliptic/Theta.lean` and `DLMF/Elliptic/ThetaAGM.lean`, provides source
 material for every layer, including the corrected statements of 20.7.34, 20.9.2, 20.9.3 and
-20.10.3. It defines the four functions through `jacobiTheta₂` as this roadmap does, and proves the
-products from its formalization of the triple product DLMF 17.8.1.
+20.10.3. It defines the four functions through `jacobiTheta₂` as this roadmap does. It proves the
+products from its formalization of the triple product DLMF 17.8.1, and the identities of §20.7
+from Watson's product formula, by the parity reindexing of 4.2. Several of its statements are
+still admitted, and they remain proof work here:
+- the power series 20.6.2–20.6.5;
+- Watson's expansion 20.8.1;
+- the complex forms of 20.9.2 on `F` and of 20.9.3;
+- the Laplace transforms 20.10.4–20.10.5;
+- the Gauss-sum reciprocity 20.11.2, which it also states only for coprime `m, n`.
+
+It has no counterpart of 1.5, or of the mapping theorem of 5.3.
 
 This roadmap specifies the mathematics intrinsically. `lean-DLMF` supplies prior proofs and
 implementation references; reused code carries attribution under the repository's porting
