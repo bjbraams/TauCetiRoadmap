@@ -15,7 +15,9 @@ conventions are checked by the compiler: the basic solutions by their initial va
 characteristic values as ordered real roots of the four boundary functions, the signs
 `ce_n(0) > 0`, `se_n′(0) > 0`, `me_ν(0) > 0`, and the modified functions `M^{(j)}_ν` by their
 Hankel behaviour at `+∞`. The Bessel functions of the second kind and the Hankel functions are
-local copies of the definitions of SpecialFunctionsBessel. Theorems are stated with `sorry`.
+local copies of the definitions of SpecialFunctionsBessel; `besselJLog` is the continued evaluation
+of README Conventions that the global expansions of README 7.4 use. Theorems are stated with
+`sorry`.
 -/
 
 @[expose] public section
@@ -48,6 +50,18 @@ def hankelH1 (ν z : ℂ) : ℂ := besselJ ν z + I * besselY ν z
 
 /-- `H⁽²⁾_ν = J_ν − i Y_ν` (DLMF 10.4.3). -/
 def hankelH2 (ν z : ℂ) : ℂ := besselJ ν z - I * besselY ν z
+
+/-- The continued evaluation `J_μ⟨L⟩` of README Conventions: `J_μ` at `e^L`, continued along the
+logarithm `L` of its argument. Mathlib's `besselJ μ x = (x/2)^μ · G(x²)` with `G` entire, and the
+factor `exp (μ (L − log e^L))` replaces the principal branch of `(x/2)^μ` by `exp (μ (L − log 2))`.
+It agrees with `besselJ μ (exp L)` when `|Im L| < π`. `Y`, `H`, `I`, `K` are continued in the same way
+in README. -/
+def besselJLog (μ L : ℂ) : ℂ :=
+  cexp (μ * (L - Complex.log (cexp L))) * besselJ μ (cexp L)
+
+/-- README Conventions: `L ↦ J_μ⟨L⟩` is entire, so the global identities of README 7.4 can use it. -/
+theorem differentiable_besselJLog (μ : ℂ) : Differentiable ℂ (besselJLog μ) := by
+  sorry
 
 /-! ## Layer 1: Hill's equation -/
 
@@ -169,7 +183,8 @@ def mathieuCe (n : ℕ) (q : ℝ) (z : ℂ) : ℂ :=
 def mathieuSe (n : ℕ) (q : ℝ) (z : ℂ) : ℂ :=
   if n = 0 then 0 else mathieuSeDerivZero n q * mathieuWII (mathieuB n q) q z
 
-/-- DLMF 28.2.25 for `q > 0`: `a_n < b_{n+1} < a_{n+1}`. -/
+/-- DLMF 28.2.25 for `q > 0`: `a_n < b_{n+1} < a_{n+1}`. README 4.2: proved after the expansions
+in `q`, which fix the sign of `a_n − b_n`. -/
 theorem mathieuA_lt_mathieuB_lt {q : ℝ} (hq : 0 < q) (n : ℕ) :
     mathieuA n q < mathieuB (n + 1) q ∧ mathieuB (n + 1) q < mathieuA (n + 1) q := by
   sorry
@@ -242,9 +257,10 @@ theorem hasSum_mathieuA_odd_sub_sq (q : ℝ) :
 def mathieuFeT (n : ℕ) (q : ℝ) : ℝ :=
   (-1) ^ n * (mathieuWII (mathieuA n q) q π).re / (π * mathieuCeZero n q)
 
-/-- `f_n(z, q) = w_II(z; a_n(q), q)/t_n(q) − z ce_n(z, q)` for `q ≠ 0` (DLMF 28.5.1). -/
+/-- `f_n(z, q) = w_II(z; a_n(q), q)/t_n(q) − z ce_n(z, q)` for `q ≠ 0` (DLMF 28.5.1), and
+`f_n(·, 0) = 0` (README Conventions; for `n ≥ 1` the formula would divide by `t_n(0) = 0`). -/
 def mathieuFeF (n : ℕ) (q : ℝ) (z : ℂ) : ℂ :=
-  mathieuWII (mathieuA n q) q z / mathieuFeT n q - z * mathieuCe n q z
+  if q = 0 then 0 else mathieuWII (mathieuA n q) q z / mathieuFeT n q - z * mathieuCe n q z
 
 /-- `C_n(q)` (DLMF 28.5.5), with the sign of `t_n(q)`, so that `fe_n′(0, q) > 0`; at `q = 0`,
 `C_0(0) = √2` and `C_n(0) = 0` for `n ≥ 1`. -/
@@ -257,9 +273,10 @@ def mathieuFeC (n : ℕ) (q : ℝ) : ℝ :=
 def mathieuGeT (n : ℕ) (q : ℝ) : ℝ :=
   (-1) ^ n * (deriv (mathieuWI (mathieuB n q) q) π).re / (π * mathieuSeDerivZero n q)
 
-/-- `g_n(z, q) = w_I(z; b_n(q), q)/t′_n(q) − z se_n(z, q)` for `q ≠ 0` (DLMF 28.5.2). -/
+/-- `g_n(z, q) = w_I(z; b_n(q), q)/t′_n(q) − z se_n(z, q)` for `q ≠ 0` (DLMF 28.5.2), and
+`g_n(·, 0) = 0` (README Conventions). -/
 def mathieuGeG (n : ℕ) (q : ℝ) (z : ℂ) : ℂ :=
-  mathieuWI (mathieuB n q) q z / mathieuGeT n q - z * mathieuSe n q z
+  if q = 0 then 0 else mathieuWI (mathieuB n q) q z / mathieuGeT n q - z * mathieuSe n q z
 
 /-- `S_n(q)` (DLMF 28.5.5), with the sign of `t′_n(q)`; `S_n(0) = 0`. -/
 def mathieuGeS (n : ℕ) (q : ℝ) : ℝ :=

@@ -76,14 +76,16 @@ The table maps DLMF onto the layers.
 |---|---|
 | 28.1 | Conventions. |
 | 28.2.1–28.2.20 | Layer 2. |
-| 28.2.21–28.2.39 | Layer 3. |
+| 28.2.21–28.2.24, 28.2.26–28.2.39 | Layer 3. |
+| 28.2.25 | Layer 4 (4.2), after the expansions in `q` that fix the signs. |
 | 28.3, 28.13, 28.21 (graphics) | Beyond this roadmap. |
 | 28.4.1–28.4.23 | Layer 4 (4.1–4.2). |
 | 28.4.24–28.4.27 | The ratio `A_{2m}/A_{2m−2} = −q/(4m²)(1 + O(1/m))` and its analogues in 4.1; the constants are beyond this roadmap. |
 | 28.5.1–28.5.9 | Layer 5 (5.1); Ince's theorem is 2.3. |
 | 28.6.1–28.6.19, 28.6.21–28.6.26 | Layer 4 (4.2–4.3). |
 | Table 28.6.1, 28.6.20 | Beyond this roadmap. |
-| 28.7.1–28.7.4 and the text of §28.7 | Layer 4 (4.4). |
+| 28.7.1–28.7.4 and the text of §28.7 up to its last paragraph | Layer 4 (4.4). |
+| The last paragraph of §28.7 (one complete analytic function, irreducibility) | Beyond this roadmap. |
 | 28.8 | Beyond this roadmap. |
 | 28.9 | The real zeros in 3.3; the large-`q` and imaginary zeros are beyond this roadmap. |
 | 28.10.1–28.10.10 | Layer 5 (5.2). |
@@ -117,7 +119,9 @@ supplies them in this form:
   simple eigenvalues, their ordering and Sturm's oscillation count (3.1);
 - the limit of finite continued fractions with complex entries for the tails of a three-term
   recurrence with a minimal solution (4.3);
-- compactness of an integral operator with continuous kernel on `L²` of a compact interval (1.4).
+- compactness of an integral operator with continuous kernel on `L²` of a compact interval (1.4);
+- the Bessel functions continued along a logarithm of their argument, `𝒞_μ⟨L⟩` of
+  [Conventions](#conventions), and their agreement with the principal values (7.4).
 
 **This roadmap does not own:**
 - *The ordinary-point theorem and the irregular singularity of rank one.* These are
@@ -195,7 +199,9 @@ b_{2m+2}(q) = nthLeast {a : ℝ | w_II(π/2; a, q) = 0} m
   `g_n = w_I(·; b_n(q), q)/t′_n − z se_n`, `S_n = sign(t′_n) (π/∫₀^{2π} g_n²)^{1/2}`,
   `ge_n = S_n (z se_n + g_n)`. So `fe_n′(0, q) > 0` and `ge_n(0, q) > 0`. At `q = 0` the values are
   28.5.7: `fe_0 = z`, `fe_n = sin nz`, `ge_n = cos nz`, with `C_0(0) = √2`, `C_n(0) = S_n(0) = 0`
-  (`n ≥ 1`) and `f_n(·, 0) = g_n(·, 0) = 0`. For `n ≥ 1` this is DLMF's sign rule ("`C_n f_n → sin nz`");
+  (`n ≥ 1`) and `f_n(·, 0) = g_n(·, 0) = 0`: for `n = 0` the formula gives `f₀(·, 0) = 0`, and for
+  `n ≥ 1`, where it would divide by `t_n(0) = 0`, `f_n` and `g_n` are defined to be `0` at `q = 0`.
+  For `n ≥ 1` this is DLMF's sign rule ("`C_n f_n → sin nz`");
   for `n = 0` DLMF fixes no sign, and the roadmap takes `C_0 > 0`.
 - **Noninteger order (28.12).** For real `ν ∉ ℤ` and real `q`, with `k = ⌊|ν|⌋`,
   `λ_ν(q) = nthLeast {a : ℝ | w_I(π; a, q) = cos πν} k`, and for `ν = m ∈ ℤ`, `λ_m = a_m` (`m ≥ 0`),
@@ -221,9 +227,26 @@ me_ν(0, q) = (π / ∫₀^π |w_I(x) + i sin(πν)/w_II(π) · w_II(x)|² dx)^{
   definitions 28.20.17–28.20.20 imply (see 7.1).
 - **Continued fractions.** `K(b₀; a_k/b_k)_{k≥1}` denotes `lim_{N→∞}` of the finite fraction
   `a₁/(b₁ + a₂/(b₂ + ⋯ + a_N/b_N))`, written out as a `Finset`-recursion; Mathlib's
-  `GenContFract` carries the algebra of convergents but no analytic convergence theory.
+  `GenContFract` carries the algebra of convergents but no analytic convergence theory. Division
+  is Lean's, with `x/0 = 0`, so every statement about a finite fraction carries the hypothesis that
+  its partial denominators are nonzero (4.3).
 - **Branches.** Powers, square roots and logarithms are principal. `J₀(2√X)` means the entire
   function `∑ (−X)^k/(k!)²` of `X`, so 28.10.9 needs no branch.
+- **Continued Bessel evaluations.** The expansions of §§28.23–28.24 hold on regions where the
+  argument `h e^{±z}`, `2h cosh z` or `2h sinh z` winds around `0`, and there the Bessel factors are
+  continued along `z`, not evaluated on the principal branch. For `L ∈ ℂ` (a logarithm of the
+  argument) put
+  `J_μ⟨L⟩ = ∑_{k≥0} (−1)^k e^{(μ+2k)L} / (2^{μ+2k} k! Γ(μ + k + 1))`, entire in `(μ, L)`;
+  `Y_μ⟨L⟩`, `H^{(1,2)}_μ⟨L⟩` from `J_{±μ}⟨L⟩` by 10.2.3 and 10.4.3 for `μ ∉ ℤ` and by continuity in
+  `μ` at the integers; `I_μ⟨L⟩`, `K_μ⟨L⟩` likewise from 10.25.2 and 10.27.4. Then
+  `𝒞_μ⟨L⟩ = 𝒞_μ(e^L)` whenever `|Im L| < π`, and `𝒞_μ⟨L⟩` is entire in `L` (for `Y`, `H`, `K`:
+  holomorphic in `L` for each `μ`). Write `𝒞_μ(h e^{±z})` for `𝒞_μ⟨log h ± z⟩`, and for
+  `Re z > 0`, `𝒞_μ(2h cosh z)` for `𝒞_μ⟨log h + z + log(1 + e^{−2z})⟩` and `𝒞_μ(2h sinh z)` for
+  `𝒞_μ⟨log h + z + log(1 − e^{−2z})⟩` (since `2h cosh z = h e^z (1 + e^{−2z})`), the logarithms
+  principal since `|e^{−2z}| < 1`. At integer
+  order `J_n⟨L⟩ = J_n(e^L)` and `I_n⟨L⟩ = I_n(e^L)` for all `L`, so the distinction matters only
+  for `Y`, `H`, `K` and for noninteger order. lean-DLMF's `besselJExp`, `besselYExp`,
+  `mathieuCylExp` (`Modified/Basic/Functions.lean`) are this construction.
 
 - **Corrections to DLMF.** Several printed statements are false, and the roadmap states corrected
   forms; each is checked numerically in the Examples of its layer:
@@ -256,8 +279,12 @@ me_ν(0, q) = (π / ∫₀^π |w_I(x) + i sin(πν)/w_II(π) · w_II(x)|² dx)^{
 - `Complex.besselY`, `Complex.hankelH1`, `Complex.hankelH2`, `Complex.besselI`,
   `Complex.besselK` with the definitions of its Conventions, their equations, recurrences and
   Wronskians (its Layer 1), used in 7.1–7.6 and 5.2.
-- The Hankel expansions for large argument (its §5.1) and the large-argument forms of `J`, `Y`,
-  `I` (its §5.2), used for the normalizations of 7.1 and for 7.5.
+- The Hankel expansions and the large-argument expansion of `K_ν` (its §5.1) and the
+  large-argument forms of `J`, `Y`, `I` (its §5.2), used for the normalizations of 7.1 (`K` for
+  `Ke_n`, `Ko_n`) and for 7.5.
+- Holomorphy in the order and the continuation formulas 10.11 (its §§1.2, 1.5), used to show
+  that the continued evaluations `𝒞_μ⟨L⟩` of [Conventions](#conventions) agree with the principal
+  values on `|Im L| < π` and to read off their values on the other sheets.
 - The Jacobi–Anger expansions and Graf's addition theorem (its §2.3–2.4), used for 7.4 and 7.6.
 
 Suggested.lean declares local copies of the definitions it needs, per the gate on cross-roadmap
@@ -281,6 +308,10 @@ imports.
 - `AnalyticAt.exists_analyticAt_eventually_eq_zero_iff` (`TauCeti/Analysis/Analytic/Inverse.lean`),
   the analytic implicit root theorem, and `TauCeti.rouche`
   (`TauCeti/Analysis/Complex/Conformal/Rouche.lean`). Used in 3.2, 4.2 and 4.4.
+- `TauCeti.Polynomial.exists_analyticOnNhd_prod_X_sub_C_powerSubstitution_ball`
+  (`TauCeti/Analysis/Polynomial/Puiseux/Monic.lean`): a monic degree-`d` family, analytic and
+  separable off a hyperplane, splits into analytic linear factors after the substitution `t ↦ tⁿ`
+  for any nonzero multiple `n` of `d!`. Used for the Puiseux expansions in 4.4.
 
 ### From Mathlib
 
@@ -462,12 +493,15 @@ satisfy 28.2.20; such solutions are proportional, and the first equations of 28.
 
 DLMF §28.17. `(a, q)` is stable if every solution is bounded on `ℝ`. Prove:
 - if some characteristic exponent `ν` is real and `ν ∉ ℤ`, `(a, q)` is stable;
-- if `Im ν ≠ 0`, `(a, q)` is unstable and every nontrivial solution is unbounded on `ℝ`; of
-  `me_ν(x)` and `me_ν(−x)` one tends to `0` and the other is unbounded as `x → +∞`;
-- for real `a`, `q`: `(a, q)` is stable iff `|w_I(π; a, q)| < 1`, or `q = 0` and `a > 0`; the
-  boundary of the stable set in `ℝ²` is the union of the curves `a = a_n(q)` and `a = b_n(q)`.
+- if `Im ν ≠ 0`, `(a, q)` is unstable and every nontrivial solution is unbounded on `ℝ`; of the
+  Floquet solutions for `ν` and `−ν` (2.3), one tends to `0` and the other is unbounded as
+  `x → +∞`;
+- for real `a`, `q`: `(a, q)` is stable iff `|w_I(π; a, q)| < 1`, or `q = 0` and `a > 0`.
 
-*Needs:* 2.3, 3.2.
+The description of the boundary of the real stable set by the curves `a = a_n(q)`, `b_n(q)` is in
+3.2, after the characteristic values are defined.
+
+*Needs:* 2.3.
 
 ### Examples
 
@@ -498,25 +532,29 @@ continuous and strictly increasing in `a`, with limits at `±∞`.
 
 ### 3.2 The characteristic values
 
-DLMF Table 28.2.1, 28.2.21–28.2.28. Prove:
+DLMF Table 28.2.1, 28.2.21–28.2.24, 28.2.26–28.2.28. Prove:
 - for real `q`, the four sets in [Conventions](#conventions) are closed, discrete, bounded below
   and infinite, every complex root of the four boundary functions of `a` is real and simple, and
   `a_n(q)`, `b_n(q)` are the eigenvalues of Table 28.2.1;
 - `a_n(0) = n²` (`n ≥ 0`), `b_n(0) = n²` (`n ≥ 1`) (28.2.23–24);
 - `a_{2n}(−q) = a_{2n}(q)`, `a_{2n+1}(−q) = b_{2n+1}(q)`, `b_{2n+2}(−q) = b_{2n+2}(q)`
   (28.2.26–28);
-- **ordering** (28.2.25): for `q > 0`, `a₀ < b₁ < a₁ < b₂ < a₂ < ⋯`; for `q < 0`,
-  `a₀ < a₁ < b₁ < b₂ < a₂ < a₃ < ⋯`;
-- `a_n` and `b_n` are real-analytic on `ℝ`.
+- **weak ordering**: the merged sequence of the `a_n(q)`, `b_n(q)` is the sequence `λ_n`, `μ_n` of
+  1.3 for `Q = −2q cos 2x`, so it satisfies the non-strict interlacing 28.29.18; and
+  `a_n(q) ≠ b_n(q)` for `q ≠ 0`, `n ≥ 1`;
+- `a_n` and `b_n` are real-analytic on `ℝ`;
+- for real `a`, `q`, the boundary in `ℝ²` of the stable set of 2.4 is the union of the curves
+  `a = a_n(q)` and `a = b_n(q)`.
+
+The strict ordering 28.2.25 is proved in 4.2, where the expansions in `q` fix its signs.
 
 The four sets are the spectra of the problems of 3.1 for `V = 2q cos 2x` on `[0, π/2]`, by 28.2.10–13
-and parity. For the ordering: 1.3 applied to `Q = −2q cos 2x` gives `≤` between consecutive
-`π`-periodic and antiperiodic values; Ince's theorem makes `a_n(q) ≠ b_n(q)` for `q ≠ 0`; then
-`a_n − b_n` has constant sign on `q > 0`, fixed by 28.6.15 near `0` (4.2). Real-analyticity: the
-roots are simple, so the analytic implicit root theorem applies to the entire boundary function.
+and parity. Weak ordering: 1.3 applied to `Q = −2q cos 2x`; Ince's theorem makes
+`a_n(q) ≠ b_n(q)` for `q ≠ 0`. Real-analyticity: the roots are simple, so the analytic implicit
+root theorem applies to the entire boundary function. The stability boundary: by 2.4 and
+28.2.10–28.2.13, `|w_I(π; a, q)| = 1` exactly on the four sets.
 
-*Needs:* 2.1–2.3, 3.1, 1.3, 4.2 for the sign near `0`; Tau Ceti
-`AnalyticAt.exists_analyticAt_eventually_eq_zero_iff`.
+*Needs:* 1.3, 2.1–2.4, 3.1; Tau Ceti `AnalyticAt.exists_analyticAt_eventually_eq_zero_iff`.
 
 ### 3.3 Eigenfunctions, normalization and zeros
 
@@ -571,24 +609,42 @@ DLMF 28.4.21–28.4.23, 28.6.1–28.6.15, 28.6.21–28.6.26. Prove:
   interval around `0` of a function holomorphic on a disc `|q| < r_n` with `r_n > 0`;
 - their Taylor coefficients at `0` are those of 28.6.1–28.6.14, 28.6.21–28.6.26 and 28.4.21–28.4.23,
   through the printed orders; in particular `a_m(q) − b_m(q) = 2q^m/(2^{m−1}(m − 1)!)² (1 + O(q²))`
-  (28.6.15).
+  (28.6.15);
+- **ordering** (28.2.25): for `q > 0`, `a₀ < b₁ < a₁ < b₂ < a₂ < ⋯`; for `q < 0`,
+  `a₀ < a₁ < b₁ < b₂ < a₂ < a₃ < ⋯`.
 
 At `q = 0` the roots `a = n²` of the four boundary functions are simple, so the analytic implicit
 root theorem gives the holomorphic extension; the Taylor coefficients come from equating powers of
-`q` in the recurrences 28.4.5–28.4.8.
+`q` in the recurrences 28.4.5–28.4.8. The ordering: by the weak ordering of 3.2 it remains to
+compare `a_n` with `b_n`; `a_n − b_n` is continuous and nonzero on `q > 0` (3.2), so it has
+constant sign there, which 28.6.15 fixes near `0`; `q < 0` follows by 28.2.26–28.2.28.
 
 *Needs:* 3.2, 4.1; Tau Ceti `AnalyticAt.exists_analyticAt_eventually_eq_zero_iff`.
 
 ### 4.3 Continued fractions
 
 DLMF 28.6.16–28.6.19. Auxiliary first: for a three-term recurrence
-`x_{k+1} − β_k x_k + α_k x_{k−1} = 0` with `|β_k| → ∞` and `α_k` bounded, the finite continued
-fractions for `x_k/x_{k−1}` built from the tail converge to the ratio of the minimal solution
-(Pincherle). Then prove 28.6.16–28.6.19 for `n ≥ 1`, and for `n = 0`
-`a = −2q²/(4 − a − q²/(16 − a − q²/(36 − a − ⋯)))` with `a = a₀(q)`; the right side of
-28.6.16 at `n = 0` lacks the factor `2`.
+`x_{k+1} − β_k x_k + α_k x_{k−1} = 0` with `|β_k| → ∞` and `α_k` bounded, there is `k₀` such that
+for `k ≥ k₀` the finite continued fractions for `x_k/x_{k−1}` built from the tail have nonzero
+partial denominators and converge to the ratio of the minimal solution (Pincherle), and that ratio
+is finite at every `k ≥ k₀` where the minimal solution has `x_{k−1} ≠ 0`. Then prove:
+- the tails: for each `n` and each index of the tail, the infinite fraction converges to the
+  quotient of consecutive Fourier coefficients `A^n_{k+2}/A^n_k` (resp. `B`), whenever
+  `A^n_k(q) ≠ 0`;
+- 28.6.16–28.6.19 for `n ≥ 1`, under the hypothesis that the partial denominators of the finite
+  head (in 28.6.16 the fraction descending from `(2n − 2)² − a` to `0² − a`, and its analogues in
+  28.6.17–28.6.19) are nonzero at the characteristic value, and that the coefficient
+  (`A^{2n}_{2n}`, resp. its analogue) in the denominator of the quotient the tail represents is
+  nonzero;
+- for `n = 0`, `a = −2q²/(4 − a − q²/(16 − a − q²/(36 − a − ⋯)))` with `a = a₀(q)`, for all real
+  `q`; the right side of 28.6.16 at `n = 0` lacks the factor `2`. Here the head is empty and the tail
+  starts at `A^0_2/A^0_0`, with `A^0_0(q) ≠ 0` by 5.2 (and at `q = 0` both sides are `0`).
 
-*Needs:* 4.1.
+The hypotheses on the head are not removable with Lean's division: if `a₄(q*) = 0`
+(`q* = 69.42837 82910`, which exists since `a₄(0) = 16` and `a₄(q) → −∞`), the recurrence 28.4.5
+gives `A^4_2(q*) = 0` and the head of 28.6.16 at `n = 2` ends in `2q²/(0² − a) = 2q²/0`.
+
+*Needs:* 4.1, 5.2 (for `A^0_0 ≠ 0`).
 
 ### 4.4 Continuation to complex `q` and sum rules
 
@@ -600,19 +656,45 @@ DLMF §28.7, 28.7.1–28.7.4. Let `F^{(1)}(a, q) = w_I′(π/2; a, q)`, `F^{(2)}
   analytically along every path in `ℂ` that starts on `ℝ` and avoids the exceptional set, the
   continued value remaining a root of the same `F`;
 - at an exceptional `q₀` and a root `a₀` of multiplicity `k`, the roots near `a₀` of `F(·, q)` for `q`
-  near `q₀` are the values of convergent Puiseux series in `(q − q₀)^{1/k}`, finite at `q₀`;
+  near `q₀` are the values of `k` functions, each given by a convergent series in `(q − q₀)^{1/p}`
+  with `p = k!` (any nonzero multiple of `k!` serves), finite at `q₀`;
 - the **sum rules** 28.7.1–28.7.4 for real `q`, the series converging absolutely.
 
-The discreteness: for `|q| ≤ R`, all roots of `F(·, q)` with `Re a` large lie close to the squares
-and are simple (Rouché against the `q = 0` function); the finitely many others are the roots of a
-monic polynomial in `a` whose coefficients, the power sums `∮ aᵏ ∂_a F/F da`, are holomorphic in
-`q`; its discriminant is holomorphic and nonzero on `ℝ`. The sum rules: the eigenvalues of the
-`N × N` truncation of the recurrence matrix of 28.4.5 (resp. 28.4.6–28.4.8) add up to its trace,
-which differs from `∑_{m<N} (2m)²` by `0` (resp. `q`, `−q`, `0`); for each `n` the `n`-th
-eigenvalue of the truncation tends to `a_{2n}(q)`, and `|λ^{(N)}_n − (2n)²| ≤ C q²/n²` uniformly,
-so dominated convergence applies.
+DLMF says only that the branch points are algebraic; the exponent `1/k` would need a theorem on
+the local monodromy at Mathieu collisions, which the roadmap does not claim. The last paragraph of
+§28.7 (the branches of each family form one complete analytic function) is beyond this roadmap.
 
-*Needs:* 3.2, 4.1–4.2; Tau Ceti `rouche`.
+The discreteness: for `|q| ≤ R`, all roots of `F(·, q)` with `Re a` large lie close to the squares
+and are simple (Rouché against the `q = 0` function); the finitely many others, near a given `q₀`,
+are the roots of a monic polynomial `P(a, q)` of degree `k` in `a` whose coefficients, obtained from
+the power sums `∮ aʲ ∂_a F/F da`, are holomorphic in `q`; its discriminant is holomorphic and
+nonzero on `ℝ`, so `P(·, q)` is separable for `q` near `q₀`, `q ≠ q₀`, and Tau Ceti's
+`exists_analyticOnNhd_prod_X_sub_C_powerSubstitution_ball` with exponent `k!` gives the Puiseux
+series.
+
+The sum rules, for 28.7.1 (the others are the same with the diagonal entry `1 + q`, `1 − q`, or the
+index set shifted). Let `H_N` be the `N × N` truncation of the recurrence matrix 28.4.5, made
+symmetric by the scaling `A₀ ↦ √2 A₀`, with diagonal `(2m)²` and off-diagonal entries `√2 q, q, q, …`,
+and `λ^{(N)}_0 ≤ ⋯ ≤ λ^{(N)}_{N−1}` its eigenvalues. Prove:
+- for fixed `n`, `λ^{(N)}_n → a_{2n}(q)` as `N → ∞`;
+- for `M` large (depending on `q`) and every `N > M`,
+  `−C q²/M ≤ ∑_{n<M} (λ^{(N)}_n − (2n)²) ≤ 0`.
+
+The upper bound is Ky Fan's inequality: the sum of the `M` smallest eigenvalues is at most the trace
+of the compression of `H_N` to the first `M` coordinates, which is `∑_{n<M} (2n)²`. For the lower
+bound, split `H_N` at the cut between coordinates `M − 1` and `M`, where the only coupling is the
+entry `q`, and use `2q x_{M−1} x_M ≥ −t x_{M−1}² − (q²/t) x_M²`: then `H_N ≥ A_t ⊕ B_t` with
+`A_t` the top block minus `t` in its last diagonal entry and `B_t` the bottom block minus `q²/t` in
+its first. Gershgorin puts the spectrum of `A_t` below `4(M − 1)² + 3|q|` and that of `B_t`
+above `4M² − 2|q| − q²/t`; with `t = q²/(2M)` and `6M > 4 + 5|q|`, every eigenvalue of `B_t`
+exceeds every eigenvalue of `A_t`, so the `M` smallest eigenvalues of `A_t ⊕ B_t` are those of
+`A_t`, whose sum is `∑_{n<M} (2n)² − q²/(2M)`, and Weyl monotonicity gives the bound with
+`C = ½`. Letting `N → ∞`, `|∑_{n<M} (a_{2n}(q) − (2n)²)| ≤ q²/(2M)`, which is 28.7.1. A uniform bound on single eigenvalues
+cannot replace this: the largest eigenvalue of `H_N` lies `≍ q²/N` above `4(N − 1)²`, because the
+truncation removes its upper neighbour.
+
+*Needs:* 3.2, 4.1–4.2; Tau Ceti `rouche` and
+`exists_analyticOnNhd_prod_X_sub_C_powerSubstitution_ball`.
 
 ### Examples
 
@@ -707,7 +789,7 @@ DLMF 28.12.1–28.12.3 and the text of §28.12(i). Prove:
   `b_{|m|}(q)`, the smaller one from the side of smaller `|ν|`; in particular `λ_ν` is discontinuous
   at `ν = m`.
 
-*Needs:* 1.3 (bands: `Δ′ ≠ 0` where `|Δ| < 2`), 2.3, 3.2.
+*Needs:* 1.3 (bands: `Δ′ ≠ 0` where `|Δ| < 2`), 2.3, 3.2, 4.2 (the ordering 28.2.25).
 
 ### 6.2 `me_ν`, `ce_ν`, `se_ν`
 
@@ -760,8 +842,9 @@ Throughout, `h > 0`, `q = h²`, and `ν` is real, unless stated.
 DLMF 28.20.1–28.20.8, 28.20.13–28.20.20. Prove:
 - the algebraic form 28.20.2 under `ζ = cosh z`;
 - 28.20.3–28.20.7: `Ce_ν(z, q) = ce_ν(iz, q)`, `Se_ν(z, q) = −i se_ν(iz, q)`, `Me_ν = me_ν(−iz)`,
-  `Fe_n = −i fe_n(iz)`, `Ge_n = ge_n(iz)` solve 28.20.1, with both sign choices in 28.20.3–28.20.7
-  giving the same function;
+  `Fe_n = −i fe_n(iz)`, `Ge_n = ge_n(iz)` solve 28.20.1, with both sign choices in 28.20.3–28.20.4
+  and 28.20.6–28.20.7 giving the same function; 28.20.5 has no sign choice (at `q = 0`,
+  `me_ν(−iz) = e^{νz}` and `me_ν(iz) = e^{−νz}` differ);
 - the four `M^{(j)}_ν` of [Conventions](#conventions) exist and are unique; `M^{(1)}`, `M^{(2)}`
   are real on `ℝ`; 28.20.13–28.20.16;
 - `Ie_n`, `Io_n`, `Ke_n`, `Ko_n` exist and are unique. DLMF defines them by 28.20.17–28.20.20,
@@ -796,21 +879,38 @@ nonvanishing in 5.2), and prove 28.22.1–28.22.4, 28.22.11–28.22.12, 28.22.13
 
 ### 7.4 Expansions in Bessel functions and in cross-products
 
-DLMF 28.23.1–28.23.13, 28.24.1–28.24.13. Prove:
+DLMF 28.23.1–28.23.13, 28.24.1–28.24.13. The Bessel factors are the continued evaluations of
+[Conventions](#conventions); first prove their agreement with the principal values on
+`|Im L| < π`. Then prove:
 - 28.23.2–28.23.5 for `|cosh z| > 1` (resp. `|sinh z| > 1`) and `Re z > 0` for all `j`; for
   `ν ∈ ℤ` and `j = 1`, for all `z`. For `j = 1` and `ν ∉ ℤ` the series diverge where `|cosh z| < 1`
   (resp. `|sinh z| < 1`), contrary to DLMF's "valid for all `z` when `j = 1`": the terms with
   `n → −∞` grow like `((2h)²/|2h cosh z|²)^{|n|}`;
 - 28.23.6–28.23.13 in the regions stated after 28.23.13;
-- 28.24.1 for every `n ∈ ℤ` (both sides `0` when `c^ν_{2n}(h²) = 0`), and 28.24.2–28.24.13, absolutely
-  and uniformly on compact sets; for 28.24.10–28.24.13, on `|Im z| < π`.
+- 28.24.1 for every `n ∈ ℤ` and all `z ∈ ℂ`, in its multiplied form (both sides `0` when
+  `c^ν_{2n}(h²) = 0`);
+- 28.24.2–28.24.13 for every index `s` in the form multiplied through by the coefficient in the
+  denominator (`ε_s A^{2m}_{2s}(h²)` in 28.24.2, and its analogues), and in DLMF's quotient form
+  under the hypothesis that this coefficient is nonzero; for 28.24.2–28.24.9 for all `z ∈ ℂ`, for
+  28.24.10–28.24.13 on `|Im z| < π`; absolutely and uniformly on compact sets. At the lowest index
+  (`s = 0` in 28.24.2, and the coefficients `A^{2m}_0`, `A^{2m+1}_1`, `B^{2m+1}_1`, `B^{2m+2}_2` at
+  `q = h²` or `−h²` in general) the coefficient is nonzero by 5.2, so the quotient forms hold
+  there unconditionally.
+
+Principal values do not suffice for the global identities: with principal `Y_ℓ(h e^z)`, the right
+side of 28.24.2 at `m = s = 0`, `j = 2`, would be `2πi`-periodic in `z`, making `Mc^{(1)}_0(it)` and
+`Mc^{(2)}_0(it)` two independent `2π`-periodic solutions of Mathieu's equation, against Ince's
+theorem. With principal values the identities hold on `|Im z| < π` only. The nonvanishing
+hypotheses are not removable either: at `q* = 69.42837 82910`, where `a₄(q*) = 0`, the coefficient
+`A^4_2(q*)` vanishes, and with Lean's division 28.24.2 at `m = 2`, `s = 1` would make
+`Mc^{(j)}_4(·, √q*)` zero.
 
 The cross-product theorem: a series `∑_ℓ c_ℓ u_{ℓ−n}(he^{−z}) v_{ℓ+n}(he^z)` whose coefficients
 satisfy the recurrence 28.14.4 and decay like `K^{|ℓ|}/(|ℓ|!)²`, with `u`, `v` solutions of the Bessel
 recurrence growing at most like `A^{|k|} |k|!`, converges, is independent of `n` up to the factor
 `c_{2n}`, and solves 28.20.1; its normalization at `Re z → ∞` is read off from the term `ℓ = n`.
 
-*Needs:* 7.1–7.3, 6.3, 4.1; SpecialFunctionsBessel Layer 1 and §2.3.
+*Needs:* 7.1–7.3, 6.3, 5.2, 4.1; SpecialFunctionsBessel Layer 1 (with §§1.2, 1.5) and §2.3.
 
 ### 7.5 Large `Re z`
 
@@ -909,6 +1009,13 @@ Layers 3–4.
 - **The constants** in 28.4.24–28.4.27, which tie the decay of the Fourier coefficients to
   `w_II(π/2)` and `w_I(π/2)`.
 - **Radii of convergence**: Table 28.6.1 and the bound 28.6.20.
+- **Global structure of the branches**: the last paragraph of §28.7, that the `a_{2n}(q)` (and
+  likewise each of the other three families) are branches of one complete analytic function,
+  equivalently that each of the four eigenvalue equations is irreducible. The local continuation
+  of 4.4 does not show that the monodromy acts transitively on the branches. lean-DLMF states it as
+  `mathieu_eigenEquation_irreducible` (`Continuation.lean`), admitted.
+- **Sharper Puiseux exponents**: that the ramification at an exceptional value of multiplicity `k`
+  needs only `(q − q₀)^{1/k}` (4.4 proves `1/k!`).
 - **Hill eigenvalue asymptotics**: 28.29.19–28.29.22 (Hochstadt).
 - **Complex-variable Hill equations** with `Q` analytic in a strip, §28.30(ii), and the expansions of
   §§28.11, 28.19 at complex normal and exceptional values of `q`.
@@ -936,15 +1043,19 @@ coefficients of holomorphic functions rather than as `O`-estimates.
 | lean-DLMF | Here | Status there |
 |---|---|---|
 | `Basic/`, `Properties/` | 2.1–2.3, 3.2–3.3 | proved |
-| `FourierSeries`, `SmallQ*`, `ContinuedFractionTails`, `EigenvalueInterlacing` | 4.1–4.3 | proved, except 28.4.24–27, 28.6.20 and the radii |
-| `Continuation` | 4.4 | admitted |
+| `SturmBridge`, `SpectralContinuity`; `DLMFMathlib/Analysis/ODE/Sturm*` | 3.1–3.3 | proved (separated Sturm–Liouville problems, comparison, oscillation count, continuity of the spectrum) |
+| `FourierSeries`, `SmallQ*`, `ContinuedFractionTails`, `EigenvalueInterlacing` | 4.1–4.3, the ordering in 4.2 | proved, except 28.4.24–27, 28.6.20 and the radii; `EigenvalueInterlacing` proves the ordering after the small-`q` work, the order of 4.2 here |
+| `Continuation` | 4.4 | admitted, including the sum rules and the irreducibility (beyond this roadmap) |
 | `SecondSolutions` | 5.1 | proved, except the `q → 0` limits |
 | `IntegralEquations`, `Expansions` | 5.2–5.3 | 28.10.1–8 proved; 28.10.9–10, 28.11 admitted |
-| `Noninteger/` | Layer 6 | 28.12, 28.14.1–9, 28.15.2, 28.17 proved; 28.14.10, 28.15.1, 28.15.3, 28.19 admitted |
-| `Modified/` | Layer 7 | 28.22, 28.24, 28.20.21 proved; 28.20.9–12, 28.23, 28.25, most of 28.28 admitted |
+| `Noninteger/` | Layer 6 | the normalization, Floquet property and symmetries of 28.12, real-root continuation (`RealContinuation`, `CoefficientPaths`), 28.14.1–9, 28.15.2, 28.17 proved; the enumeration of all roots by `λ_{ν+2n}` (`isMathieuCharExp_iff_exists_mathieuLambda`) and the discontinuity at integer `ν` (`not_continuousAt_mathieuLambda`), 28.14.10, 28.15.1, 28.15.3, 28.19 admitted |
+| `Modified/` | Layer 7 | 28.22, 28.24, 28.20.21 proved, with the continued Bessel evaluations (`Modified/Basic/Functions`, `CrossSeries`) and the nonvanishing hypotheses of 7.4; 28.20.9–12, 28.23, 28.25, most of 28.28 admitted |
 | `Hill/` | Layers 1, 8 | Floquet theory proved; 28.29.16–18, 28.30, most of 28.31 admitted |
 
-The admitted statements there are proof work here. lean-DLMF's counterexample to 28.2.33 at
+The admitted statements there are proof work here. 6.1's band labelling of `λ_ν` by `nthLeast` is
+new; the bridge from lean-DLMF's continuation along segments to it is part of 6.1. A theorem
+with a proof there may still rest on admitted prerequisites; the table does not certify the
+transitive closure. lean-DLMF's counterexample to 28.2.33 at
 `n = 0` concerns its junk value `se_0`; with `se_0 = 0` here, 28.2.33 holds as printed.
 
 ## References
