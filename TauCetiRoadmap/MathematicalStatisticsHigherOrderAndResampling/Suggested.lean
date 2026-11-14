@@ -1,0 +1,654 @@
+module
+
+public import Mathlib
+public import TauCeti.Probability.Process.EmpiricalMeasure
+public import TauCeti.MeasureTheory.Measure.ProductKernel
+public import TauCeti.Probability.Distributions.ChiSquared.Basic
+
+/-!
+# Higher-order asymptotics and resampling: target signatures
+
+This file is not the roadmap: the roadmap is `README.md`, and this file is not an exhaustive
+checklist. It states the headline theorems of every layer against the pinned Mathlib and Tau
+Ceti, each with `sorry`, together with the definitions their statements need.
+
+The conventions of the README are used throughout. Distribution functions are Mathlib's
+right-continuous `cdf`; the characteristic function is Mathlib's `charFun`, with kernel
+`exp (i ⟪x, t⟫)`; a sample of size `n` from a sequence `X : ℕ → Ω → E` is
+`fun i : Fin n ↦ X i ω`. The bootstrap law of a statistic is the image of the resampling kernel
+`bootstrapKernel`, a Markov kernel from the sample space, so conditional statements are statements
+about random laws `ω ↦ bootstrapLaw … (sample n ω)`. Probabilities of sets that need not be
+measurable are Mathlib's outer measure, so "in outer probability" and "outer almost surely" need
+no measurability hypothesis.
+
+Definitions owned by `MathematicalStatisticsFoundations` or by `MathematicalStatisticsAsymptotic`
+appear here as local copies, each with a docstring naming its owner. The implementation namespace
+of the README is `TauCeti`; the prototypes live in this roadmap's namespace.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Filter Set Topology
+open scoped ENNReal NNReal
+
+namespace TauCetiRoadmap.MathematicalStatisticsHigherOrderAndResampling
+
+attribute [local instance] Classical.propDecidable
+
+/-! ## Local copies of vocabulary owned elsewhere -/
+
+section LocalCopies
+
+variable {Ω E : Type*} [MeasurableSpace Ω]
+
+/-- Local copy of `MathematicalStatisticsFoundations` 8.5: an i.i.d. family with law `P`. -/
+def IsIndependentIdenticallyDistributed {ι : Type*} [MeasurableSpace E] (μ : Measure Ω)
+    (X : ι → Ω → E) (P : Measure E) : Prop :=
+  (∀ i, Measurable (X i)) ∧ iIndepFun X μ ∧ ∀ i, μ.map (X i) = P
+
+/-- Local copy of `MathematicalStatisticsFoundations` 8.2: boundedness in probability. -/
+def IsBoundedInProbability [SeminormedAddCommGroup E] (μ : Measure Ω) (X : ℕ → Ω → E) : Prop :=
+  ∀ ε > 0, ∃ C > 0, ∀ᶠ n in atTop, μ.real {ω | C < ‖X n ω‖} ≤ ε
+
+/-- The sample of size `n` from a sequence: its first `n` observations. -/
+def sample (X : ℕ → Ω → E) (n : ℕ) (ω : Ω) : Fin n → E := fun i ↦ X i ω
+
+/-- Local copy of `MathematicalStatisticsFoundations` 9.1: the sample mean, `0` for `n = 0`. -/
+def sampleMean [AddCommGroup E] [Module ℝ E] {n : ℕ} (x : Fin n → E) : E :=
+  (n : ℝ)⁻¹ • ∑ i, x i
+
+/-- Local copy of `MathematicalStatisticsFoundations` 9.1: the empirical distribution function
+of a finite sample, `#{i | x i ≤ t} / n`. -/
+def empiricalCdf {n : ℕ} (x : Fin n → ℝ) (t : ℝ) : ℝ :=
+  ((Finset.univ.filter fun i ↦ x i ≤ t).card : ℝ) / n
+
+/-- Local copy of `MathematicalStatisticsAsymptotic`: the space `ℓ^∞(T)` of bounded real
+functions with the supremum norm. -/
+abbrev Linfty (T : Type*) := lp (fun _ : T ↦ ℝ) ∞
+
+/-- Local copy of `MathematicalStatisticsAsymptotic`: `ℓ^∞(T)` carries its Borel σ-algebra. -/
+instance (T : Type*) : MeasurableSpace (Linfty T) := borel _
+
+instance (T : Type*) : BorelSpace (Linfty T) := ⟨rfl⟩
+
+/-- Local copy of `MathematicalStatisticsAsymptotic`: a function `T → ℝ` as an element of
+`ℓ^∞(T)`, itself when bounded and `0` otherwise. -/
+def liftLinfty {T : Type*} (g : T → ℝ) : Linfty T :=
+  if h : Memℓp g ∞ then ⟨g, h⟩ else 0
+
+/-- Local copy of `MathematicalStatisticsAsymptotic`: the marginal of an element of `ℓ^∞(T)` at
+finitely many points. -/
+def marginal {T : Type*} {m : ℕ} (t : Fin m → T) (z : Linfty T) : EuclideanSpace ℝ (Fin m) :=
+  WithLp.toLp 2 fun j ↦ (z : T → ℝ) (t j)
+
+/-- Local copy of `MathematicalStatisticsAsymptotic`: the `P`-Brownian bridge law on `ℓ^∞(T)` of
+an indexed class `f`, a tight Borel law with centred Gaussian marginals of covariance
+`P (f s f t) - P f s P f t`. -/
+def IsBrownianBridgeLaw {X T : Type*} [MeasurableSpace X] (P : Measure X) (f : T → X → ℝ)
+    (L : Measure (Linfty T)) : Prop :=
+  IsProbabilityMeasure L ∧ IsTightMeasureSet {L} ∧
+    ∀ (m : ℕ) (t : Fin m → T), L.map (marginal t) = multivariateGaussian 0
+      (Matrix.of fun a b ↦ ∫ x, f (t a) x * f (t b) x ∂P - (∫ x, f (t a) x ∂P) * ∫ x, f (t b) x ∂P)
+
+/-- Local copy of `MathematicalStatisticsAsymptotic`: the outer integral, the infimum of the
+integrals of the integrable measurable majorants. -/
+def outerIntegral {Ω₀ : Type*} [MeasurableSpace Ω₀] (μ : Measure Ω₀) (f : Ω₀ → ℝ) : ℝ :=
+  ⨅ g : {g : Ω₀ → ℝ // Measurable g ∧ Integrable g μ ∧ f ≤ g}, ∫ ω, (g : Ω₀ → ℝ) ω ∂μ
+
+/-- Local copy of `MathematicalStatisticsAsymptotic`: the inner integral `-outerIntegral μ (-f)`. -/
+def innerIntegral {Ω₀ : Type*} [MeasurableSpace Ω₀] (μ : Measure Ω₀) (f : Ω₀ → ℝ) : ℝ :=
+  -outerIntegral μ (-f)
+
+/-- Local copy of `MathematicalStatisticsAsymptotic`: weak convergence in the sense of
+Hoffmann-Jørgensen of maps that need not be measurable to a Borel law `L`. -/
+def TendstoInOuterDistribution {ι : Type*} {Ωi : ι → Type*} [∀ i, MeasurableSpace (Ωi i)]
+    {D : Type*} [TopologicalSpace D] [MeasurableSpace D] (Z : ∀ i, Ωi i → D) (l : Filter ι)
+    (L : Measure D) (μ : ∀ i, Measure (Ωi i)) : Prop :=
+  ∀ f : BoundedContinuousFunction D ℝ,
+    Tendsto (fun i ↦ outerIntegral (μ i) (fun ω ↦ f (Z i ω))) l (𝓝 (∫ x, f x ∂L))
+
+/-- Local copy of `MathematicalStatisticsAsymptotic`: Hadamard differentiability of `φ` at `θ`
+within `dom`, tangentially to `D₀`, with derivative `φ'`. -/
+def HasHadamardDerivWithinAt {D F : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] (φ : D → F) (dom D₀ : Set D) (φ' : D →L[ℝ] F)
+    (θ : D) : Prop :=
+  θ ∈ dom ∧ ∀ (t : ℕ → ℝ) (h : ℕ → D) (v : D), (∀ n, 0 < t n) → Tendsto t atTop (𝓝 0) →
+    Tendsto h atTop (𝓝 v) → v ∈ D₀ → (∀ n, θ + t n • h n ∈ dom) →
+    Tendsto (fun n ↦ (t n)⁻¹ • (φ (θ + t n • h n) - φ θ)) atTop (𝓝 (φ' v))
+
+end LocalCopies
+
+/-! ## Layer 1: distances between laws and conditional convergence -/
+
+section Layer1
+
+variable {Ω Y : Type*} [MeasurableSpace Ω]
+
+/-- **1.1** The Kolmogorov distance `sup_t |cdf P t - cdf Q t|` between laws on `ℝ`. -/
+def kolmogorovDist (P Q : Measure ℝ) : ℝ := ⨆ t, |cdf P t - cdf Q t|
+
+/-- **1.1** Pólya's theorem: weak convergence to a law with continuous distribution function is
+uniform convergence of the distribution functions. -/
+theorem tendsto_kolmogorovDist_iff_tendsto {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
+    (P : ι → ProbabilityMeasure ℝ) (Q : ProbabilityMeasure ℝ)
+    (hQ : Continuous (cdf (Q : Measure ℝ))) :
+    Tendsto (fun i ↦ kolmogorovDist (P i) Q) l (𝓝 0) ↔ Tendsto P l (𝓝 Q) := sorry
+
+/-- **1.2** The bounded Lipschitz distance: the supremum over `1`-Lipschitz test functions bounded
+by `1`, in the form of Tau Ceti's bounded-Lipschitz characterization with `R = 1`. -/
+def boundedLipschitzDist [PseudoMetricSpace Y] [MeasurableSpace Y] (P Q : Measure Y) : ℝ≥0∞ :=
+  ⨆ (f : Y → ℝ) (_ : LipschitzWith 1 f) (_ : ∀ y, ‖f y‖ ≤ 1),
+    ENNReal.ofReal |∫ y, f y ∂P - ∫ y, f y ∂Q|
+
+/-- **1.3** Random laws `L n ω` converge to `ν` in law, in outer probability. -/
+def TendstoInLawInProbability [PseudoMetricSpace Y] [MeasurableSpace Y] (μ : Measure Ω)
+    (L : ℕ → Ω → Measure Y) (ν : Measure Y) : Prop :=
+  ∀ ε : ℝ≥0∞, 0 < ε → Tendsto (fun n ↦ μ {ω | ε < boundedLipschitzDist (L n ω) ν}) atTop (𝓝 0)
+
+/-- **1.3** Random laws `L n ω` converge to `ν` in law, outer almost surely. -/
+def TendstoInLawAlmostSurely [PseudoMetricSpace Y] [MeasurableSpace Y] (μ : Measure Ω)
+    (L : ℕ → Ω → Measure Y) (ν : Measure Y) : Prop :=
+  ∀ᵐ ω ∂μ, Tendsto (fun n ↦ boundedLipschitzDist (L n ω) ν) atTop (𝓝 0)
+
+/-- **1.3** For real random laws and a limit with continuous distribution function, conditional
+convergence in law in outer probability is convergence of the Kolmogorov distance to `0` in outer
+probability. -/
+theorem tendstoInLawInProbability_iff_kolmogorovDist (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (L : ℕ → Ω → Measure ℝ) (hL : ∀ n ω, IsProbabilityMeasure (L n ω)) (ν : Measure ℝ)
+    [IsProbabilityMeasure ν] (hν : Continuous (cdf ν)) :
+    TendstoInLawInProbability μ L ν ↔
+      ∀ ε > 0, Tendsto (fun n ↦ μ {ω | ε < kolmogorovDist (L n ω) ν}) atTop (𝓝 0) := sorry
+
+end Layer1
+
+/-! ## Layer 2: smoothing and the Berry–Esseen theorem -/
+
+section Layer2
+
+variable {Ω : Type*} [MeasurableSpace Ω]
+
+/-- **2.1** The Fourier–Stieltjes transform `∫ exp (i t x) g x dx` of a real density, with the
+kernel of Mathlib's `charFun`. -/
+def fourierStieltjes (g : ℝ → ℝ) (t : ℝ) : ℂ :=
+  ∫ x : ℝ, Complex.exp (t * x * Complex.I) * g x
+
+/-- **2.2** Esseen's smoothing inequality for a law with a first moment and a signed density with
+a first moment, total mass `1` and magnitude at most `m`. -/
+theorem abs_cdf_sub_integral_le_smoothing (P : Measure ℝ) [IsProbabilityMeasure P]
+    (hP : Integrable id P) (g : ℝ → ℝ) (hg : Integrable g) (hg1 : ∫ x, g x = 1)
+    (hgx : Integrable fun x ↦ x * g x) (m : ℝ) (hm : ∀ x, |g x| ≤ m) (T : ℝ) (hT : 0 < T)
+    (x : ℝ) :
+    |cdf P x - ∫ y in Iic x, g y| ≤
+      Real.pi⁻¹ * ∫ t in -T..T, ‖charFun P t - fourierStieltjes g t‖ / |t| +
+        24 * m / (Real.pi * T) := sorry
+
+/-- **2.3** The Berry–Esseen theorem for independent, not necessarily identically distributed,
+summands, with the constant `2.75`. -/
+theorem abs_cdf_sum_sub_cdf_gaussian_le (μ : Measure Ω) [IsProbabilityMeasure μ] {n : ℕ}
+    (X : Fin n → Ω → ℝ) (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
+    (h3 : ∀ i, MemLp (X i) 3 μ) (h0 : ∀ i, ∫ ω, X i ω ∂μ = 0)
+    (hB : 0 < ∑ i, ∫ ω, X i ω ^ 2 ∂μ) (x : ℝ) :
+    let B := ∑ i, ∫ ω, X i ω ^ 2 ∂μ
+    |μ.real {ω | (∑ i, X i ω) / Real.sqrt B ≤ x} - cdf (gaussianReal 0 1) x| ≤
+      2.75 * (∑ i, ∫ ω, |X i ω| ^ 3 ∂μ) / B ^ ((3 : ℝ) / 2) := sorry
+
+end Layer2
+
+/-! ## Layer 3: lattice laws and Cramér's condition -/
+
+section Layer3
+
+/-- **3.1** A law on `ℝ` is lattice when it is carried by `a + h ℤ` for some `a` and `h > 0`. -/
+def IsLatticeLaw (P : Measure ℝ) : Prop :=
+  ∃ a : ℝ, ∃ h > 0, P (range fun k : ℤ ↦ a + h * k)ᶜ = 0
+
+/-- **3.1** A law on `ℝ` is lattice iff its characteristic function has modulus `1` at some
+nonzero frequency. -/
+theorem isLatticeLaw_iff_exists_norm_charFun_eq_one (P : Measure ℝ) [IsProbabilityMeasure P] :
+    IsLatticeLaw P ↔ ∃ t ≠ 0, ‖charFun P t‖ = 1 := sorry
+
+/-- **3.2** Cramér's condition `limsup_{‖t‖ → ∞} |charFun P t| < 1`. -/
+def SatisfiesCramerCondition {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [MeasurableSpace E] (P : Measure E) : Prop :=
+  ∃ c < 1, ∃ R : ℝ, ∀ t : E, R ≤ ‖t‖ → ‖charFun P t‖ ≤ c
+
+/-- **3.2** A law with a nonzero absolutely continuous component satisfies Cramér's condition. -/
+theorem satisfiesCramerCondition_of_withDensity_le {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    (P : Measure E) [IsProbabilityMeasure P] (f : E → ℝ≥0∞) (hf : volume.withDensity f ≤ P)
+    (hpos : volume.withDensity f ≠ 0) :
+    SatisfiesCramerCondition P := sorry
+
+/-- **3.2** The moment curve `(W, W², …, W^d)` of a real variable whose law has a nonzero
+absolutely continuous component satisfies Cramér's condition. -/
+theorem satisfiesCramerCondition_map_powers (P : Measure ℝ) [IsProbabilityMeasure P]
+    (f : ℝ → ℝ≥0∞) (hf : volume.withDensity f ≤ P) (hpos : volume.withDensity f ≠ 0) (d : ℕ) :
+    SatisfiesCramerCondition
+      (P.map fun w ↦ (WithLp.toLp 2 fun j : Fin d ↦ w ^ (j.val + 1) : EuclideanSpace ℝ (Fin d))) :=
+  sorry
+
+end Layer3
+
+/-! ## Layer 4: Edgeworth expansions -/
+
+section Layer4
+
+variable {Ω : Type*} [MeasurableSpace Ω]
+
+/-- **4.1** The Edgeworth approximation `Φ(x) + ∑_{r=1}^{j} n^{-r/2} p_r(x) φ(x)`. -/
+def edgeworthApproximation (p : ℕ → Polynomial ℝ) (j n : ℕ) (x : ℝ) : ℝ :=
+  cdf (gaussianReal 0 1) x + gaussianPDFReal 0 1 x *
+    ∑ r ∈ Finset.Icc 1 j, (n : ℝ) ^ (-(r : ℝ) / 2) * (p r).eval x
+
+/-- **4.2** The one-term Edgeworth expansion of a standardized nonlattice mean. -/
+theorem exists_uniform_edgeworth_expansion_nonlattice (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (P : Measure ℝ) [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ)
+    (hiid : IsIndependentIdenticallyDistributed μ X P) (h3 : MemLp id 3 P)
+    (h0 : ∫ x, x ∂P = 0) (h1 : ∫ x, x ^ 2 ∂P = 1) (hnl : ¬ IsLatticeLaw P) :
+    ∃ e : ℕ → ℝ, Tendsto (fun n : ℕ ↦ Real.sqrt n * e n) atTop (𝓝 0) ∧
+      ∀ n : ℕ, 1 ≤ n → ∀ x : ℝ,
+        |μ.real {ω | Real.sqrt n * sampleMean (sample X n ω) ≤ x} -
+          (cdf (gaussianReal 0 1) x -
+            gaussianPDFReal 0 1 x * (x ^ 2 - 1) * (∫ y, y ^ 3 ∂P) / (6 * Real.sqrt n))| ≤ e n :=
+  sorry
+
+/-- **4.3** The one-term Edgeworth expansion of a standardized lattice mean, carried by
+`a + h ℤ` with maximal span `h`, with the sawtooth `⌊y⌋ - y + 1/2`. -/
+theorem exists_uniform_edgeworth_expansion_lattice (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (P : Measure ℝ) [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ)
+    (hiid : IsIndependentIdenticallyDistributed μ X P) (h3 : MemLp id 3 P)
+    (h0 : ∫ x, x ∂P = 0) (h1 : ∫ x, x ^ 2 ∂P = 1) (a h : ℝ) (hh : 0 < h)
+    (hlat : P (range fun k : ℤ ↦ a + h * k)ᶜ = 0)
+    (hmax : ∀ a' h', h < h' → P (range fun k : ℤ ↦ a' + h' * k)ᶜ ≠ 0) :
+    ∃ e : ℕ → ℝ, Tendsto (fun n : ℕ ↦ Real.sqrt n * e n) atTop (𝓝 0) ∧
+      ∀ n : ℕ, 1 ≤ n → ∀ x : ℝ,
+        |μ.real {ω | Real.sqrt n * sampleMean (sample X n ω) ≤ x} -
+          (cdf (gaussianReal 0 1) x -
+            gaussianPDFReal 0 1 x * (x ^ 2 - 1) * (∫ y, y ^ 3 ∂P) / (6 * Real.sqrt n) +
+            h / Real.sqrt n * gaussianPDFReal 0 1 x *
+              (⌊(x * Real.sqrt n - n * a) / h⌋ - (x * Real.sqrt n - n * a) / h + 1 / 2))| ≤
+          e n := sorry
+
+/-- **4.5** The Edgeworth expansion of order `j` for a smooth function of a vector mean, under
+Cramér's condition. The scale `σ² = ∇A(m)ᵀ Σ ∇A(m)` is the variance of the linear statistic
+`DA(m)`. -/
+theorem exists_edgeworth_expansion_smooth_function_of_means (μ : Measure Ω)
+    [IsProbabilityMeasure μ] {d : ℕ} (P : Measure (EuclideanSpace ℝ (Fin d)))
+    [IsProbabilityMeasure P] (X : ℕ → Ω → EuclideanSpace ℝ (Fin d))
+    (hiid : IsIndependentIdenticallyDistributed μ X P) (j : ℕ) (hj : 1 ≤ j)
+    (hmom : Integrable (fun x ↦ ‖x‖ ^ (j + 2)) P) (hcr : SatisfiesCramerCondition P)
+    (A : EuclideanSpace ℝ (Fin d) → ℝ) (hAm : Measurable A)
+    (hA : ∃ U ∈ 𝓝 (∫ x, x ∂P), ContDiffOn ℝ (j + 2 : ℕ) A U) (hA0 : A (∫ x, x ∂P) = 0)
+    (hσ : 0 < Var[fun x ↦ fderiv ℝ A (∫ y, y ∂P) x; P]) :
+    let σ := Real.sqrt (Var[fun x ↦ fderiv ℝ A (∫ y, y ∂P) x; P])
+    ∃ p : ℕ → Polynomial ℝ,
+      (∀ r, 1 ≤ r → r ≤ j → (p r).natDegree ≤ 3 * r - 1 ∧
+        ∀ x, (p r).eval (-x) = (-1) ^ (r + 1) * (p r).eval x) ∧
+      ∃ e : ℕ → ℝ, Tendsto (fun n : ℕ ↦ (n : ℝ) ^ ((j : ℝ) / 2) * e n) atTop (𝓝 0) ∧
+        ∀ n : ℕ, 1 ≤ n → ∀ x : ℝ,
+          |μ.real {ω | Real.sqrt n * A (sampleMean (sample X n ω)) / σ ≤ x} -
+            edgeworthApproximation p j n x| ≤ e n := sorry
+
+/-- **4.6** The local expansion of order four of the density of a normalized sum: if the
+characteristic function is in `L^ν`, then for `n ≥ ν` the law of `S_n/√n` has a bounded
+continuous density `q n`, and `q n x = φ_σ(x) (1 + κ₃ He₃(x/σ) / (6 σ³ √n)) + O(n⁻¹)` uniformly. -/
+theorem exists_local_edgeworth_expansion_density (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (P : Measure ℝ) [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ)
+    (hiid : IsIndependentIdenticallyDistributed μ X P) (h4 : MemLp id 4 P)
+    (h0 : ∫ x, x ∂P = 0) (hv : 0 < Var[id; P]) (ν : ℕ) (hν : 1 ≤ ν)
+    (hint : Integrable fun t : ℝ ↦ ‖charFun P t‖ ^ ν) :
+    let σ := Real.sqrt (Var[id; P])
+    let κ₃ := ∫ x, x ^ 3 ∂P
+    ∃ q : ℕ → ℝ → ℝ,
+      (∀ n, ν ≤ n → Continuous (q n) ∧ (∃ C, ∀ x, |q n x| ≤ C) ∧
+        μ.map (fun ω ↦ (Real.sqrt n)⁻¹ * ∑ i ∈ Finset.range n, X i ω) =
+          volume.withDensity fun x ↦ ENNReal.ofReal (q n x)) ∧
+      ∃ C : ℝ, ∀ n : ℕ, ν ≤ n → ∀ x : ℝ,
+        |q n x - σ⁻¹ * gaussianPDFReal 0 1 (x / σ) *
+          (1 + κ₃ / (6 * σ ^ 3 * Real.sqrt n) * ((x / σ) ^ 3 - 3 * (x / σ)))| ≤ C / (n : ℝ) := sorry
+
+end Layer4
+
+/-! ## Layer 5: the saddlepoint approximation -/
+
+section Layer5
+
+variable {Ω : Type*} [MeasurableSpace Ω]
+
+/-- **5.2** The saddlepoint density `(n / (2π K''(s)))^{1/2} exp (n (K s - s x))`. -/
+def saddlepointDensity (K : ℝ → ℝ) (n : ℕ) (s x : ℝ) : ℝ :=
+  Real.sqrt (n / (2 * Real.pi * deriv (deriv K) s)) * Real.exp (n * (K s - s * x))
+
+/-- **5.2** The saddlepoint approximation to the density of a sample mean, pointwise in `x`, with
+relative error `O(n⁻¹)`. -/
+theorem saddlepoint_approximation_sampleMean_density (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (P : Measure ℝ) [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ)
+    (hiid : IsIndependentIdenticallyDistributed μ X P) (hac : P ≪ volume)
+    (hK : (0 : ℝ) ∈ interior (integrableExpSet id P))
+    (s x : ℝ) (hs : s ∈ interior (integrableExpSet id P)) (hsx : deriv (cgf id P) s = x)
+    (ν : ℕ) (hν : 1 ≤ ν)
+    (hint : Integrable fun t : ℝ ↦
+      ‖complexMGF id P (s + t * Complex.I) / (mgf id P s : ℂ)‖ ^ ν) :
+    ∃ f : ℕ → ℝ → ℝ,
+      (∀ n : ℕ, ν < n → Continuous (f n) ∧
+        ((Integrable fun t : ℝ ↦ ‖charFun P t‖ ^ ν) → ∃ C, ∀ y, |f n y| ≤ C) ∧
+        μ.map (fun ω ↦ sampleMean (sample X n ω)) =
+          volume.withDensity fun y ↦ ENNReal.ofReal (f n y)) ∧
+      (fun n : ℕ ↦ f n x / saddlepointDensity (cgf id P) n s x - 1) =O[atTop]
+        (fun n : ℕ ↦ (n : ℝ)⁻¹) := sorry
+
+end Layer5
+
+/-! ## Layer 6: the bootstrap -/
+
+section Layer6
+
+variable {Ω E Y : Type*} [MeasurableSpace Ω] [MeasurableSpace E]
+
+/-- **6.1** The nonparametric resampling kernel: given a sample `x` of size `n > 0`, `m`
+independent draws from its empirical distribution; the zero kernel for `n = 0`. -/
+def bootstrapKernel (n m : ℕ) : ProbabilityTheory.Kernel (Fin n → E) (Fin m → E) :=
+  if h : n = 0 then 0 else
+    haveI : NeZero n := ⟨h⟩
+    (TauCeti.MeasureTheory.iidBlockKernel m).comap TauCeti.Probability.empiricalMeasureOfFintype
+      TauCeti.Probability.measurable_empiricalMeasureOfFintype
+
+/-- **6.1** The bootstrap law of a statistic `R x y` of the sample `x` and the resample `y`. -/
+def bootstrapLaw [MeasurableSpace Y] (n m : ℕ) (R : (Fin n → E) → (Fin m → E) → Y)
+    (x : Fin n → E) : Measure Y :=
+  (bootstrapKernel n m x).map (R x)
+
+/-- **6.1** The resampling kernel is Markov for `n > 0`. -/
+theorem isMarkovKernel_bootstrapKernel (n m : ℕ) (hn : n ≠ 0) :
+    IsMarkovKernel (bootstrapKernel (E := E) n m) := sorry
+
+/-- **6.1** The bootstrap law is the conditional law of the resample given the data: under the
+joint law `Pⁿ ⊗ₘ bootstrapKernel`, the conditional distribution of the resample given the sample
+is the resampling kernel. -/
+theorem condDistrib_snd_fst_bootstrap [StandardBorelSpace E] [Nonempty E] (n m : ℕ)
+    (hn : n ≠ 0) (P : Measure E) [IsProbabilityMeasure P] :
+    haveI := isMarkovKernel_bootstrapKernel (E := E) n m hn
+    let J := (Measure.pi fun _ : Fin n ↦ P) ⊗ₘ bootstrapKernel n m
+    condDistrib Prod.snd Prod.fst J =ᵐ[Measure.pi fun _ : Fin n ↦ P] bootstrapKernel n m :=
+  sorry
+
+/-- **6.2** Consistency of the bootstrap of the mean: almost surely the bootstrap law of
+`√n (X̄* - X̄)` converges to `N(0, σ²)` in Kolmogorov distance, and its Kolmogorov distance to the
+law of `√n (X̄ - μ)` tends to `0` in probability. -/
+theorem tendsto_kolmogorovDist_bootstrap_mean (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (P : Measure ℝ) [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ)
+    (hiid : IsIndependentIdenticallyDistributed μ X P) (h2 : MemLp id 2 P)
+    (hv : 0 < Var[id; P]) :
+    let L := fun (n : ℕ) (ω : Ω) ↦ bootstrapLaw n n
+      (fun x y ↦ Real.sqrt n * (sampleMean y - sampleMean x)) (sample X n ω)
+    (∀ᵐ ω ∂μ, Tendsto (fun n ↦ kolmogorovDist (L n ω) (gaussianReal 0 (Var[id; P]).toNNReal))
+      atTop (𝓝 0)) ∧
+    ∀ ε > 0, Tendsto (fun n ↦ μ {ω | ε < kolmogorovDist (L n ω)
+      (μ.map fun ω' ↦ Real.sqrt n * (sampleMean (sample X n ω') - ∫ x, x ∂P))}) atTop (𝓝 0) :=
+  sorry
+
+/-- **6.3** The bootstrap empirical process `√n (F*ₙ - Fₙ)` converges conditionally in law in
+`ℓ^∞(ℝ)` to the `F`-Brownian bridge, outer almost surely. -/
+theorem tendstoInLawAlmostSurely_bootstrap_empiricalProcess (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (P : Measure ℝ) [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ)
+    (hiid : IsIndependentIdenticallyDistributed μ X P) (B : Measure (Linfty ℝ))
+    (hB : IsBrownianBridgeLaw P (fun t x ↦ (Iic t).indicator (fun _ ↦ (1 : ℝ)) x) B) :
+    TendstoInLawAlmostSurely μ
+      (fun n ω ↦ bootstrapLaw n n
+        (fun x y ↦ liftLinfty fun t ↦ Real.sqrt n * (empiricalCdf y t - empiricalCdf x t))
+        (sample X n ω)) B := sorry
+
+/-- **6.4** The delta method for the bootstrap, conditionally in outer probability, for a map
+into `ℝ^k` that is Hadamard differentiable tangentially to `D₀`. The hypothesis `hjoint` is the
+asymptotic measurability of the bootstrap process on the joint data–resample space. -/
+theorem tendstoInLawInProbability_bootstrap_delta_method (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (X : ℕ → Ω → E) (hX : ∀ i, Measurable (X i)) {D : Type*}
+    [NormedAddCommGroup D] [NormedSpace ℝ D] [MeasurableSpace D] [BorelSpace D] {k : ℕ}
+    (dom D₀ : Set D) (θ : D) (φ : D → EuclideanSpace ℝ (Fin k))
+    (φ' : D →L[ℝ] EuclideanSpace ℝ (Fin k)) (hφ : HasHadamardDerivWithinAt φ dom D₀ φ' θ)
+    (r : ℕ → ℝ) (hr : Tendsto r atTop atTop) (T : (n : ℕ) → (Fin n → E) → D)
+    (Tstar : (n : ℕ) → (Fin n → E) → (Fin n → E) → D) (hT0 : ∀ n x, T n x ∈ dom)
+    (hTstar0 : ∀ n x y, Tstar n x y ∈ dom) (G : Measure D) [IsProbabilityMeasure G]
+    (hsep : ∃ S ⊆ D₀, TopologicalSpace.IsSeparable S ∧ MeasurableSet S ∧ G S = 1)
+    (hT : TendstoInOuterDistribution (fun (n : ℕ) ω ↦ r n • (T n (sample X n ω) - θ)) atTop G
+      (fun _ ↦ μ))
+    (hTstar : TendstoInLawInProbability μ
+      (fun n ω ↦ bootstrapLaw n n (fun x y ↦ r n • (Tstar n x y - T n x)) (sample X n ω)) G)
+    (hjoint : ∀ f : BoundedContinuousFunction D ℝ,
+      let J := fun n : ℕ ↦ μ ⊗ₘ (bootstrapKernel n n).comap (sample X n)
+        (measurable_pi_iff.mpr fun i ↦ hX i)
+      let Z := fun (n : ℕ) (p : Ω × (Fin n → E)) ↦
+        f (r n • (Tstar n (sample X n p.1) p.2 - T n (sample X n p.1)))
+      Tendsto (fun n ↦ outerIntegral (J n) (Z n) - innerIntegral (J n) (Z n)) atTop (𝓝 0)) :
+    TendstoInLawInProbability μ
+      (fun n ω ↦ bootstrapLaw n n (fun x y ↦ r n • (φ (Tstar n x y) - φ (T n x)))
+        (sample X n ω)) (G.map φ') := sorry
+
+/-- **6.4** The bootstrap delta method fails at a vanishing derivative: for an `N(0, σ²)`
+sample, the bounded Lipschitz distance between the bootstrap law of `n ((X̄*)² - X̄²)` and the
+law of `n X̄²` does not tend to `0` in outer probability. -/
+theorem not_tendsto_bootstrap_square_of_gaussian (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (X : ℕ → Ω → ℝ) (σ : ℝ≥0) (hσ : σ ≠ 0)
+    (hiid : IsIndependentIdenticallyDistributed μ X (gaussianReal 0 (σ ^ 2))) :
+    ¬ ∀ ε : ℝ≥0∞, 0 < ε → Tendsto (fun n ↦ μ {ω | ε < boundedLipschitzDist
+      (bootstrapLaw n n (fun x y ↦ (n : ℝ) * (sampleMean y ^ 2 - sampleMean x ^ 2)) (sample X n ω))
+      (μ.map fun ω' ↦ (n : ℝ) * sampleMean (sample X n ω') ^ 2)}) atTop (𝓝 0) := sorry
+
+/-- **6.5** The bootstrap maximum equals the sample maximum with conditional probability
+`1 - (1 - 1/n)ⁿ` whenever the sample maximum is attained at exactly one index. -/
+theorem bootstrapKernel_iSup_eq (n : ℕ) (hn : n ≠ 0) (x : Fin n → ℝ)
+    (huniq : ∃! i, x i = ⨆ j, x j) :
+    (bootstrapKernel n n x).real {y | ⨆ j, y j = ⨆ j, x j} = 1 - (1 - 1 / (n : ℝ)) ^ n := sorry
+
+/-- **6.5** Inconsistency of the bootstrap for the sample maximum: for a continuous `F`, almost
+surely the bootstrap law of `bₙ (X₍ₙ₎ - X*₍ₙ₎)` stays at Kolmogorov distance at least
+`(1 - (1 - 1/n)ⁿ)/2` from every law `G` with continuous distribution function. -/
+theorem le_kolmogorovDist_bootstrap_max (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (P : Measure ℝ) [IsProbabilityMeasure P] (hP : Continuous (cdf P)) (X : ℕ → Ω → ℝ)
+    (hiid : IsIndependentIdenticallyDistributed μ X P) (b : ℕ → ℝ) (G : Measure ℝ)
+    [IsProbabilityMeasure G] (hG : Continuous (cdf G)) :
+    ∀ᵐ ω ∂μ, ∀ n : ℕ, 1 ≤ n →
+      (1 - (1 - 1 / (n : ℝ)) ^ n) / 2 ≤ kolmogorovDist
+        (bootstrapLaw n n (fun x y ↦ b n * ((⨆ j, x j) - ⨆ j, y j)) (sample X n ω)) G := sorry
+
+/-- **6.5** The `m`-out-of-`n` bootstrap of the maximum is consistent when `m → ∞`, `m/n → 0`,
+and `n^{1/δ} (θ - X₍ₙ₎)` has the Weibull limit `1 - exp (-(x/c)^δ)`. -/
+theorem tendsto_kolmogorovDist_m_out_of_n_bootstrap_max (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (P : Measure ℝ) [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ)
+    (hiid : IsIndependentIdenticallyDistributed μ X P) (θ δ c : ℝ) (hδ : 0 < δ) (hc : 0 < c)
+    (hθ : cdf P θ = 1) (hlt : ∀ x < θ, cdf P x < 1) (G : Measure ℝ) [IsProbabilityMeasure G]
+    (hGcdf : ∀ x, 0 ≤ x → cdf G x = 1 - Real.exp (-(x / c) ^ δ)) (hG0 : cdf G 0 = 0)
+    (hlim : ∀ x, Tendsto (fun n : ℕ ↦ μ.real {ω | (n : ℝ) ^ δ⁻¹ * (θ - ⨆ j, sample X n ω j) ≤ x})
+      atTop (𝓝 (cdf G x)))
+    (m : ℕ → ℕ) (hm : Tendsto m atTop atTop)
+    (hmn : Tendsto (fun n ↦ (m n : ℝ) / n) atTop (𝓝 0)) :
+    ∀ ε > 0, Tendsto (fun n ↦ μ {ω | ε < kolmogorovDist
+      (bootstrapLaw n (m n) (fun x y ↦ (m n : ℝ) ^ δ⁻¹ * ((⨆ j, x j) - ⨆ j, y j))
+        (sample X n ω)) G}) atTop (𝓝 0) := sorry
+
+end Layer6
+
+/-! ## Layer 7: the jackknife, subsampling and empirical likelihood -/
+
+section Layer7
+
+variable {Ω E : Type*} [MeasurableSpace Ω]
+
+/-- **7.1** The mean of the sample with the `i`th observation deleted. -/
+def deleteOneMean [AddCommGroup E] [Module ℝ E] {n : ℕ} (x : Fin n → E) (i : Fin n) : E :=
+  ((n : ℝ) - 1)⁻¹ • ∑ j ∈ Finset.univ.erase i, x j
+
+/-- **7.1** The delete-one jackknife variance `((n-1)/n) ∑ᵢ (θ̂₍ᵢ₎ - θ̂₍·₎)²` of `g (x̄)`. -/
+def jackknifeVariance [AddCommGroup E] [Module ℝ E] (g : E → ℝ) {n : ℕ} (x : Fin n → E) : ℝ :=
+  ((n : ℝ) - 1) / n *
+    ∑ i, (g (deleteOneMean x i) - (n : ℝ)⁻¹ * ∑ j, g (deleteOneMean x j)) ^ 2
+
+/-- **7.1** Strong consistency of the jackknife variance of a smooth function of means. -/
+theorem tendsto_mul_jackknifeVariance (μ : Measure Ω) [IsProbabilityMeasure μ] {d : ℕ}
+    (P : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure P]
+    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (hiid : IsIndependentIdenticallyDistributed μ X P)
+    (h2 : MemLp id 2 P) (g : EuclideanSpace ℝ (Fin d) → ℝ)
+    (hg : ∀ᶠ y in 𝓝 (∫ x, x ∂P), DifferentiableAt ℝ g y)
+    (hgc : ContinuousAt (fderiv ℝ g) (∫ x, x ∂P)) :
+    ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ ↦ n * jackknifeVariance g (sample X n ω)) atTop
+      (𝓝 (Var[fun x ↦ fderiv ℝ g (∫ y, y ∂P) x; P])) := sorry
+
+/-- **7.2** The subsampling law: the law of `τ (θ̂_b (x ∘ ι) - θ̂_n x)` for `ι` uniform among the
+strictly increasing maps `Fin b → Fin n`, that is, among the subsamples of size `b`. -/
+def subsamplingLaw {n b : ℕ} (θb : (Fin b → E) → ℝ) (θn : (Fin n → E) → ℝ) (τ : ℝ)
+    (x : Fin n → E) : Measure ℝ :=
+  (uniformOn {ι : Fin b → Fin n | StrictMono ι}).map fun ι ↦ τ * (θb (x ∘ ι) - θn x)
+
+/-- **7.2** Consistency of subsampling (Politis–Romano–Wolf). -/
+theorem tendsto_kolmogorovDist_subsamplingLaw [MeasurableSpace E] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (P : Measure E) [IsProbabilityMeasure P] (X : ℕ → Ω → E)
+    (hiid : IsIndependentIdenticallyDistributed μ X P) (θhat : (n : ℕ) → (Fin n → E) → ℝ)
+    (hθm : ∀ n, Measurable (θhat n)) (θ : ℝ) (τ : ℕ → ℝ) (b : ℕ → ℕ)
+    (hb : Tendsto b atTop atTop) (hbn : Tendsto (fun n ↦ (b n : ℝ) / n) atTop (𝓝 0))
+    (hτ : Tendsto (fun n ↦ τ (b n) / τ n) atTop (𝓝 0)) (J : Measure ℝ) [IsProbabilityMeasure J]
+    (hJ : Continuous (cdf J))
+    (hlim : ∀ x, Tendsto (fun n ↦ μ.real {ω | τ n * (θhat n (sample X n ω) - θ) ≤ x}) atTop
+      (𝓝 (cdf J x))) :
+    ∀ ε > 0, Tendsto (fun n ↦ μ {ω | ε < kolmogorovDist
+      (subsamplingLaw (θhat (b n)) (θhat n) (τ (b n)) (sample X n ω)) J}) atTop (𝓝 0) := sorry
+
+/-- **7.3** The empirical likelihood ratio of a mean `m`: the supremum of `∏ (n wᵢ)` over the
+probability weights with weighted mean `m`, and `0` when `m` is outside the convex hull. -/
+def empiricalLikelihoodRatio [NormedAddCommGroup E] [InnerProductSpace ℝ E] {n : ℕ}
+    (x : Fin n → E) (m : E) : ℝ :=
+  sSup {r | ∃ w : Fin n → ℝ, (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1 ∧ ∑ i, w i • x i = m ∧
+    r = ∏ i, ((n : ℝ) * w i)}
+
+/-- **7.3** Owen's empirical likelihood theorem for a vector mean with nonsingular covariance. -/
+theorem tendstoInDistribution_empiricalLikelihood (μ : Measure Ω) [IsProbabilityMeasure μ]
+    {d : ℕ} (P : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure P]
+    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (hiid : IsIndependentIdenticallyDistributed μ X P)
+    (h2 : MemLp id 2 P) (hnd : ∀ u : EuclideanSpace ℝ (Fin d), u ≠ 0 →
+      0 < Var[fun x ↦ inner ℝ u x; P]) :
+    haveI : IsProbabilityMeasure (TauCeti.Probability.chiSquaredMeasure d) :=
+      TauCeti.Probability.isProbabilityMeasure_chiSquaredMeasure (Nat.cast_nonneg d)
+    TendstoInDistribution
+      (fun (n : ℕ) ω ↦ -2 * Real.log (empiricalLikelihoodRatio (sample X n ω) (∫ x, x ∂P)))
+      atTop id (fun _ ↦ μ) (TauCeti.Probability.chiSquaredMeasure d) := sorry
+
+end Layer7
+
+/-! ## Layer 8: second-order accuracy of the studentized bootstrap -/
+
+section Layer8
+
+variable {Ω : Type*} [MeasurableSpace Ω]
+
+/-- **8.1** The plug-in variance `∇g(x̄)ᵀ Σ̂ ∇g(x̄)`, divisor `n`: the sample variance of the
+linear statistic `Dg(x̄)`. -/
+def pluginVariance {d : ℕ} (g : EuclideanSpace ℝ (Fin d) → ℝ) {n : ℕ}
+    (x : Fin n → EuclideanSpace ℝ (Fin d)) : ℝ :=
+  (n : ℝ)⁻¹ * ∑ i, (fderiv ℝ g (sampleMean x) (x i - sampleMean x)) ^ 2
+
+/-- **8.1** The augmented vector `(x, (xⱼ xₖ)_{j ≤ k})`. -/
+def augmentedVector {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
+    EuclideanSpace ℝ (Fin d ⊕ {p : Fin d × Fin d // p.1 ≤ p.2}) :=
+  WithLp.toLp 2 (Sum.elim (fun j ↦ x j) fun p ↦ x p.1.1 * x p.1.2)
+
+/-- **8.3–8.4** Second-order accuracy of the studentized bootstrap: the bootstrap law of
+`T* = √n (θ̂* - θ̂)/σ̂*` is within `O_P(n⁻¹)` of the law of `T = √n (θ̂ - θ)/σ̂` in Kolmogorov
+distance, and the one-sided percentile-`t` interval has coverage `1 - α + O(n⁻¹)`. -/
+theorem studentized_bootstrap_second_order_accuracy (μ : Measure Ω) [IsProbabilityMeasure μ]
+    {d : ℕ} (P : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure P]
+    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (hiid : IsIndependentIdenticallyDistributed μ X P)
+    (hmom : ∀ k : ℕ, Integrable (fun x ↦ ‖x‖ ^ k) P)
+    (hcr : SatisfiesCramerCondition (P.map augmentedVector))
+    (g : EuclideanSpace ℝ (Fin d) → ℝ) (hgm : Measurable g)
+    (hg : ∃ U ∈ 𝓝 (∫ x, x ∂P), ContDiffOn ℝ ⊤ g U)
+    (hσ : 0 < Var[fun x ↦ fderiv ℝ g (∫ y, y ∂P) x; P]) (α : ℝ) (hα : α ∈ Ioo 0 (1 / 2)) :
+    let θ := g (∫ x, x ∂P)
+    let T := fun (n : ℕ) (x : Fin n → EuclideanSpace ℝ (Fin d)) ↦
+      Real.sqrt n * (g (sampleMean x) - θ) / Real.sqrt (pluginVariance g x)
+    let Tstar := fun (n : ℕ) (x y : Fin n → EuclideanSpace ℝ (Fin d)) ↦
+      Real.sqrt n * (g (sampleMean y) - g (sampleMean x)) / Real.sqrt (pluginVariance g y)
+    let L := fun (n : ℕ) (ω : Ω) ↦ bootstrapLaw n n (Tstar n) (sample X n ω)
+    let v := fun (n : ℕ) (ω : Ω) ↦ sInf {t : ℝ | α ≤ cdf (L n ω) t}
+    IsBoundedInProbability μ (fun n ω ↦ (n : ℝ) *
+        kolmogorovDist (L n ω) (μ.map fun ω' ↦ T n (sample X n ω'))) ∧
+      (fun n : ℕ ↦ μ.real {ω | θ ≤ g (sampleMean (sample X n ω)) -
+          (Real.sqrt n)⁻¹ * Real.sqrt (pluginVariance g (sample X n ω)) * v n ω} - (1 - α))
+        =O[atTop] (fun n : ℕ ↦ (n : ℝ)⁻¹) := sorry
+
+end Layer8
+
+/-! ## Layer 9: Čencov's theorem -/
+
+section Layer9
+
+/-- **9.1** The open probability simplex `S_m`. -/
+def openSimplex (m : ℕ) : Set (Fin m → ℝ) := {p | (∀ i, 0 < p i) ∧ ∑ i, p i = 1}
+
+/-- **9.1** Tangent vectors to the simplex: `∑ uᵢ = 0`. -/
+def simplexTangent (m : ℕ) : Submodule ℝ (Fin m → ℝ) :=
+  LinearMap.ker (∑ i, LinearMap.proj (R := ℝ) (φ := fun _ : Fin m ↦ ℝ) i)
+
+/-- **9.1** The Fisher–Rao metric `∑ uᵢ vᵢ / pᵢ`. -/
+def fisherRao {m : ℕ} (p u v : Fin m → ℝ) : ℝ := ∑ i, u i * v i / p i
+
+/-- **9.1** The Amari–Chentsov tensor `∑ uᵢ vᵢ wᵢ / pᵢ²`. -/
+def amariChentsov {m : ℕ} (p u v w : Fin m → ℝ) : ℝ := ∑ i, u i * v i * w i / p i ^ 2
+
+/-- **9.1** A congruent embedding `S_m → S_n`: a surjection `block : Fin n → Fin m` onto the
+blocks and positive weights `q` summing to `1` on each block. -/
+structure CongruentEmbedding (m n : ℕ) where
+  block : Fin n → Fin m
+  surjective : Function.Surjective block
+  q : Fin n → ℝ
+  q_pos : ∀ j, 0 < q j
+  sum_q : ∀ i, ∑ j ∈ Finset.univ.filter (fun j ↦ block j = i), q j = 1
+
+/-- **9.1** The linear map `p ↦ (p (block j) * q j)_j` of a congruent embedding. -/
+def CongruentEmbedding.toLinearMap {m n : ℕ} (e : CongruentEmbedding m n) :
+    (Fin m → ℝ) →ₗ[ℝ] (Fin n → ℝ) where
+  toFun p j := p (e.block j) * e.q j
+  map_add' p p' := by ext j; simp [add_mul]
+  map_smul' c p := by ext j; simp [mul_assoc]
+
+/-- **9.2** Čencov's theorem: a family of bilinear forms on the tangent spaces of the simplices,
+continuous in the base point and invariant under all congruent embeddings, is a constant multiple
+of the Fisher–Rao metric. -/
+theorem exists_eq_smul_fisherRao_of_invariant
+    (h : (m : ℕ) → (Fin m → ℝ) → LinearMap.BilinForm ℝ (Fin m → ℝ))
+    (hcont : ∀ m (u v : Fin m → ℝ), ContinuousOn (fun p ↦ h m p u v) (openSimplex m))
+    (hinv : ∀ m n (e : CongruentEmbedding m n), ∀ p ∈ openSimplex m,
+      ∀ u ∈ simplexTangent m, ∀ v ∈ simplexTangent m,
+        h n (e.toLinearMap p) (e.toLinearMap u) (e.toLinearMap v) = h m p u v) :
+    ∃ c : ℝ, ∀ m, 2 ≤ m → ∀ p ∈ openSimplex m, ∀ u ∈ simplexTangent m,
+      ∀ v ∈ simplexTangent m, h m p u v = c * fisherRao p u v := sorry
+
+/-- **9.2** For invariant continuous Riemannian metrics the constant is positive. -/
+theorem exists_pos_eq_smul_fisherRao_of_invariant_metric
+    (h : (m : ℕ) → (Fin m → ℝ) → LinearMap.BilinForm ℝ (Fin m → ℝ))
+    (hcont : ∀ m (u v : Fin m → ℝ), ContinuousOn (fun p ↦ h m p u v) (openSimplex m))
+    (hpos : ∀ m, ∀ p ∈ openSimplex m, ∀ u ∈ simplexTangent m, u ≠ 0 → 0 < h m p u u)
+    (hinv : ∀ m n (e : CongruentEmbedding m n), ∀ p ∈ openSimplex m,
+      ∀ u ∈ simplexTangent m, ∀ v ∈ simplexTangent m,
+        h n (e.toLinearMap p) (e.toLinearMap u) (e.toLinearMap v) = h m p u v) :
+    ∃ c > 0, ∀ m, 2 ≤ m → ∀ p ∈ openSimplex m, ∀ u ∈ simplexTangent m,
+      ∀ v ∈ simplexTangent m, h m p u v = c * fisherRao p u v := sorry
+
+/-- **9.3** A family of trilinear forms on the tangent spaces, continuous in the base point and
+invariant under all congruent embeddings, is a constant multiple of the Amari–Chentsov tensor. -/
+theorem exists_eq_smul_amariChentsov_of_invariant
+    (h : (m : ℕ) → (Fin m → ℝ) →
+      (Fin m → ℝ) →ₗ[ℝ] (Fin m → ℝ) →ₗ[ℝ] (Fin m → ℝ) →ₗ[ℝ] ℝ)
+    (hcont : ∀ m (u v w : Fin m → ℝ), ContinuousOn (fun p ↦ h m p u v w) (openSimplex m))
+    (hinv : ∀ m n (e : CongruentEmbedding m n), ∀ p ∈ openSimplex m,
+      ∀ u ∈ simplexTangent m, ∀ v ∈ simplexTangent m, ∀ w ∈ simplexTangent m,
+        h n (e.toLinearMap p) (e.toLinearMap u) (e.toLinearMap v) (e.toLinearMap w) =
+          h m p u v w) :
+    ∃ c : ℝ, ∀ m, 2 ≤ m → ∀ p ∈ openSimplex m, ∀ u ∈ simplexTangent m,
+      ∀ v ∈ simplexTangent m, ∀ w ∈ simplexTangent m,
+        h m p u v w = c * amariChentsov p u v w := sorry
+
+end Layer9
+
+
+end TauCetiRoadmap.MathematicalStatisticsHigherOrderAndResampling
