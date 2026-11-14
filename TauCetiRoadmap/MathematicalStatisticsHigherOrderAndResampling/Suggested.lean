@@ -401,17 +401,19 @@ theorem tendstoInLawAlmostSurely_bootstrap_empiricalProcess (μ : Measure Ω)
         (sample X n ω)) B := sorry
 
 /-- **6.4** The delta method for the bootstrap, conditionally in outer probability, for a map
-into `ℝ^k` that is Hadamard differentiable tangentially to `D₀`. The hypothesis `hjoint` is the
+into `ℝ^k` that is Hadamard differentiable tangentially to a linear subspace `D₀`, with a tight
+limit carried by `D₀` (a σ-compact carrier `S ⊆ D₀`). The hypothesis `hjoint` is the
 asymptotic measurability of the bootstrap process on the joint data–resample space. -/
 theorem tendstoInLawInProbability_bootstrap_delta_method (μ : Measure Ω)
     [IsProbabilityMeasure μ] (X : ℕ → Ω → E) (hX : ∀ i, Measurable (X i)) {D : Type*}
     [NormedAddCommGroup D] [NormedSpace ℝ D] [MeasurableSpace D] [BorelSpace D] {k : ℕ}
-    (dom D₀ : Set D) (θ : D) (φ : D → EuclideanSpace ℝ (Fin k))
-    (φ' : D →L[ℝ] EuclideanSpace ℝ (Fin k)) (hφ : HasHadamardDerivWithinAt φ dom D₀ φ' θ)
+    (dom : Set D) (D₀ : Submodule ℝ D) (θ : D) (φ : D → EuclideanSpace ℝ (Fin k))
+    (φ' : D →L[ℝ] EuclideanSpace ℝ (Fin k))
+    (hφ : HasHadamardDerivWithinAt φ dom (D₀ : Set D) φ' θ)
     (r : ℕ → ℝ) (hr : Tendsto r atTop atTop) (T : (n : ℕ) → (Fin n → E) → D)
     (Tstar : (n : ℕ) → (Fin n → E) → (Fin n → E) → D) (hT0 : ∀ n x, T n x ∈ dom)
     (hTstar0 : ∀ n x y, Tstar n x y ∈ dom) (G : Measure D) [IsProbabilityMeasure G]
-    (hsep : ∃ S ⊆ D₀, TopologicalSpace.IsSeparable S ∧ MeasurableSet S ∧ G S = 1)
+    (hsep : ∃ S ⊆ (D₀ : Set D), IsSigmaCompact S ∧ G S = 1)
     (hT : TendstoInOuterDistribution (fun (n : ℕ) ω ↦ r n • (T n (sample X n ω) - θ)) atTop G
       (fun _ ↦ μ))
     (hTstar : TendstoInLawInProbability μ

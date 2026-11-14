@@ -224,7 +224,10 @@ theorems that Mathlib lacks. This roadmap consumes exactly:
 - **outer integrals and weak convergence:** `outerIntegral`, `innerIntegral`,
   `TendstoInOuterDistribution`, and asymptotic measurability (outer minus inner integrals of
   bounded continuous functions tend to `0`), with the characterization of weak convergence to a
-  separable limit by the bounded Lipschitz supremum of outer expectations;
+  separable limit by the bounded Lipschitz supremum of outer expectations. The real-valued
+  `outerIntegral` is used here only on bounded functions, where an integrable measurable majorant
+  exists; the outer Markov inequality is taken in the `ℝ≥0∞`-valued form, `outerLIntegral` with
+  `measure_le_le_outerLIntegral_div`;
 - **`ℓ^∞(T)`:** `Linfty T = lp (fun _ : T ↦ ℝ) ∞` with its Borel σ-algebra, `liftLinfty` and
   `marginal`;
 - **Brownian bridges:** `IsBrownianBridgeLaw P f L`, the uniqueness of tight laws on `ℓ^∞(T)`
@@ -405,9 +408,14 @@ differentiable with value `1` at `0`.
 Locators: Durrett, Lemma 3.4.19, p. 138, for `g` a probability density with `g ≤ m`;
 Bhattacharya–Ranga Rao, Lemma 12.2, p. 101, for a signed `G` of bounded variation, by the same
 argument. Proof route: convolve `P - G` with the Pólya density `h_T`; the transform of the
-convolution is supported in `[-T, T]`, so Fourier inversion (Tau Ceti `charFunDensity`, applied to
-the finite measure `P * h_T` and to `G * h_T` separately) gives the integral term; the
-concentration of `h_T` near `0` (2.1) and `|g| ≤ m` give the term `24 m/(π T)`.
+convolution is supported in `[-T, T]`, so Fourier inversion gives the integral term; the
+concentration of `h_T` near `0` (2.1) and `|g| ≤ m` give the term `24 m/(π T)`. Tau Ceti's
+inversion theorem `eq_withDensity_charFunDensity` is stated for finite measures, so `g` enters
+through a signed corollary, proved first: split `g = g⁺ - g⁻` into integrable nonnegative parts,
+apply the inversion theorem to the finite measures `P * h_T`, `(g⁺ dx) * h_T` and `(g⁻ dx) * h_T`,
+whose transforms `charFun P · ĥ_T` and `ĝ^± · ĥ_T` are bounded and supported in `[-T, T]`, hence
+integrable, and recombine by linearity. The result is that `(P - G) * h_T` has the density
+`(2π)⁻¹ ∫_{-T}^{T} exp (-i t x) (charFun P t - ĝ t) ĥ_T(t) dt`.
 
 *Needs:* 2.1; Tau Ceti `eq_withDensity_charFunDensity`.
 
@@ -480,10 +488,14 @@ Mathlib, Tau Ceti's Fourier inversion, Foundations 8.5.
   Riemann–Lebesgue lemma; so the limsup is at most `1 - α` (Hall, p. 57).
 - **Moment curve** (`satisfiesCramerCondition_map_powers`): if a real `W` has a law with a nonzero
   absolutely continuous component, then `(W, W², …, W^d)` satisfies Cramér's condition (Hall,
-  p. 57, proved on pp. 65–67). Proof route: restrict to an interval on which the density is
-  bounded below and on which the polynomial `∑ tⱼ wʲ` has no critical point in the direction of a
-  dominant coefficient; a monotone change of variables and the Riemann–Lebesgue lemma bound the
-  oscillatory integral uniformly in the direction `t/‖t‖`, by compactness of the sphere.
+  p. 57, proved on pp. 65–67). Proof route: as in the previous item it suffices that
+  `∫ exp (i ∑ tⱼ wʲ) f(w) dw → 0` as `‖t‖ → ∞`. Approximate `f` in `L¹` by a step function on
+  finitely many bounded intervals; this reduces the claim to the indicator of one bounded interval
+  `S`, with no lower bound on `f` needed (the component may be carried by a nowhere dense set).
+  On `S`, pass to a subsequence along which `t/‖t‖` converges to some `τ` on the unit sphere; the
+  polynomial `∑ τⱼ wʲ` is nonconstant, so `S` splits into at most `d` intervals on each of which it
+  and, for large `‖t‖`, `∑ (tⱼ/‖t‖) wʲ` are strictly monotone, with endpoints converging. A change
+  of variables on each piece and the Riemann–Lebesgue lemma give the limit `0`.
 - **Atoms** (`exists_pos_iSup_measure_singleton_le`): if `P` on `ℝ^d` satisfies Cramér's condition,
   then for some `ε > 0`, `sup_x P(X̄ₙ = x) = O(exp (-ε n))` (Hall, Thm 2.3, p. 57, proved on
   pp. 67–68). Proof route: an atom of `X̄ₙ` gives atoms of each coordinate, and each coordinate
@@ -517,16 +529,22 @@ Mathlib.
 - `edgeworthApproximation p j n x = Φ(x) + φ(x) ∑_{r=1}^{j} n^{-r/2} (p r).eval x`, for a family
   `p : ℕ → Polynomial ℝ`.
 - **The polynomials of a standardized sum.** For a law with `E X = 0`, `E X² = 1` and cumulants
-  `κ₃, …, κ_{j+2}`, define polynomials `r_r` of degree `3r` by the formal expansion in `u`
+  `κ₃, …, κ_{j+2}`, define polynomials `r_r` by the formal expansion in `u`
 
   ```
   exp (∑_{k ≥ 3} κ_k (i t)^k u^{k-2} / k!) = 1 + ∑_{r ≥ 1} r_r(i t) u^r,
   ```
 
-  truncated at `k = j + 2` and `r = j`, and define `p_r` by `p_r(x) φ(x) = r_r(-d/dx) Φ(x)`, which
-  by 2.1 is the function whose Fourier–Stieltjes transform is `r_r(i t) exp (-t²/2)` (Hall,
-  (2.7), p. 42, and (2.13)–(2.14), p. 44). Then `p_r` has degree `3r - 1`, is even for odd `r` and
-  odd for even `r`, and depends only on `κ₃, …, κ_{r+2}`. The first two are
+  truncated at `k = j + 2` and `r = j`. `r_r` has degree at most `3r` and only powers of the
+  parity of `r`. Define the CDF correction `p_r` by `p_r(x) φ(x) = r_r(-d/dx) Φ(x)` (Hall, (2.7),
+  p. 42, and (2.13)–(2.14), p. 44). Its derivative `r_r(-d/dx) φ` is the density correction, and
+  since `∫ exp (i t x) (-d/dx)ᵏ φ(x) dx = (i t)ᵏ exp (-t²/2)`,
+  `fourierStieltjes (r_r(-d/dx) φ) t = r_r(i t) exp (-t²/2)` (in Hall's Stieltjes notation,
+  `∫ exp (i t x) d(p_r φ)(x)`); the transform of `p_r φ` itself is a different function. With
+  `(-d/dx)ᵏ Φ = -Heₖ₋₁ φ` for `k ≥ 1`, `p_r` is a polynomial of degree at most `3r - 1`, even
+  for odd `r` and odd for even `r`, and depends only on `κ₃, …, κ_{r+2}`. The degree bounds are
+  not equalities: for a Gaussian law every `κ_k` with `k ≥ 3` vanishes and `p_r = 0`. The first
+  two are
 
   ```
   p₁(x) = -(κ₃/6) (x² - 1),
@@ -535,9 +553,12 @@ Mathlib.
 
   (Hall, (2.15)–(2.16), p. 45).
 - The derivative of the Edgeworth approximation is the signed density
-  `φ(x) (1 + ∑ n^{-r/2} P_r(x))` with `P_r = -(p_r' - x p_r)`, a polynomial; for `r = 1` it is
-  `(κ₃/6) He₃(x)`. Its total mass is `1`, and it has every moment, so it is an admissible `g` in
-  the smoothing inequality 2.2.
+  `φ(x) (1 + ∑ n^{-r/2} P_r(x))` with `P_r = p_r' - x p_r`, so that `P_r φ = (p_r φ)' =
+  r_r(-d/dx) φ`; `P_r` has degree at most `3r` and for `r = 1` it is `(κ₃/6) He₃(x)`. Its total
+  mass is `1`, its `fourierStieltjes` transform is `exp (-t²/2) (1 + ∑ n^{-r/2} r_r(i t))`, and it
+  has every moment, so it is an admissible `g` in the smoothing inequality 2.2. These identities
+  (the derivative, the transform and the two displayed polynomials) are targets proved before
+  4.2.
 
 *Needs:* 2.1; Mathlib `Polynomial.hermite`, `gaussianPDFReal`.
 
@@ -865,11 +886,12 @@ Proof route:
 ### 6.4 The delta method for the bootstrap
 
 - **Bootstrap delta method** (`tendstoInLawInProbability_bootstrap_delta_method`): let `D` be a
-  normed space with its Borel σ-algebra and `φ : D → ℝ^k` Hadamard differentiable at `θ` within
-  `dom` and tangentially to `D₀`, with derivative `φ'`
-  (`HasHadamardDerivWithinAt φ dom D₀ φ' θ`, MathematicalStatisticsAsymptotic). Let `Tₙ` and the
-  resampled `T*ₙ` take values in `dom`, `rₙ → ∞`, and `G` a Borel probability law concentrated on a
-  separable measurable subset of `D₀`. Suppose
+  normed space with its Borel σ-algebra, `D₀ : Submodule ℝ D` a linear subspace, and
+  `φ : D → ℝ^k` Hadamard differentiable at `θ` within `dom` and tangentially to `D₀`, with
+  derivative `φ'` (`HasHadamardDerivWithinAt φ dom D₀ φ' θ`, MathematicalStatisticsAsymptotic,
+  applied to the carrier of `D₀`). Let `Tₙ` and the resampled `T*ₙ` take values in `dom`,
+  `rₙ → ∞`, and `G` a Borel probability law concentrated on a σ-compact subset `S` of `D₀` (`G` is
+  tight and carried by `D₀`). Suppose
   - `rₙ (Tₙ - θ) → G` in the sense of `TendstoInOuterDistribution`;
   - the bootstrap law of `rₙ (T*ₙ - Tₙ)` tends to `G` conditionally in outer probability
     (`TendstoInLawInProbability`);
@@ -877,14 +899,25 @@ Proof route:
     continuous `f`, outer minus inner integrals of `f (rₙ (T*ₙ - Tₙ))` tend to `0`.
 
   Then the bootstrap law of `rₙ (φ(T*ₙ) - φ(Tₙ))` tends to `G.map φ'` conditionally in outer
-  probability (van der Vaart, Thm 23.9, p. 333). Proof route: on the joint space, the pair
-  `(rₙ (Tₙ - θ), rₙ (T*ₙ - Tₙ))` converges in outer distribution to independent copies of `G`. The
-  functional delta method (MathematicalStatisticsAsymptotic) applied at `θ` to `Tₙ` and to
-  `T*ₙ = Tₙ + rₙ⁻¹ · rₙ (T*ₙ - Tₙ)` gives
-  `rₙ (φ(T*ₙ) - φ(Tₙ)) - φ'(rₙ (T*ₙ - Tₙ)) → 0` in outer probability on the joint space. For
-  bounded Lipschitz `h`, a Markov inequality for outer integrals transfers this to the bootstrap
-  laws: `|∫ h dL*ₙ - ∫ h ∘ φ' dLₙ'| → 0` in outer probability, where `L'ₙ` is the bootstrap law of
+  probability (van der Vaart, Thm 23.9, p. 333, where `D₀` is a subspace and the limit is
+  tight). Proof route: on the joint space, the pair `(rₙ (Tₙ - θ), rₙ (T*ₙ - Tₙ))` converges in
+  outer distribution to independent copies of `G`, so `rₙ (T*ₙ - θ)` converges to the law of their
+  sum, which is carried by `S + S`. That set is σ-compact (the image of `S ×ˢ S` under addition),
+  hence measurable and separable, and it lies in `D₀` because `D₀` is closed under addition. The
+  functional delta method (MathematicalStatisticsAsymptotic) applied at `θ` to `Tₙ` and to `T*ₙ`
+  gives `rₙ (φ(T*ₙ) - φ(Tₙ)) - φ'(rₙ (T*ₙ - Tₙ)) → 0` in outer probability on the joint space.
+  For bounded Lipschitz `h`, the outer Markov inequality `measure_le_le_outerLIntegral_div`
+  (MathematicalStatisticsAsymptotic), applied to the nonnegative bounded function
+  `min (1, ‖rₙ (φ(T*ₙ) - φ(Tₙ)) - φ'(rₙ (T*ₙ - Tₙ))‖)`, transfers this to the bootstrap laws:
+  `|∫ h dL*ₙ - ∫ h ∘ φ' dLₙ'| → 0` in outer probability, where `L'ₙ` is the bootstrap law of
   `rₙ (T*ₙ - Tₙ)`. Finally `h ∘ φ'` is bounded Lipschitz up to the constant `‖φ'‖`.
+- **The subspace is needed.** For an arbitrary tangent set the conclusion fails. In `D = ℝ²` let
+  `D₀` be the union of the coordinate axes, `φ(v) = min (|v₁|, |v₂|)`, `φ' = 0`, and
+  `G = (δ_{e₁} + δ_{e₂})/2`; `φ` is Hadamard differentiable at `0` tangentially to `D₀` with
+  derivative `0`. For data i.i.d. with law `G`, `Tₙ = X₀/√n` and `T*ₙ = (X₀ + Y₀)/√n`, with
+  `Y₀` the first resampled value, satisfy every other hypothesis with `rₙ = √n`, but
+  `rₙ (φ(T*ₙ) - φ(Tₙ)) = 1{X₀ ≠ Y₀}`, whose bootstrap law tends to `(δ₀ + δ₁)/2 ≠ δ₀`. This is a
+  check on the statement, not a target.
 - **Failure at a vanishing derivative**
   (`not_tendsto_bootstrap_square_of_gaussian`): for an i.i.d. `N(0, σ²)` sample with `σ > 0`, the
   bounded Lipschitz distance between the bootstrap law of `n ((Ȳ)² - X̄²)` and the law of
@@ -897,7 +930,9 @@ Proof route:
   (Shao–Tu, Example 3.6, p. 119).
 
 *Needs:* 1.2, 1.3, 6.1, 6.2; MathematicalStatisticsAsymptotic (`HasHadamardDerivWithinAt`, the
-functional delta method, `outerIntegral`, `innerIntegral`, `TendstoInOuterDistribution`).
+functional delta method, `outerIntegral`, `innerIntegral`, `outerLIntegral`,
+`measure_le_le_outerLIntegral_div`, `TendstoInOuterDistribution`); Mathlib `Submodule`,
+`IsSigmaCompact`, `IsSigmaCompact.image`.
 
 ### 6.5 The sample maximum
 
@@ -1000,8 +1035,10 @@ method), Tau Ceti's empirical measures, product kernels and quantiles.
   `x : Fin n → E`. The set is bounded by `1` (AM–GM), the supremum is attained when the set is
   nonempty (compactness of the simplex), and it is `0` when `m` is outside the convex hull of the
   sample, where the set is empty. Then `-2 log R = 0` is Lean's junk value of `log 0`; the
-  theorem is unaffected, since `m` lies in the interior of the convex hull with probability
-  tending to `1`.
+  theorem is unaffected, since the true mean lies in the relative interior of the convex hull
+  (its interior within the affine hull of the sample) with probability tending to `1`. The
+  ambient interior is the wrong notion: for `X = (Z, 0)` in `ℝ²` with `Z ~ N(0, 1)`, every sample
+  hull lies on the first axis and has empty interior.
 - `x ↦ empiricalLikelihoodRatio x m` is upper semicontinuous, as the value of the maximization of a
   continuous function over a compact feasible set with closed graph in `x`; so it is Borel, and
   `-2 log R` of the sample is a random variable.
@@ -1009,13 +1046,26 @@ method), Tau Ceti's empirical measures, product kernels and quantiles.
   `EuclideanSpace ℝ (Fin d)` with `E ‖X‖² < ∞`, mean `μ`, and covariance `V` of rank `q > 0`. Then
   `-2 log empiricalLikelihoodRatio (sample X n) μ → χ²_q` in law (Owen, Thm 3.2, p. 30; Thm 2.2,
   p. 16, for `d = 1`). `Suggested.lean` states the case of nonsingular `V`, `q = d`. Proof route:
-  - for `μ` interior to the convex hull, the maximizer is `wᵢ = (n (1 + λᵀ (Xᵢ - μ)))⁻¹`, with the
-    Lagrange multiplier `λ` solving `∑ᵢ (Xᵢ - μ)/(1 + λᵀ (Xᵢ - μ)) = 0`;
-  - `maxᵢ ‖Xᵢ‖ = o(n^{1/2})` almost surely and `λ = O_P(n^{-1/2})`;
-  - `-2 log R = n (X̄ - μ)ᵀ Ŝ⁺ (X̄ - μ) + o_P(1)`, with `Ŝ` the sample second-moment matrix about
-    `μ` restricted to the range of `V`;
-  - the multivariate central limit theorem and the chi-squared law of a Gaussian quadratic form
-    (MathematicalStatisticsAsymptotic), with Slutsky's lemma (Foundations 8.4).
+  - **nonsingular case** (`q = d`): the true mean lies in the interior of the sample convex hull
+    with probability tending to `1`: `inf_θ P(θᵀ (X - μ) > 0) > 0` over unit vectors `θ` (Owen,
+    Lemma 11.1, p. 217); for each `θ` some `δ > 0` has `P(θᵀ (X - μ) > δ ‖X - μ‖) > 0`, and that
+    event forces `θ'ᵀ (X - μ) > 0` for every unit `θ'` within `δ` of `θ`; finitely many such caps
+    cover the sphere, and each is hit by some `Xᵢ` with probability tending to `1`, so no
+    closed half-space through `μ` contains the sample (Owen, p. 219, argues through a
+    Glivenko–Cantelli theorem for half-spaces instead). For `μ` interior to the hull, the maximizer is
+    `wᵢ = (n (1 + λᵀ (Xᵢ - μ)))⁻¹`, with the Lagrange multiplier `λ` solving
+    `∑ᵢ (Xᵢ - μ)/(1 + λᵀ (Xᵢ - μ)) = 0`; `maxᵢ ‖Xᵢ‖ = o(n^{1/2})` almost surely and
+    `λ = O_P(n^{-1/2})`; `-2 log R = n (X̄ - μ)ᵀ Ŝ⁻¹ (X̄ - μ) + o_P(1)`, with `Ŝ` the sample
+    second-moment matrix about `μ`; the multivariate central limit theorem and the chi-squared
+    law of a Gaussian quadratic form (MathematicalStatisticsAsymptotic), with Slutsky's lemma
+    (Foundations 8.4), finish;
+  - **reduction of the singular case** (`q < d`): `Xᵢ - μ ∈ range V` almost surely, since
+    `E ⟪u, X - μ⟫² = uᵀ V u = 0` for `u ⊥ range V`. Choose a linear isometry
+    `A : range V ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin q)`; on that event the constraint
+    `∑ wᵢ (Xᵢ - μ) = 0` is equivalent to `∑ wᵢ A (Xᵢ - μ) = 0`, so
+    `empiricalLikelihoodRatio (sample X n) μ = empiricalLikelihoodRatio (sample (A ∘ (· - μ)) n) 0`
+    almost surely. The vectors `A (Xᵢ - μ)` have mean `0` and the nonsingular covariance
+    `A V Aᵀ`, and the nonsingular case gives `χ²_q`.
 - **Estimating equations**: for `m : E × Θ → ℝ^p` with `E m(X, θ₀) = 0` and `Var m(X, θ₀)` of
   rank `q > 0`, the ratio `R(θ₀) = sup {∏ n wᵢ | w ≥ 0, ∑ wᵢ = 1, ∑ wᵢ m(Xᵢ, θ₀) = 0}` satisfies
   `-2 log R(θ₀) → χ²_q` (Owen, Thm 3.4, p. 41). It is the first statement applied to the i.i.d.
