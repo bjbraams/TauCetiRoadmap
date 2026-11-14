@@ -490,12 +490,20 @@ Layer 1; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic as listed.
   `F_t(x) = F(x) + t ∫_{-∞}^x g dP`, strictly increasing near `q` because `f ≥ f(q)/2` near `q`
   and `1 + t g ≥ 1 - |t| C`, so `F_t(q_t) = p` determines `q_t` (Tau Ceti
   `quantile_eq_of_le_cdf_iff`), and `(q_t - q) f(q) (1 + o(1)) = -t ∫_{-∞}^{q_t} g dP`.
-- **The median model.** In the model of laws on `ℝ` with a density that is continuous and
-  positive at its median, the median is pathwise differentiable relative to the bounded
-  continuous tilts, with efficient influence function `(1/2 - 1{x ≤ m})/f(m)` and information
-  bound `4 f(m)²`. The bounded continuous tilts keep the density continuous at the new median and
-  are dense in `L²₀` (1.1). For a location model `η(x - θ)` with `η` of median zero this is the
-  bound `4 η(0)²` for `θ`.
+- **The median model.** In the model of laws on `ℝ` with a density that is continuous on an open
+  neighbourhood of its median `m` and positive at `m`, the median is pathwise differentiable
+  relative to the bounded continuous tilts, with efficient influence function
+  `(1/2 - 1{x ≤ m})/f(m)` and information bound `4 f(m)²`. Each bounded continuous tilt stays in
+  the model for small `t ≥ 0`: the tilted density `(1 + t g) f` is continuous on the same
+  neighbourhood `U` of `m`, and by `hasDerivAt_quantile_tiltPath` the tilted median `m_t` tends
+  to `m`, so `m_t ∈ U` and `f(m_t) > 0` for small `t`. Continuity at the median alone does not
+  suffice: a tilt can move the median onto a jump of `f` accumulating at `m`. The bounded
+  continuous mean-zero functions are dense in `L²₀(P)` (1.1), so the tangent space is `L²₀(P)`
+  and the canonical gradient is the efficient influence function. Written as a location model
+  `η(x - θ)` with `η` unknown, ranging over densities with median zero that are continuous near
+  `0` and positive at `0`, this is the information bound `4 η(0)²` for `θ`. With `η` known and
+  of finite Fisher information `I_η`, the parametric location model is a submodel and its bound
+  `I_η ≥ 4 η(0)²` is a different target (3.4, 5.3).
 
 *Needs:* 3.1, 2.2; Tau Ceti `Measure.quantile`.
 
@@ -570,8 +578,15 @@ Layers 1–2; Tau Ceti quantiles.
 
 ### 4.1 Regularity and asymptotic linearity
 
-- `IsRegularAlong F value T L`: for every path, `√n (Tₙ - value i (1/√n))` converges in law to
-  `L` under `(path i (1/√n))^n`. The limit law is the same for every path.
+- `IsRegularAlong F value T L`: for every path, `√n (Tₙ - value i 0)` converges in law to `L`
+  under `P^n`, and `√n (Tₙ - value i (1/√n))` converges in law to `L` under
+  `(path i (1/√n))^n`. The limit law is the same for every path and agrees with the null limit,
+  as in Hájek's local regularity, where the parameter sequences `θₙ` with `√n |θₙ - θ|` bounded
+  include `θₙ = θ` (Bickel–Klaassen–Ritov–Wellner, §2.2, Definition 7, p. 21). Without the null
+  clause the definition is too weak: for the single path `N(t, 1)`, `value t = t` and `Tₙ = 0`,
+  the alternatives alone give the limit `δ_{-1}`; `Tₙ` is asymptotically linear in `φ = 0`, but
+  `ψ'(g) = 1 ≠ 0 = ⟪φ, g⟫`, so `φ` is not an influence function. The null limit `δ_0` rules
+  this out.
 - `IsAsymptoticallyLinear P T θ φ` (Conventions).
 
 *Needs:* Layer 2; Mathlib `TendstoInDistribution`.
@@ -580,9 +595,11 @@ Layers 1–2; Tau Ceti quantiles.
 
 - `isInfluenceFunction_of_isRegularAlong`: if `T` is regular along `F`, asymptotically linear at
   `P` in `φ ∈ L²₀(P)ᵏ`, and the parameter has pathwise derivative `ψ'`, then `φ` is an influence
-  function of `ψ'` (Bickel–Klaassen–Ritov–Wellner, §3.3, Proposition 1, p. 65). Route: by 2.3,
-  `√n (Tₙ - θ) → N(⟪φ, g⟫, Pφφᵀ)` under the path, and `√n (value (1/√n) - θ) → ψ'(g)`;
-  regularity forces `⟪φ, g⟫ = ψ'(g)`.
+  function of `ψ'` (Bickel–Klaassen–Ritov–Wellner, §3.3, Proposition 1, p. 65). Route: under
+  `P^n` the central limit theorem gives `√n (Tₙ - θ) → N(0, Pφφᵀ)`, so the null clause of
+  regularity makes `L = N(0, Pφφᵀ)`; by 2.3, `√n (Tₙ - θ) → N(⟪φ, g⟫, Pφφᵀ)` under the path, and
+  `√n (value (1/√n) - θ) → ψ'(g)`, so the alternative clause makes `N(⟪φ, g⟫ - ψ'(g), Pφφᵀ) = L`,
+  and a probability measure on `ℝᵏ` equal to a translate of itself by `a` has `a = 0`.
 - Consequently the asymptotic covariance `Pφφᵀ` of a regular asymptotically linear estimator
   dominates `Pφ̃φ̃ᵀ` (3.1); this is the form of the bound for asymptotically linear estimators.
 
@@ -590,9 +607,10 @@ Layers 1–2; Tau Ceti quantiles.
 
 ### 4.3 Convolution and local asymptotic minimax
 
-- `exists_conv_of_isRegularAlong`: let the tangent set be a linear space (every linear
-  combination of two scores is a score of the family), the parameter be pathwise differentiable
-  with common value at `t = 0`, and `T` regular with limit `L`. Then
+- `exists_conv_of_isRegularAlong`: let the tangent set be a linear space (the family is
+  nonempty and every linear combination of two scores is a score of the family, so `0` is a
+  score), the parameter be pathwise differentiable with common value at `t = 0`, and `T`
+  regular with limit `L`. Then
   `L = N(0, Pφ̃φ̃ᵀ) * M` for a probability measure `M` (van der Vaart, Theorem 25.20, p. 366;
   Bickel–Klaassen–Ritov–Wellner, §3.3, Theorem 2, p. 63; Kosorok, Theorem 18.3).
 - `lintegral_gaussian_le_iSup_liminf`: under the same tangent-set hypothesis, for a loss `ℓ ≥ 0`
@@ -617,8 +635,8 @@ and 8.6, Anderson's lemma; Mathlib `Measure.conv`, `multivariateGaussian`.
 - `exists_conv_of_isRegularAlong`: the sample median under `N(θ, 1)` is regular with limit
   `N(0, π/2) = N(0, 1) * N(0, π/2 - 1)`.
 - `IsRegularAlong`: Hodges' estimator `Tₙ = X̄ 1{|X̄| ≥ n^{-1/4}}` at `θ = 0` is not regular:
-  under `N(h/√n, 1)^n`, `X̄ < n^{-1/4}` with probability tending to one, so
-  `√n (Tₙ - h/√n) → -h`, a limit depending on `h`.
+  under `N(h/√n, 1)^n`, `|X̄| < n^{-1/4}` with probability tending to one, so
+  `√n (Tₙ - h/√n) → -h`, a limit depending on `h`, while the null limit is `δ_0`.
 
 ### 4.4 Efficiency
 
@@ -898,8 +916,11 @@ Layers 1–4; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic location Q
   No fold-size condition is needed. Route: 5.1 with `φ(m, π) = aipwScore m π`; the bias
   condition is the Cauchy–Schwarz bound of 6.3; the `L²` condition follows from
   `φ_{m,π} - φ_{m₀,π₀} = (m - m₀)(1 - R/π) + R (Y - m₀)(π₀ - π)/(π π₀)`, whose norm is at most
-  `(1 + δ⁻¹) ‖m - m₀‖ + δ⁻² (E[σ²(X) (π - π₀)²])^{1/2}` with `σ²(X) = Var(Y | X)` integrable and
-  `(π - π₀)² ≤ 1`, so that `‖π - π₀‖ → 0` forces the last term to `0` by uniform integrability.
+  `(1 + δ⁻¹) ‖m - m₀‖ + (E[σ²(X) D(X)])^{1/2}` with `σ²(X) = Var(Y | X)` integrable and
+  `D = (1/π - 1/π₀)²`. No upper bound on `π̂ₖ` is assumed; instead `π, π₀ ≥ δ` give
+  `D ≤ 4δ⁻²` and `D ≤ δ⁻⁴ (π - π₀)²`, so for every `M > 0`
+  `E[σ² D] ≤ M δ⁻⁴ ‖π - π₀‖² + 4δ⁻² E[σ² 1{σ² > M}]`, and `‖π - π₀‖ → 0` in probability forces
+  the last term of the norm bound to `0` in probability.
 
 *Needs:* 5.1, 6.3, 6.4.
 
@@ -978,8 +999,12 @@ Layers 1–5; Foundations 8.3–8.5.
   `θ*`, there is a neighbourhood of `θ*` from which the iterates `M^[t] θ₀` converge to `θ*`, and
   for every `r` above every eigenvalue of `DM` there is `C` with `‖M^[t] θ₀ - θ*‖ ≤ C rᵗ`; that
   is, `limsup ‖θ_t - θ*‖^{1/t} ≤ λ_max`. Route: in the `i_com` inner product `DM` is self-adjoint
-  with norm `λ_max < 1` (Ostrowski's theorem with this norm), and differentiability at `θ*` gives a
-  contraction on a small ball for every `r > λ_max`.
+  with norm `λ_max < 1`. For `r > λ_max`, differentiability at `θ*` gives a ball `B` about `θ*` in
+  that norm on which `‖M θ - θ*‖_* ≤ r ‖θ - θ*‖_*`; for `r < 1` this radial estimate maps `B`
+  into itself, and induction gives `‖M^[t] θ₀ - θ*‖_* ≤ rᵗ ‖θ₀ - θ*‖_*` for `θ₀ ∈ B`. Take `V` the
+  ball for one `r₀ ∈ (λ_max, 1)`; for smaller `r` the iterates from `V` enter the smaller ball
+  after finitely many steps, which fixes `C`, and norm equivalence returns to `‖·‖`. Only this
+  radial estimate is used, not a Lipschitz bound between pairs of points of `B`.
 
 *Needs:* 7.3; Mathlib `spectrum`, `ContinuousLinearMap.IsPositive`.
 

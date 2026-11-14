@@ -323,14 +323,19 @@ section Layer4
 variable {X : Type*} [MeasurableSpace X] {𝓜 : Set (Measure X)} {P ν : Measure X}
   [IsProbabilityMeasure P] [SigmaFinite ν] {ι : Type*} {k : ℕ}
 
-/-- **4.1** Regularity along the paths of `F` for estimating `value`: under the product law at
-`t = 1/√n`, `√n (Tₙ - value i (1/√n))` converges in law to the same `L` for every `i`. -/
+/-- **4.1** Regularity along the paths of `F` for estimating `value`: for every `i`, under the
+null product law `P^n` the variable `√n (Tₙ - value i 0)` converges in law to `L`, and under the
+product law at `t = 1/√n` the variable `√n (Tₙ - value i (1/√n))` converges in law to the same
+`L`. -/
 def IsRegularAlong (F : PathFamily 𝓜 P ν ι) (value : ι → ℝ → EuclideanSpace ℝ (Fin k))
     (T : ∀ n, (Fin n → X) → EuclideanSpace ℝ (Fin k))
     (L : Measure (EuclideanSpace ℝ (Fin k))) [IsProbabilityMeasure L] : Prop :=
-  (∀ n, Measurable (T n)) ∧ ∀ i, TendstoInDistribution
-    (fun (n : ℕ) x ↦ Real.sqrt n • (T n x - value i (Real.sqrt n)⁻¹)) atTop id
-    (fun n ↦ Measure.pi fun _ : Fin n ↦ F.path i (Real.sqrt n)⁻¹) L
+  (∀ n, Measurable (T n)) ∧ ∀ i,
+    TendstoInDistribution (fun (n : ℕ) x ↦ Real.sqrt n • (T n x - value i 0)) atTop id
+      (fun n ↦ Measure.pi fun _ : Fin n ↦ P) L ∧
+    TendstoInDistribution
+      (fun (n : ℕ) x ↦ Real.sqrt n • (T n x - value i (Real.sqrt n)⁻¹)) atTop id
+      (fun n ↦ Measure.pi fun _ : Fin n ↦ F.path i (Real.sqrt n)⁻¹) L
 
 /-- **4.1** Asymptotic linearity at `P` with influence function `φ`. -/
 def IsAsymptoticallyLinear (P : Measure X) [IsProbabilityMeasure P]
@@ -350,9 +355,9 @@ theorem isInfluenceFunction_of_isRegularAlong (F : PathFamily 𝓜 P ν ι)
     IsInfluenceFunction F ψ' φ := sorry
 
 /-- **4.3** The convolution theorem (van der Vaart, Theorem 25.20), for a tangent set that is a
-linear space. -/
+linear space: the family is nonempty and its scores are closed under linear combinations. -/
 theorem exists_conv_of_isRegularAlong (F : PathFamily 𝓜 P ν ι)
-    (hlin : ∀ i j (a b : ℝ), ∃ l, F.score l = a • F.score i + b • F.score j)
+    (hne : Nonempty ι) (hlin : ∀ i j (a b : ℝ), ∃ l, F.score l = a • F.score i + b • F.score j)
     (value : ι → ℝ → EuclideanSpace ℝ (Fin k)) (ψ' : Lp ℝ 2 P →L[ℝ] EuclideanSpace ℝ (Fin k))
     (hψ : HasPathwiseDerivative F value ψ') (hval : ∀ i j, value i 0 = value j 0)
     (T : ∀ n, (Fin n → X) → EuclideanSpace ℝ (Fin k)) (L : Measure (EuclideanSpace ℝ (Fin k)))
@@ -361,9 +366,10 @@ theorem exists_conv_of_isRegularAlong (F : PathFamily 𝓜 P ν ι)
       L = (multivariateGaussian 0 (efficientCovariance F ψ')).conv M := sorry
 
 /-- **4.4** Efficiency is asymptotic linearity in the efficient influence function (van der
-Vaart, Lemma 25.23). -/
+Vaart, Lemma 25.23), for a tangent set that is a linear space as in
+`exists_conv_of_isRegularAlong`. -/
 theorem isRegularAlong_gaussian_iff_isAsymptoticallyLinear (F : PathFamily 𝓜 P ν ι)
-    (hlin : ∀ i j (a b : ℝ), ∃ l, F.score l = a • F.score i + b • F.score j)
+    (hne : Nonempty ι) (hlin : ∀ i j (a b : ℝ), ∃ l, F.score l = a • F.score i + b • F.score j)
     (value : ι → ℝ → EuclideanSpace ℝ (Fin k)) (ψ' : Lp ℝ 2 P →L[ℝ] EuclideanSpace ℝ (Fin k))
     (hψ : HasPathwiseDerivative F value ψ') (θ : EuclideanSpace ℝ (Fin k))
     (hval : ∀ i, value i 0 = θ) (T : ∀ n, (Fin n → X) → EuclideanSpace ℝ (Fin k))
@@ -373,11 +379,11 @@ theorem isRegularAlong_gaussian_iff_isAsymptoticallyLinear (F : PathFamily 𝓜 
   sorry
 
 /-- **4.3** The local asymptotic minimax theorem (van der Vaart, Theorem 25.21), for a tangent set
-that is a linear space and a nonnegative symmetric loss with closed convex sublevel sets. Risks are
-lower integrals, so a non-integrable loss has infinite risk. The estimator sequence is
-`√n`-tight at `P`, as in van der Vaart's proof. -/
+that is a linear space (as in `exists_conv_of_isRegularAlong`) and a nonnegative symmetric loss
+with closed convex sublevel sets. Risks are lower integrals, so a non-integrable loss has infinite
+risk. The estimator sequence is `√n`-tight at `P`, as in van der Vaart's proof. -/
 theorem lintegral_gaussian_le_iSup_liminf (F : PathFamily 𝓜 P ν ι)
-    (hlin : ∀ i j (a b : ℝ), ∃ l, F.score l = a • F.score i + b • F.score j)
+    (hne : Nonempty ι) (hlin : ∀ i j (a b : ℝ), ∃ l, F.score l = a • F.score i + b • F.score j)
     (value : ι → ℝ → EuclideanSpace ℝ (Fin k)) (ψ' : Lp ℝ 2 P →L[ℝ] EuclideanSpace ℝ (Fin k))
     (hψ : HasPathwiseDerivative F value ψ')
     (ℓ : EuclideanSpace ℝ (Fin k) → ℝ) (hℓ0 : ∀ x, 0 ≤ ℓ x) (hℓsymm : ∀ x, ℓ (-x) = ℓ x)
@@ -395,7 +401,7 @@ theorem lintegral_gaussian_le_iSup_liminf (F : PathFamily 𝓜 P ν ι)
 `efficientInfluence_semiparametric`, with a linear tangent set, the limit law of every
 regular estimator sequence of `θ` is `N(0, Ĩ⁻¹)` convolved with a probability measure. -/
 theorem exists_conv_semiparametric (F : PathFamily 𝓜 P ν ι)
-    (hlin : ∀ i j (a b : ℝ), ∃ l, F.score l = a • F.score i + b • F.score j)
+    (hne : Nonempty ι) (hlin : ∀ i j (a b : ℝ), ∃ l, F.score l = a • F.score i + b • F.score j)
     (θ : EuclideanSpace ℝ (Fin k)) (ℓ : Fin k → Lp ℝ 2 P) (N : Set (Lp ℝ 2 P))
     (dir : ι → EuclideanSpace ℝ (Fin k)) (nuis : ι → Lp ℝ 2 P) (hnuis : ∀ i, nuis i ∈ N)
     (hscore : ∀ i, F.score i = ∑ j, dir i j • ℓ j + nuis i)
@@ -498,9 +504,10 @@ density of finite Fisher information and every `θ`. -/
 theorem exists_adaptive_estimator_centre_of_symmetry :
     ∃ T : ∀ n, (Fin n → ℝ) → EuclideanSpace ℝ (Fin 1), (∀ n, Measurable (T n)) ∧
       ∀ η η' : ℝ → ℝ, IsSymmetricFiniteInformationDensity η η' → ∀ θ : ℝ,
-        ∀ [IsProbabilityMeasure (locationLaw η θ)], IsAsymptoticallyLinear (locationLaw η θ) T (WithLp.toLp 2 fun _ ↦ θ)
-          (fun x ↦ WithLp.toLp 2 fun _ ↦
-            -(η' (x - θ) / η (x - θ)) / locationFisherInformation η η') := sorry
+        ∀ [IsProbabilityMeasure (locationLaw η θ)],
+          IsAsymptoticallyLinear (locationLaw η θ) T (WithLp.toLp 2 fun _ ↦ θ)
+            (fun x ↦ WithLp.toLp 2 fun _ ↦
+              -(η' (x - θ) / η (x - θ)) / locationFisherInformation η η') := sorry
 
 /-- **5.4** Partially linear regression: identification `β = Q⁻¹ E[V (Y - E[Y | X])]`, with
 `D` the regressor, `X` the covariate and `V = D - E[D | X]`. -/
