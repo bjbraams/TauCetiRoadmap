@@ -239,7 +239,9 @@ property and the Benjamini–Hochberg count, each with a docstring naming 9.3.
   form), Fano's method (`sup_j P_j(d(θ̂, θⱼ) ≥ s) ≥ 1 - (I + log 2)/log M` with the mutual
   information bounded by the average divergence to any reference law), and Assouad's lemma
   with its Kullback–Leibler form;
-- the soft-threshold map `η_λ(y) = sign(y)(|y| - λ)₊`.
+- the soft-threshold map `η_λ(y) = sign(y)(|y| - λ)₊`, its one-coordinate risk and the two
+  one-coordinate risk bounds (6.4);
+- the Kullback–Leibler divergences between Gaussian laws (1.3).
 
 ### From RandomMatrices
 

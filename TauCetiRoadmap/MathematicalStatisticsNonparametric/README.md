@@ -26,10 +26,11 @@ and 24), Groeneboom–Jongbloed, Samworth–Shah, Fan–Gijbels and Hsing–Euba
 [References](#references)). Each headline carries a locator in a text listed under References or
 a proof route.
 
-**This roadmap is a supplier.** Layers 1 and 2 are self-contained: they need only Mathlib, Tau
-Ceti and [MathematicalStatisticsFoundations](../MathematicalStatisticsFoundations/README.md), and
-their headline statements are the contract used by the high-dimensional statistics roadmap
-MathematicalStatisticsHighDimensional. The remaining layers also consume the empirical-process,
+**This roadmap is a supplier.** Layers 1 and 2 and the soft-threshold section 6.4 are
+self-contained: they need only Mathlib, Tau Ceti and
+[MathematicalStatisticsFoundations](../MathematicalStatisticsFoundations/README.md) (6.4 also uses
+the finite form of 6.1), and their headline statements are the contract used by the
+high-dimensional statistics roadmap MathematicalStatisticsHighDimensional. The remaining layers also consume the empirical-process,
 contiguity and argmax material of the asymptotic statistics roadmap
 MathematicalStatisticsAsymptotic (see [Exact supplier contracts](#exact-supplier-contracts)).
 
@@ -116,7 +117,7 @@ The numbers are those of the layers below, and `k.n` names subsection `n` of Lay
   `ContinuousLinearMap.nuclearENorm` as the trace norm and introduces no second trace-class
   carrier;
 - the high-dimensional theory (sparse minimax rates, the Lasso, multiple testing), which consumes
-  Layers 1 and 2 and belongs to MathematicalStatisticsHighDimensional.
+  Layers 1 and 2 and 6.4 and belongs to MathematicalStatisticsHighDimensional.
 
 Every result that is not listed in a layer belongs to the
 [boundary list](#beyond-this-roadmap-a-roadmap-for-a-roadmap-do-not-implement).
@@ -355,8 +356,8 @@ analysis of least squares under order and concavity constraints, plus the cube-r
 built on the argmax theorem. Layer 8 is spectral theory of compact positive operators.
 
 Layers 1, 3, 5, 6 and 8 need none of the others except as stated in their `*Needs:*` lines.
-Layers 1 and 2 may be built first and are the only layers MathematicalStatisticsHighDimensional
-consumes.
+Layers 1 and 2 may be built first. They and 6.4 are the only parts that
+MathematicalStatisticsHighDimensional consumes.
 
 ## Layer 1: divergences
 
@@ -638,7 +639,8 @@ For `P : (Fin m → Bool) → Measure X` probability measures:
 `max_measure_ge_of_tvDist` and `max_measure_ge_of_klDiv` (Le Cam, 2.2),
 `minimaxRisk_ge_of_tvDist` (2.2), `fano` and `mutualInfoUniform_le` (2.4), `assouad` and
 `assouad_metric` and `assouad_klDiv` (2.5), `exists_varshamovGilbert` (2.3, the
-full hypercube), `klDiv_gaussianReal` and `klDiv_multivariateGaussian` (1.3) are stable. The
+full hypercube), `klDiv_gaussianReal` and `klDiv_multivariateGaussian` (1.3), and `softThreshold`,
+`softThresholdRisk`, `softThresholdRisk_zero_le` and `softThresholdRisk_le` (6.4) are stable. The
 sparse Varshamov–Gilbert packing belongs to MathematicalStatisticsHighDimensional. The
 Kolmogorov distance between distribution functions is not defined here; it belongs to
 MathematicalStatisticsHigherOrderAndResampling, and this roadmap does not use it.
@@ -1918,7 +1920,7 @@ under this roadmap.
   (Lepski's method, oracle inequalities beyond 6.4), nonparametric Bayes, Hájek–Šidák rank
   theory under alternatives beyond 4.3, permutation tests, and the bootstrap.
 - **High-dimensional statistics**: sparse minimax rates, the Lasso and multiple testing belong
-  to MathematicalStatisticsHighDimensional, which consumes Layers 1 and 2.
+  to MathematicalStatisticsHighDimensional, which consumes Layers 1 and 2 and 6.4.
 
 ## Prior formalization
 
