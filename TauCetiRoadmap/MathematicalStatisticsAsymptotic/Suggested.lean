@@ -188,6 +188,25 @@ def outerIntegral {Ω₀ : Type*} [MeasurableSpace Ω₀] (μ : Measure Ω₀) (
 def innerIntegral {Ω₀ : Type*} [MeasurableSpace Ω₀] (μ : Measure Ω₀) (f : Ω₀ → ℝ) : ℝ :=
   -outerIntegral μ (-f)
 
+/-- **2.1** The outer expectation of a nonnegative extended-real function: the infimum of the
+lower integrals of its measurable majorants. It has no junk value: a function with no
+integrable measurable majorant has outer expectation `∞`. Maximal inequalities and rate moduli
+are stated with it. -/
+def outerLIntegral {Ω₀ : Type*} [MeasurableSpace Ω₀] (μ : Measure Ω₀) (f : Ω₀ → ℝ≥0∞) : ℝ≥0∞ :=
+  ⨅ (g : Ω₀ → ℝ≥0∞) (_ : Measurable g) (_ : f ≤ g), ∫⁻ ω, g ω ∂μ
+
+/-- **2.1** Markov's inequality for outer expectations. The measure of a possibly non-measurable
+set is its outer measure. -/
+theorem measure_le_le_outerLIntegral_div {Ω₀ : Type*} [MeasurableSpace Ω₀] (μ : Measure Ω₀)
+    (f : Ω₀ → ℝ≥0∞) {t : ℝ≥0∞} (ht : t ≠ 0) (ht' : t ≠ ⊤) :
+    μ {ω | t ≤ f ω} ≤ outerLIntegral μ f / t := sorry
+
+/-- **2.1** For a bounded nonnegative function under a finite measure the two outer integrals
+agree. -/
+theorem outerLIntegral_ofReal_eq {Ω₀ : Type*} [MeasurableSpace Ω₀] (μ : Measure Ω₀)
+    [IsFiniteMeasure μ] (f : Ω₀ → ℝ) (hf : 0 ≤ f) (C : ℝ) (hC : ∀ ω, f ω ≤ C) :
+    outerLIntegral μ (fun ω ↦ ENNReal.ofReal (f ω)) = ENNReal.ofReal (outerIntegral μ f) := sorry
+
 /-- **2.1** The outer integral of a bounded measurable function is its integral. -/
 theorem outerIntegral_eq_integral {Ω₀ : Type*} [MeasurableSpace Ω₀] (μ : Measure Ω₀)
     [IsProbabilityMeasure μ] (f : Ω₀ → ℝ) (hf : AEMeasurable f μ) (C : ℝ)
@@ -200,11 +219,12 @@ def TendstoInOuterDistribution {E : Type*} [TopologicalSpace E] [MeasurableSpace
     (X : ∀ i, Ω i → E) (l : Filter ι) (L : Measure E) (μ : ∀ i, Measure (Ω i)) : Prop :=
   ∀ f : E →ᵇ ℝ, Tendsto (fun i ↦ outerIntegral (μ i) (fun ω ↦ f (X i ω))) l (𝓝 (∫ x, f x ∂L))
 
-/-- **2.2** Asymptotic tightness: for every `ε > 0` a compact `K` whose `δ`-enlargements carry
-outer probability at least `1 - ε` in the limit, for every `δ > 0`. -/
+/-- **2.2** Asymptotic tightness: for every `ε > 0` a nonempty compact `K` whose
+`δ`-enlargements carry outer probability at least `1 - ε` in the limit, for every `δ > 0`. The
+compact must be nonempty because `Metric.infDist x ∅ = 0`. -/
 def IsAsymptoticallyTight {E : Type*} [PseudoMetricSpace E] (X : ∀ i, Ω i → E) (l : Filter ι)
     (μ : ∀ i, Measure (Ω i)) : Prop :=
-  ∀ ε > 0, ∃ K : Set E, IsCompact K ∧ ∀ δ > 0,
+  ∀ ε > 0, ∃ K : Set E, IsCompact K ∧ K.Nonempty ∧ ∀ δ > 0,
     ∀ᶠ i in l, (μ i).real {ω | δ ≤ Metric.infDist (X i ω) K} ≤ ε
 
 /-- **2.2** For measurable maps the outer convergence is Mathlib's convergence in law. -/
@@ -427,8 +447,10 @@ theorem coveringNumberLp_indicator_le_of_vcDimSet :
     ∃ K : ℝ, ∀ {X : Type*} [MeasurableSpace X] (C : Set (Set X)) (d : ℕ), vcDimSet C = d →
       (∀ A ∈ C, MeasurableSet A) →
       ∀ (Q : Measure X) [IsProbabilityMeasure Q] (ε : ℝ), 0 < ε → ε < 1 →
-        (coveringNumberLp 1 Q (fun A : C ↦ (A : Set X).indicator fun _ ↦ (1 : ℝ))
-          (ENNReal.ofReal ε)).toNat ≤ K * (d + 1) * (4 * Real.exp 1) ^ (d + 1) * ε⁻¹ ^ d := sorry
+        coveringNumberLp 1 Q (fun A : C ↦ (A : Set X).indicator fun _ ↦ (1 : ℝ))
+            (ENNReal.ofReal ε) < ⊤ ∧
+          (coveringNumberLp 1 Q (fun A : C ↦ (A : Set X).indicator fun _ ↦ (1 : ℝ))
+            (ENNReal.ofReal ε)).toNat ≤ K * (d + 1) * (4 * Real.exp 1) ^ (d + 1) * ε⁻¹ ^ d := sorry
 
 /-- **3.6** Asymptotic equicontinuity: on a Donsker class, the empirical process of a random
 member that converges in `L²(P)` to `f t₀` converges to `0` in outer probability. -/
@@ -539,10 +561,12 @@ theorem tendstoInProbability_of_isWellSeparated {Θ : Type*} [MetricSpace Θ]
     (hmax : ∀ n ω, Mn n ω θ₀ ≤ Mn n ω (θhat n ω) + R n ω) :
     TendstoInProbability μ θhat atTop θ₀ := sorry
 
-/-- **5.2** Wald's consistency theorem for maximum likelihood on a compact parameter space. -/
+/-- **5.2** Wald's consistency theorem for maximum likelihood on a compact parameter space. Every
+`p θ` is a probability density with respect to `ν`. -/
 theorem tendstoInProbability_mle_of_isCompact {Θ : Type*} [MetricSpace Θ] [CompactSpace Θ]
     (ν : Measure X) (p : Θ → X → ℝ) (hp : ∀ θ, Measurable (p θ) ∧ ∀ x, 0 < p θ x)
     (θ₀ : Θ) [IsProbabilityMeasure (ν.withDensity fun x ↦ ENNReal.ofReal (p θ₀ x))]
+    (hnorm : ∀ θ, IsProbabilityMeasure (ν.withDensity fun x ↦ ENNReal.ofReal (p θ x)))
     (hident : ∀ θ, ν.withDensity (fun x ↦ ENNReal.ofReal (p θ x)) =
       ν.withDensity (fun x ↦ ENNReal.ofReal (p θ₀ x)) → θ = θ₀)
     (husc : ∀ᵐ x ∂ν, UpperSemicontinuous fun θ ↦ Real.log (p θ x))
@@ -622,8 +646,8 @@ theorem mEstimator_asymptotically_linear (P : Measure X) [IsProbabilityMeasure P
       (fun (n : ℕ) x ↦ Real.sqrt n • (θhat n x - θ₀) +
         Matrix.toEuclideanCLM (𝕜 := ℝ) V⁻¹ ((Real.sqrt n)⁻¹ • ∑ i, mdot (x i))) atTop 0 := sorry
 
-/-- **5.6** The rate theorem for M-estimators: a modulus `φₙ` of the centred criterion gives the
-rate `rₙ` with `rₙ² φₙ(1/rₙ) ≤ √n`. -/
+/-- **5.6** The rate theorem for M-estimators: a modulus `φₙ` of the centred criterion, bounding
+its extended-valued outer expectation, gives the rate `rₙ` with `rₙ² φₙ(1/rₙ) ≤ √n`. -/
 theorem isBoundedInProbability_rate_mEstimator {Θ : Type*} [MetricSpace Θ]
     {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)] (μ : ∀ n, Measure (Ω n))
     [∀ n, IsProbabilityMeasure (μ n)] (Mn : ∀ n, Ω n → Θ → ℝ) (M : Θ → ℝ) (θ₀ : Θ)
@@ -631,11 +655,11 @@ theorem isBoundedInProbability_rate_mEstimator {Θ : Type*} [MetricSpace Θ]
     (hcurv : ∀ θ, dist θ θ₀ < δ₀ → M θ - M θ₀ ≤ -c * dist θ θ₀ ^ 2)
     (φ : ℕ → ℝ → ℝ) (a C : ℝ) (ha : a < 2) (hC : 0 ≤ C)
     (hφ : ∀ n, AntitoneOn (fun δ ↦ φ n δ / δ ^ a) (Set.Ioi 0))
-    (hmod : ∀ n, ∀ δ ∈ Set.Ioo 0 δ₀, outerIntegral (μ n) (fun ω ↦ ⨆ θ : {θ // dist θ θ₀ < δ},
-      |(Mn n ω θ - M θ) - (Mn n ω θ₀ - M θ₀)|) ≤ C * φ n δ / Real.sqrt n)
-    (hbdd : ∀ n ω, ∀ δ ∈ Set.Ioo 0 δ₀,
-      BddAbove (range fun θ : {θ // dist θ θ₀ < δ} ↦ |(Mn n ω θ - M θ) - (Mn n ω θ₀ - M θ₀)|))
-    (r : ℕ → ℝ) (hr : ∀ n, 0 < r n) (hrate : ∀ n, r n ^ 2 * φ n (r n)⁻¹ ≤ Real.sqrt n)
+    (hmod : ∀ n, 1 ≤ n → ∀ δ ∈ Set.Ioo 0 δ₀,
+      outerLIntegral (μ n) (fun ω ↦ ⨆ θ : {θ // dist θ θ₀ < δ},
+        ENNReal.ofReal |(Mn n ω θ - M θ) - (Mn n ω θ₀ - M θ₀)|) ≤
+        ENNReal.ofReal (C * φ n δ / Real.sqrt n))
+    (r : ℕ → ℝ) (hr : ∀ n, 0 < r n) (hrate : ∀ n, 1 ≤ n → r n ^ 2 * φ n (r n)⁻¹ ≤ Real.sqrt n)
     (θhat : ∀ n, Ω n → Θ) (hcons : TendstoInProbability μ θhat atTop θ₀) (R : ∀ n, Ω n → ℝ)
     (hR : IsBoundedInProbabilityAlong μ (fun (n : ℕ) ω ↦ r n ^ 2 * R n ω) atTop)
     (hmax : ∀ n ω, Mn n ω θ₀ ≤ Mn n ω (θhat n ω) + R n ω) :

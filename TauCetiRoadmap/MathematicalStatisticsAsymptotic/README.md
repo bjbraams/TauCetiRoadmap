@@ -125,7 +125,8 @@ These headlines are the contract with the later statistics roadmaps; their names
   `tendstoInDistribution_inv_sqrt_smul_sum_sub_euclidean` (1.2).
 - Gaussian quadratic forms, including the singular case
   `map_quadForm_pseudoInverse_multivariateGaussian` (1.3).
-- Weak convergence in `ℓ^∞(T)`: `outerIntegral`, `innerIntegral`, `TendstoInOuterDistribution`,
+- Weak convergence in `ℓ^∞(T)`: `outerIntegral`, `innerIntegral`, the extended outer expectation
+  `outerLIntegral` with its Markov inequality (2.1), `TendstoInOuterDistribution`,
   asymptotic measurability and the bounded Lipschitz characterization (2.2), `Linfty`,
   `liftLinfty`, `marginal`, the bridge `TendstoInOuterDistribution.tendstoInDistribution_comp`, the
   continuous mapping theorem `TendstoInOuterDistribution.comp`,
@@ -196,6 +197,13 @@ These are fixed for every target. A statement that departs from them is a differ
   majorants; for a bounded function under a probability measure it is attained by the minimal
   measurable majorant (2.1). Limits in `ℓ^∞(T)` are required to be tight Borel laws,
   `IsTightMeasureSet {L}`.
+- **Outer expectations of unbounded functions.** The real-valued `outerIntegral` is used only for
+  bounded functions: a function with no integrable majorant would get the empty real infimum `0`.
+  Maximal inequalities and rate moduli, written `E*`, use the extended-valued
+  `outerLIntegral μ f ∈ [0, ∞]` of a nonnegative `f`, which is `∞` in that case (2.1).
+- **Outer and inner probability.** `μ s` for a possibly non-measurable `s` is Mathlib's outer
+  measure, the outer probability `μ*(s)`; the inner probability of `s` under a probability measure
+  is `μ_*(s) = 1 - μ sᶜ`.
 
   *Why this choice.* The empirical process of the empirical distribution function is not Borel
   measurable as a map into `ℓ^∞(ℝ)` (see the Checks of 2.3), so a theory restricted to
@@ -527,6 +535,12 @@ Mathlib, Tau Ceti's chi-squared and covariance files, and Foundations Layer 8.
 - **Measurable cover**: for `f` bounded and `μ` finite there is a measurable `f*` with
   `f ≤ f*`, `outerIntegral μ f = ∫ f* dμ`, and `f* ≤ g` a.e. for every measurable `g ≥ f`
   (van der Vaart–Wellner, Lemma 1.2.1, p. 6).
+- `outerLIntegral μ f`, for `f : Ω → [0, ∞]`, the infimum of `∫⁻ g dμ` over measurable `g ≥ f`.
+  There is no integrability condition, so the value is `∞` exactly when `f` has no integrable
+  measurable majorant. **Markov's inequality** (`measure_le_le_outerLIntegral_div`):
+  `μ*{t ≤ f} ≤ outerLIntegral μ f / t` for `0 < t < ∞`. **The bounded case**
+  (`outerLIntegral_ofReal_eq`): for `0 ≤ f ≤ C` under a finite measure,
+  `outerLIntegral μ (ofReal ∘ f) = ofReal (outerIntegral μ f)`.
 - **The measurable case** (`outerIntegral_eq_integral`): for bounded a.e.-measurable `f` under a
   probability measure the outer integral is the integral.
 - For bounded `f`, `g`: monotonicity, `outerIntegral (f + g) ≤ outerIntegral f + outerIntegral g`,
@@ -536,7 +550,9 @@ Mathlib, Tau Ceti's chi-squared and covariance files, and Foundations Layer 8.
 
 *Proof route.* Take a minimizing sequence of majorants and their pointwise infimum, which is a
 measurable majorant; boundedness makes the integrals finite and monotone convergence identifies
-the infimum. The indicator case is Mathlib's `measurableSet_toMeasurable` and
+the infimum. Markov: for a measurable `g ≥ f`, `{t ≤ f} ⊆ {t ≤ g}` and Mathlib's
+`mul_meas_ge_le_lintegral₀`. The bounded case: truncating a majorant to `min g C` changes neither
+side's infimum. The indicator case is Mathlib's `measurableSet_toMeasurable` and
 `measure_toMeasurable`.
 
 *Needs:* Mathlib integration, `toMeasurable`.
@@ -546,19 +562,22 @@ the infimum. The indicator case is Mathlib's `measurableSet_toMeasurable` and
 - `outerIntegral`: for `μ` Lebesgue on `[0, 1]` and `s` a non-measurable set of outer measure
   `1` and inner measure `0` (a Bernstein set), the outer integral of `s.indicator 1` is `1` and
   the inner integral is `0`; for measurable `s` both are `μ s`.
+- `outerLIntegral`: for `X ≥ 1` with `P(X > t) = 1/t` for `t ≥ 1`, `E X = ∞` and
+  `outerLIntegral P (ofReal ∘ X) = ∞`, while the real infimum defining `outerIntegral P X` is over
+  the empty set of integrable majorants and is the junk value `0`.
 - `outerIntegral`: subadditivity is strict for `s.indicator 1` and `sᶜ.indicator 1` with `s` the
   Bernstein set: the sum of the outer integrals is `2` and the outer integral of the sum is `1`.
 
 ### 2.2 Weak convergence in the sense of Hoffmann-Jørgensen
 
 - `TendstoInOuterDistribution X l L μ` (Conventions) and `IsAsymptoticallyTight X l μ`: for every
-  `ε > 0` a compact `K` with `μᵢ{δ ≤ infDist (Xᵢ, K)} ≤ ε` eventually, for every `δ > 0`
+  `ε > 0` a nonempty compact `K` with `μᵢ{δ ≤ infDist (Xᵢ, K)} ≤ ε` eventually, for every `δ > 0`
   (van der Vaart–Wellner, Def 1.3.7, p. 20). Asymptotic measurability: the outer and inner
   integrals of `f ∘ Xᵢ` have the same limit behaviour, `outer - inner → 0`, for every bounded
   continuous `f`.
 - **Portmanteau** (van der Vaart–Wellner, Thm 1.3.4, p. 17; van der Vaart, Lemma 18.9, p. 259):
-  the definition is equivalent to `liminf μᵢ*(Xᵢ ∈ G) ≥ L(G)` for open `G`, to
-  `limsup μᵢ*(Xᵢ ∈ F) ≤ L(F)` for closed `F`, and to convergence of outer integrals of bounded
+  the definition is equivalent to `liminf (μᵢ)_*(Xᵢ ∈ G) ≥ L(G)` for open `G`, with the inner
+  probability, to `limsup μᵢ*(Xᵢ ∈ F) ≤ L(F)` for closed `F`, with the outer probability, and to convergence of outer integrals of bounded
   Lipschitz functions. **Bounded Lipschitz metric**: when `L` is concentrated on a separable
   measurable set, weak convergence is equivalent to
   `sup_{f ∈ BL₁} |outerIntegral μᵢ (f ∘ Xᵢ) - ∫ f dL| → 0` together with asymptotic measurability,
@@ -598,6 +617,12 @@ limit makes the bounded Lipschitz functions convergence-determining. Prohorov us
   be the indicator of a Bernstein set, as a map into `ℝ`, and let `f(x) = max 0 (min 1 x)`. The
   outer integrals of `f ∘ Xₙ` and of `(-f) ∘ Xₙ` are `1` and `0`, so a limit `L` would have
   `∫ f dL = 1` and `∫ f dL = 0`: the constant sequence converges weakly to no law.
+- The open-set condition needs inner probability: for the same Bernstein indicators and
+  `L = δ₁`, every open `G ∋ 1` has `{Xₙ ∈ G}` equal to the Bernstein set or to `[0, 1]`, of outer
+  probability `1`, so `liminf μ*(Xₙ ∈ G) ≥ L(G)` holds for every open `G`, although the sequence
+  converges to no law. The inner probability of the Bernstein set is `0`.
+- Tightness needs `K` nonempty: `Metric.infDist x ∅ = 0`, so with `K = ∅` the condition would hold
+  for every sequence, including `Xₙ = n` in `ℝ`.
 - For a constant sequence of measurable maps the definition reduces to `L` being the law of `X₀`.
 
 ### 2.3 The space `ℓ^∞(T)`
@@ -744,6 +769,8 @@ limits in law gives the bridge marginals; tightness of `L` is part of the defini
 
 ### 3.3 Maximal inequalities
 
+Here `E* Z` for a nonnegative, possibly non-measurable `Z` is `outerLIntegral μ (ofReal ∘ Z)` (2.1).
+
 - **Finite sub-Gaussian maximum** (`integral_sup'_le_of_hasSubgaussianMGF`): if each of
   `Y₀, …, Y_{N-1}` has a sub-Gaussian moment generating function with parameter `c`, then
   `E max_j Y_j ≤ √(2 c log N)`. No independence is assumed.
@@ -833,7 +860,8 @@ the existence of `B`.
   probability `Q` and `0 < ε < 1`,
   `N(ε, C, L¹(Q)) ≤ K (d + 1) (4e)^{d+1} ε^{-d}` (van der Vaart–Wellner, Thm 2.6.4, p. 201, which
   gives `K d (4e)^d ε^{-d}` for `d ≥ 1`; the form with `d + 1` also covers `d = 0`, where the
-  family has at most one member up to null sets). In `Lʳ(Q)`, `r ≥ 1`, the bound holds with
+  family has at most one member up to null sets). The Lean statement asserts that the covering
+  number is finite before bounding it, since `ENat.toNat ⊤ = 0`. In `Lʳ(Q)`, `r ≥ 1`, the bound holds with
   `ε^{-rd}`, since `‖1_A - 1_B‖_{Q,r} = ‖1_A - 1_B‖_{Q,1}^{1/r}`.
 - **VC-subgraph classes**: a class whose subgraphs `{(x, s) | s < f_t(x)}` form a VC family of
   dimension `d`, with measurable envelope `F`, satisfies
@@ -1036,7 +1064,8 @@ influence function `-V⁻¹ψ`; by 1.1 and 1.2 such an estimator converges in la
 ### 5.2 Wald's consistency of maximum likelihood
 
 - **Wald's theorem** (`tendstoInProbability_mle_of_isCompact`): let `Θ` be a compact metric space
-  and `p_θ` positive measurable densities with respect to `ν`, identifiable, with
+  and `p_θ` positive measurable probability densities with respect to `ν`, every one
+  normalized (`hnorm`), identifiable, with
   `θ ↦ log p_θ(x)` upper semicontinuous for `ν`-almost every `x`, and suppose every `θ` has a
   ball `U` with `sup_{θ' ∈ U} log(p_{θ'}/p_{θ₀})` measurable and of finite positive part under
   `P_{θ₀}`. If `ℓₙ(θ̂ₙ) ≥ ℓₙ(θ₀) - o_P(n)`, then `θ̂ₙ → θ₀` in `P_{θ₀}`-probability (van der Vaart,
@@ -1056,6 +1085,9 @@ and Mathlib's `klDiv_eq_zero_iff`). Upper semicontinuity and monotone convergenc
   `[-1, 1]`.
 - Identifiability is needed: for `p_θ = N(θ², 1)` on `[-1, 1]` and `θ₀ = 1/2`, the maximizer
   may converge to `-1/2`.
+- Normalization of every density is needed: on a one-point space with `ν` the unit mass,
+  `Θ = {0, 1}`, `p₀ = 1` and `p₁ = 2`, the estimator `θ̂ₙ = 1` has the larger likelihood and never
+  converges to `θ₀ = 0`.
 
 ### 5.3 Z-estimators and maximum likelihood
 
@@ -1159,7 +1191,8 @@ Lipschitz-dominated, so by 3.4 and 3.6 the local criterion `n ℙₙ(m_{θ₀ + 
 
 - **The rate theorem** (`isBoundedInProbability_rate_mEstimator`): suppose
   `M(θ) - M(θ₀) ≤ -c d(θ, θ₀)²` near `θ₀`; that
-  `E* sup_{d(θ, θ₀) < δ} |(Mₙ - M)(θ) - (Mₙ - M)(θ₀)| ≤ C φₙ(δ)/√n` for small `δ`, with
+  `E* sup_{d(θ, θ₀) < δ} |(Mₙ - M)(θ) - (Mₙ - M)(θ₀)| ≤ C φₙ(δ)/√n` for `n ≥ 1` and small `δ`,
+  with `E*` the extended outer expectation `outerLIntegral` (2.1), and with
   `δ ↦ φₙ(δ)/δ^a` decreasing for some `a < 2`; and `rₙ² φₙ(1/rₙ) ≤ √n`. If
   `Mₙ(θ̂ₙ) ≥ Mₙ(θ₀) - O_P(rₙ⁻²)` and `θ̂ₙ → θ₀` in outer probability, then
   `rₙ d(θ̂ₙ, θ₀) = O_P(1)` (van der Vaart, Thm 5.52, p. 75; van der Vaart–Wellner, Thm 3.2.5,
@@ -1173,7 +1206,7 @@ Lipschitz-dominated, so by 3.4 and 3.6 the local criterion `n ℙₙ(m_{θ₀ + 
 *Proof route.* The peeling argument: split `{rₙ d(θ̂ₙ, θ₀) > 2^M}` into shells
 `2^{j-1} < rₙ d ≤ 2^j`; on each shell the curvature and the near-maximality force the centred
 criterion to exceed `c 2^{2j-2}/rₙ²`, whose outer probability is at most
-`C φₙ(2^j/rₙ) rₙ²/(√n 2^{2j-2})` by Markov's inequality for outer integrals (2.1); the decrease of
+`C φₙ(2^j/rₙ) rₙ²/(√n 2^{2j-2})` by Markov's inequality for `outerLIntegral` (2.1); the decrease of
 `φₙ(δ)/δ^a` and the rate equation bound the sum over `j ≥ M` by a tail of `∑ 2^{j(a-2)}`.
 
 *Needs:* 2.1, 3.3, 5.1.
@@ -1183,6 +1216,11 @@ criterion to exceed `c 2^{2j-2}/rₙ²`, whose outer probability is at most
 - Rate equation: `φₙ(δ) = δ` gives `rₙ² · rₙ⁻¹ = rₙ ≤ √n`; `φₙ(δ) = √δ` gives `rₙ^{3/2} ≤ √n`,
   so `rₙ = n^{1/3}`.
 - `a < 2` is needed: `φₙ(δ) = δ²` would give the rate equation `1 ≤ √n` for every `rₙ`.
+- The outer expectation must be extended-valued: with `X ≥ 1`, `P(X > t) = 1/t`,
+  `M(θ) = -θ²`, `Mₙ(θ) = -θ² + 2n^{-1/4} X θ` and the exact maximizer `θ̂ₙ = n^{-1/4} X`, the local
+  modulus `2n^{-1/4} X δ` is finite pointwise but not integrable. Its real `outerIntegral` is the
+  junk value `0`, which would satisfy the modulus bound with `C = 0`, yet `√n |θ̂ₙ| = n^{1/4} X` is
+  not bounded in probability. Its `outerLIntegral` is `∞`, so the hypothesis fails as it should.
 
 ### 5.7 Misspecified maximum likelihood
 
