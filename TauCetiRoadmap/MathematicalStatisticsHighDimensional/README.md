@@ -295,9 +295,11 @@ Layer 8 needs Layer 1.
   for sub-Gaussian noise with proxy `σ²`, and `⟪X_j, ε⟫/n` has proxy `σ²‖X_j‖²/n²`.
 - Two-sided tail: `μ {t ≤ |Z|} ≤ 2 exp(-t²/(2c))` for `t ≥ 0` and proxy `c`, from
   `measure_ge_le` applied to `Z` and `-Z`.
-- **Maximal inequality** (`measure_max_abs_ge_le`): for `Z₁, …, Z_N`, `N ≥ 1`, each with proxy
+- **Maximal inequality** (`measure_max_abs_gt_le`): for `Z₁, …, Z_N`, `N ≥ 1`, each with proxy
   `c`, and with no independence assumed,
-  `μ {√(2c(log N + t)) ≤ maxⱼ |Zⱼ|} ≤ 2e^{-t}` for `t ≥ 0`, by the union bound.
+  `μ {√(2c(log N + t)) < maxⱼ |Zⱼ|} ≤ 2e^{-t}` for `t ≥ 0`, by the union bound. The exceedance
+  is strict: with `c = 0` every `Zⱼ` is `0` a.e., and the non-strict event would have
+  probability `1`.
 - **Expected maximum** (`integral_max_le`): under the same hypotheses
   `E maxⱼ Zⱼ ≤ √(2c log N)` and `E maxⱼ |Zⱼ| ≤ √(2c log(2N))` (Boucheron–Lugosi–Massart,
   Thm 2.5, p. 32, with `ψ(λ) = cλ²/2`). Tau Ceti's `sqrt_log_card_div_le_integral_sup'_abs` is
@@ -315,7 +317,8 @@ Layer 8 needs Layer 1.
 - Gaussian proxy: for `X ~ N(0, 1)`, `E exp(tX) = exp(t²/2)`, so the proxy `1` is attained
   and no proxy `c < 1` works (at `t = 1`, `e^{1/2} > e^{c/2}`).
 - Maximal inequality: for `N = 1` and `t = 0` the threshold is `0` and the bound `2` is
-  trivially true; for `N = 2`, `c = 1`, `t = 1` the threshold is `√(2(log 2 + 1)) ≈ 1.840`.
+  trivially true; for `N = 1`, `c = 0`, `Z₁ = 0` the strict event is empty, while
+  `{0 ≤ |Z₁|}` has probability `1 > 2e^{-t}` for `t > log 2`; for `N = 2`, `c = 1`, `t = 1` the threshold is `√(2(log 2 + 1)) ≈ 1.840`.
 - Expected maximum: for `N = 1` the bound is `0 ≥ E Z₁`, which is the centring
   `E Z = 0` forced by `HasSubgaussianMGF`.
 - `IsSubgaussianVector`: a Rademacher vector in `ℝ²` with independent signs has proxy `1`;
@@ -328,7 +331,7 @@ Layer 8 needs Layer 1.
   `HasLaw.norm_sq_orthogonalProjectionOnto_stdGaussian`).
 - **Chi-squared tails** (`chiSquared_tail_upper`, `chiSquared_tail_lower`): for `Z` of law
   `chiSquaredMeasure k` and `t ≥ 0`, `P(Z - k ≥ 2√(kt) + 2t) ≤ e^{-t}` and
-  `P(k - Z ≥ 2√(kt)) ≤ e^{-t}` (Boucheron–Lugosi–Massart, §2.4, pp. 28–29: `χ²_k` is a gamma
+  `P(k - Z > 2√(kt)) ≤ e^{-t}` (Boucheron–Lugosi–Massart, §2.4, pp. 28–29: `χ²_k` is a gamma
   variable with `a = k/2`, `b = 2`, so it is sub-gamma on the right with `v = 2k`, `c = 2`, and
   on the left with `v = 2k`, `c = 0`). The proof is the Cramér–Chernoff bound with the
   moment generating function `(1 - 2s)^{-k/2}` from Tau Ceti's `mgf_sum_mul_sq_pi_gaussianReal`.
@@ -343,7 +346,11 @@ Layer 8 needs Layer 1.
 
 - Upper tail, `k = 1`, `t = 1`: the bound is `P(Z ≥ 5) ≤ e^{-1} ≈ 0.368`, while
   `P(χ²₁ ≥ 5) ≈ 0.0253`.
-- Lower tail, `k = 4`, `t = 1`: `P(Z ≤ 0) = 0 ≤ e^{-1}`, consistent since `4 - 2√4 = 0`.
+- Lower tail, `k = 4`, `t = 1`: `P(Z < 0) = 0 ≤ e^{-1}`, consistent since `4 - 2√4 = 0`.
+- Lower tail, `k = 0`, `t > 0`: `chiSquaredMeasure 0 = dirac 0`, so `P(Z < 0) = 0`; the
+  non-strict event `{Z ≤ 0}` would have probability `1 > e^{-t}`, which is why the lower tail is
+  strict. The upper tail needs no change: for `k = 0` its event is `{Z ≥ 2t}`, of probability
+  `1 = e^0` at `t = 0` and `0` for `t > 0`.
 - Exponential moment, `k = 2`: `E exp(Z/4) = (1/2)^{-1} = 2`.
 
 ### 1.3 Sub-exponential products and sample covariances
@@ -353,12 +360,17 @@ Layer 8 needs Layer 1.
   RandomMatrices §2.1 with parameter `Cσ²` for a universal `C`. The proof writes
   `4UV = (U + V)² - (U - V)²`, bounds the moment generating function of the square of a
   sub-Gaussian variable by the Gaussian comparison
-  `E exp(sW²) ≤ (1 - 2sc)^{-1/2}` for proxy `c` and `s < 1/(2c)`, and recentres.
-- **Entrywise covariance concentration** (`measure_max_abs_sampleCovariance_sub_ge_le`): for
+  `E exp(sW²) ≤ (1 - 2sc)^{-1/2}` for proxy `c` and `0 ≤ s < 1/(2c)`, and recentres. The range
+  `s ≥ 0` is needed: for `W = 0`, `c = 1`, `s = -1` the claim would read `1 ≤ 1/√3`. The
+  argument only uses it at `s ≥ 0`: for either sign of `λ`, `E exp(λUV)` is bounded by
+  Cauchy–Schwarz through `E exp(|λ|(U ± V)²/2)`.
+- **Entrywise covariance concentration** (`measure_max_abs_sampleCovariance_sub_gt_le`): for
   independent `x₁, …, xₙ` in `EuclideanSpace ℝ (Fin p)` with common covariance `Σ`, each
   coordinate of each `xᵢ` sub-Gaussian with proxy `σ²`, and `Σ̂ = n⁻¹ ∑ xᵢ xᵢᵀ`, there are
   universal constants `c₀, c₁, c₂ > 0` such that for `n > log p` and `δ > 0`,
-  `P(maxⱼₖ |Σ̂ⱼₖ - Σⱼₖ| ≥ σ²(c₀√((log p)/n) + δ)) ≤ c₁ exp(-c₂ n min(δ, δ²))`.
+  `P(maxⱼₖ |Σ̂ⱼₖ - Σⱼₖ| > σ²(c₀√((log p)/n) + δ)) ≤ c₁ exp(-c₂ n min(δ, δ²))`. The exceedance
+  is strict: with `σ = 0` all observations vanish a.e. and `Σ = 0`, and the non-strict event
+  would have probability `1` for every `n`.
   The proof is Bernstein's inequality for sub-exponential sums (RandomMatrices §2.1) for each
   entry and the union bound over `p²` entries; the term `c₀√((log p)/n)` absorbs `2 log p`,
   using `n > log p` when `c₀√((log p)/n) > 1`.
@@ -385,7 +397,8 @@ Layer 8 needs Layer 1.
   `‖M‖ ≤ ‖B‖`, by `|Mv| ≤ B|v|` coordinatewise. Tau Ceti's
   `Matrix.norm_toEuclideanLin_le_of_entry_le` is the uniform-entry special case only.
 - **Schur test** (`norm_le_sqrt_maxRowSum_mul_maxColSum`; symmetric form `norm_le_of_rowSum_le`): `‖A‖² ≤ (maxᵢ ∑ⱼ |Aᵢⱼ|)(maxⱼ ∑ᵢ |Aᵢⱼ|)`.
-  For a symmetric `A` this gives `‖A‖ ≤ maxᵢ ∑ⱼ |Aᵢⱼ|`, and for a symmetric `0–1` matrix with at
+  For a symmetric `A` this gives `‖A‖ ≤ b` whenever `0 ≤ b` and every row sum `∑ⱼ |Aᵢⱼ|` is at
+  most `b` (the sign condition matters only for the empty index type, where `‖A‖ = 0`), and for a symmetric `0–1` matrix with at
   most `s` ones per row, `‖A‖ ≤ s`.
 - **`∞ → ∞` bounds**: for `A` with `∀ i, ∑ⱼ |Aᵢⱼ| ≤ b`, `|(Av)ᵢ| ≤ b maxⱼ |vⱼ|`; for a `k × k`
   positive definite `M` with `λ_min(M) ≥ c > 0`, `∑ⱼ |(M⁻¹)ᵢⱼ| ≤ √k/c`.
@@ -485,6 +498,10 @@ RandomMatrices §§2.1, 2.4.
 *Needs:* 2.1; Foundations 9.3 (the restricted isometry property, the best `s`-sparse error).
 
 ### 2.3 Robust nullspace property and stable recovery
+
+Throughout this section `s ≥ 1`. At `s = 0` the restricted isometry hypothesis is empty and the
+`ℓ²` bound would divide by `√0`, which Lean reads as `0`: for `A = 0 ∈ ℝ^{1×1}`, `β = 1`,
+`y = 0`, `η = 0` the minimizer is `β♯ = 0` and the bound would read `1 ≤ 0`.
 
 - `HasRobustNullspace A s ρ τ`: for every `v` and every `S` with `|S| ≤ s`,
   `‖v_S‖ ≤ ρ‖v_{Sᶜ}‖₁/√s + τ‖Av‖` (the `ℓ²`-robust nullspace property, Foucart–Rauhut, Def 4.21,
@@ -718,13 +735,15 @@ orthogonal projection onto a subspace `K`.
 
 ### 4.1 Penalized model selection
 
-Let `M` be a countable type, `(S_m)` subspaces of dimensions `d_m`, and `π : M → ℝ` with
+Let `M` be a nonempty countable type, `(S_m)` subspaces of dimensions `d_m`, and `π : M → ℝ` with
 `π_m > 0` and `∑ π_m ≤ 1` (summable). For a penalty `pen : M → ℝ` the criterion is
 `crit(m, Y) = ‖Y - P_{S_m} Y‖ₙ² + pen(m)`.
 
 - **Selectors** (`exists_measurable_penalizedSelector`): if
   `pen(m) ≥ κσ²(d_m + log(1/π_m))/n` with `κ > 0`, a minimizer of `crit(·, Y)` exists for every
-  `Y`, and there is a measurable selector `m̂` with `m̂(Y)` a minimizer. For fixed `Y` and `m₀`,
+  `Y`, and there is a measurable selector `m̂` with `m̂(Y)` a minimizer. Nonemptiness is needed
+  here (for `M` empty there is no map into `M`); the oracle inequality below takes `m̂` as given.
+  For fixed `Y` and any `m₀ ∈ M`,
   only finitely many `m` have `pen(m) ≤ crit(m₀, Y)`, since `π_m ≥ exp(-n crit(m₀, Y)/(κσ²))`
   for them and `∑ π_m ≤ 1`. The smallest minimizer in an enumeration of `M` is measurable.
 - **Oracle inequality** (`penalized_model_selection`): there is a universal `κ₀` such that for
@@ -1083,10 +1102,20 @@ The graphical lasso objective is
   `|⟪Σ̂ - Σ, D⟫_F| ≤ (λ/2)‖D‖₁`, and the support `S` of `Θ*` (with `|S| ≤ mp`) gives
   `0 ≥ F(Θ* + D) - F(Θ*) ≥ (κ/2)‖D‖_F² - (3λ/2)√(mp)‖D‖_F`, so `‖D‖_F ≤ 3λ√(mp)/κ < 1`, which
   excludes `‖Θ̂ - Θ*‖_F` above this value.
-- **Sub-Gaussian coordinates** (`graphicalLasso_event_prob`): if each coordinate of the
+- **Covariance-error event** (`graphicalLasso_covarianceEvent_prob`): if each coordinate of the
   observations has proxy `σ²`, there are universal `c₀, c₁, c₂ > 0` such that for `n > log p`,
-  `0 < δ ≤ 1` and `λ = c₀σ²(√((log p)/n) + δ)`, the event of the deterministic theorem has
-  probability at least `1 - c₁ exp(-c₂nδ²)` (1.3).
+  `0 < δ ≤ 1` and `λ = c₀σ²(√((log p)/n) + δ)`, the event `maxⱼₖ |Σ̂ⱼₖ - Σⱼₖ| ≤ λ/2` has
+  probability at least `1 - c₁ exp(-c₂nδ²)` (1.3). This is only the covariance hypothesis of the
+  deterministic theorem. Its smallness hypothesis `3(‖Θ*‖ + 1)²λ√(mp) < 1` is deterministic and
+  is not implied: for `p = m = 1`, `δ = 1`, `σ = 1` and observations of variance `ε ≤ 1`, one has
+  `Θ* = 1/ε` and `λ ≥ c₀`, so the condition fails for small `ε` at every `n`. Combining the two
+  therefore needs the explicit restriction `3(‖Θ*‖ + 1)²c₀σ²(√((log p)/n) + δ)√(mp) < 1`, which
+  holds for instance when `n > 36c₀²(‖Θ*‖ + 1)⁴σ⁴mp log p` and
+  `δ < (6c₀(‖Θ*‖ + 1)²σ²√(mp))⁻¹` (Wainwright,
+  Prop 11.9, p. 355, also keeps the smallness condition as a separate assumption). Under both,
+  the estimator exists: `Σ̂` is positive semidefinite by construction, and `Σⱼⱼ ≥ λ_min(Σ) =
+  ‖Θ*‖⁻¹ > λ/2` (the smallness condition with `m, p ≥ 1` gives `λ < 1/(3(‖Θ*‖ + 1)²)`), so
+  `Σ̂ⱼⱼ > 0` on the event and `existsUnique_graphicalLasso` applies.
 
 *Needs:* 1.3; Mathlib `Matrix.det`, `Matrix.PosDef`, `StrictConvexOn`.
 

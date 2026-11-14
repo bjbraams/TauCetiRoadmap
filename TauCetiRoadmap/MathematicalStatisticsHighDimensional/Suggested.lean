@@ -80,10 +80,11 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 theorem hasSubgaussianMGF_gaussianReal {X : Ω → ℝ} {v : ℝ≥0}
     (hX : HasLaw X (gaussianReal 0 v) μ) : HasSubgaussianMGF X v μ := sorry
 
-/-- **1.1** Maximal inequality for finitely many sub-Gaussian variables, without independence. -/
-theorem measure_max_abs_ge_le [IsProbabilityMeasure μ] {N : ℕ} [NeZero N] {Z : Fin N → Ω → ℝ}
+/-- **1.1** Maximal inequality for finitely many sub-Gaussian variables, without independence.
+The exceedance is strict, so that the proxy-zero case (`Zⱼ = 0` a.e.) is covered. -/
+theorem measure_max_abs_gt_le [IsProbabilityMeasure μ] {N : ℕ} [NeZero N] {Z : Fin N → Ω → ℝ}
     {c : ℝ≥0} (hZ : ∀ j, HasSubgaussianMGF (Z j) c μ) {t : ℝ} (ht : 0 ≤ t) :
-    μ.real {ω | √(2 * c * (Real.log N + t)) ≤
+    μ.real {ω | √(2 * c * (Real.log N + t)) <
       Finset.univ.sup' Finset.univ_nonempty (fun j ↦ |Z j ω|)} ≤ 2 * Real.exp (-t) := sorry
 
 /-- **1.1** Expected maximum of finitely many sub-Gaussian variables. -/
@@ -103,13 +104,15 @@ theorem chiSquared_tail_upper (k : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     (TauCeti.Probability.chiSquaredMeasure k).real
       {z | k + 2 * √(k * t) + 2 * t ≤ z} ≤ Real.exp (-t) := sorry
 
-/-- **1.2** The lower chi-squared tail. -/
+/-- **1.2** The lower chi-squared tail. The event is strict, so that `k = 0`
+(`chiSquaredMeasure 0 = dirac 0`) is covered. -/
 theorem chiSquared_tail_lower (k : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     (TauCeti.Probability.chiSquaredMeasure k).real
-      {z | z ≤ k - 2 * √(k * t)} ≤ Real.exp (-t) := sorry
+      {z | z < k - 2 * √(k * t)} ≤ Real.exp (-t) := sorry
 
-/-- **1.3** Entrywise concentration of a sample covariance with sub-Gaussian coordinates. -/
-theorem measure_max_abs_sampleCovariance_sub_ge_le :
+/-- **1.3** Entrywise concentration of a sample covariance with sub-Gaussian coordinates. The
+exceedance is strict, so that the proxy-zero case is covered. -/
+theorem measure_max_abs_sampleCovariance_sub_gt_le :
     ∃ c₀ c₁ c₂ : ℝ, 0 < c₀ ∧ 0 < c₁ ∧ 0 < c₂ ∧
       ∀ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (n p : ℕ)
         (x : Fin n → Ω → EuclideanSpace ℝ (Fin p)) (Sig : Matrix (Fin p) (Fin p) ℝ) (σ : ℝ≥0)
@@ -117,7 +120,7 @@ theorem measure_max_abs_sampleCovariance_sub_ge_le :
         (∀ i j, HasSubgaussianMGF (fun ω ↦ x i ω j) (σ ^ 2) μ) →
         (∀ i j k, ∫ ω, x i ω j * x i ω k ∂μ = Sig j k) →
         Real.log p < n → 0 < δ →
-        μ.real {ω | ∃ j k, (σ : ℝ) ^ 2 * (c₀ * √(Real.log p / n) + δ) ≤
+        μ.real {ω | ∃ j k, (σ : ℝ) ^ 2 * (c₀ * √(Real.log p / n) + δ) <
           |(n : ℝ)⁻¹ * ∑ i, x i ω j * x i ω k - Sig j k|} ≤
           c₁ * Real.exp (-c₂ * n * min δ (δ ^ 2)) := sorry
 
@@ -141,7 +144,7 @@ theorem norm_le_norm_of_abs_le {m n : Type*} [Fintype m] [Fintype n] [DecidableE
 /-- **1.4** The Schur test for a symmetric matrix: the operator norm is at most the largest
 absolute row sum. -/
 theorem norm_le_of_rowSum_le {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℝ}
-    (hA : A.IsSymm) {b : ℝ} (hb : ∀ i, ∑ j, |A i j| ≤ b) : ‖A‖ ≤ b := sorry
+    (hA : A.IsSymm) {b : ℝ} (hb0 : 0 ≤ b) (hb : ∀ i, ∑ j, |A i j| ≤ b) : ‖A‖ ≤ b := sorry
 
 /-- The nuclear norm of a `d₁ × d₂` real matrix: Tau Ceti's nuclear seminorm of its action. -/
 def nuclearNorm {d₁ d₂ : ℕ} (Θ : Matrix (Fin d₁) (Fin d₂) ℝ) : ℝ :=
@@ -194,10 +197,11 @@ theorem hasRestrictedNullspace_of_rip (X : Matrix (Fin n) (Fin p) ℝ) {s : ℕ}
     (hS : S.card ≤ s) : HasRestrictedNullspace X S := sorry
 
 /-- **2.3** Stable recovery under `δ₂ₛ < 4/√41` (Foucart–Rauhut, Thm 6.12): the constants depend
-only on the restricted isometry constant. -/
+only on the restricted isometry constant. The sparsity is positive: at `s = 0` the restricted
+isometry hypothesis is empty and `/ √0 = 0`. -/
 theorem stable_recovery {δ : ℝ} (hδ : δ < 4 / √41) :
     ∃ C D : ℝ, 0 < C ∧ 0 < D ∧
-      ∀ (n p s : ℕ) (A : Matrix (Fin n) (Fin p) ℝ), HasRIP A (2 * s) δ →
+      ∀ (n p s : ℕ) (A : Matrix (Fin n) (Fin p) ℝ), 0 < s → HasRIP A (2 * s) δ →
         ∀ (β : EuclideanSpace ℝ (Fin p)) (y : EuclideanSpace ℝ (Fin n)) (η : ℝ),
           ‖Matrix.toEuclideanLin A β - y‖ ≤ η →
           ∀ βs, IsMinOn (restrictedL1Norm Finset.univ)
@@ -425,7 +429,7 @@ def penalizedCriterion {M : Type*} (S : M → Submodule ℝ (EuclideanSpace ℝ 
 
 /-- **4.1** A measurable selector of a minimizer of the penalized criterion exists when the
 penalty dominates `κσ²(d_m + log(1/π_m))/n`. -/
-theorem exists_measurable_penalizedSelector (hn : 0 < n) {M : Type*} [Countable M]
+theorem exists_measurable_penalizedSelector (hn : 0 < n) {M : Type*} [Countable M] [Nonempty M]
     [MeasurableSpace M] [MeasurableSingletonClass M] (S : M → Submodule ℝ (EuclideanSpace ℝ (Fin n)))
     (π pen : M → ℝ) {κ σ : ℝ} (hκ : 0 < κ) (hσ : 0 < σ) (hπ : ∀ m, 0 < π m) (hsum : Summable π)
     (hsum1 : ∑' m, π m ≤ 1)
@@ -854,9 +858,11 @@ theorem graphicalLasso_frobenius_det {p m : ℕ} {Θs Sh : Matrix (Fin p) (Fin p
     (hΘh : Θh.PosDef) (hmin : IsMinOn (glassoObjective Sh lam) {Θ | Θ.PosDef} Θh) :
     frobNormSq (Θh - Θs) ≤ 9 * (‖Θs‖ + 1) ^ 4 * m * p * lam ^ 2 := sorry
 
-/-- **7.4** The event of the deterministic graphical-lasso theorem for sub-Gaussian
-coordinates. -/
-theorem graphicalLasso_event_prob :
+/-- **7.4** The covariance-error event `maxⱼₖ |Σ̂ⱼₖ - Σⱼₖ| ≤ λ/2` for sub-Gaussian coordinates,
+at `λ = c₀σ²(√((log p)/n) + δ)`. This is the `hev` hypothesis of
+`graphicalLasso_frobenius_det` only; the smallness hypothesis `hsmall` is separate and
+deterministic. -/
+theorem graphicalLasso_covarianceEvent_prob :
     ∃ c₀ c₁ c₂ : ℝ, 0 < c₀ ∧ 0 < c₁ ∧ 0 < c₂ ∧
       ∀ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (n p : ℕ)
         (x : Fin n → Ω → EuclideanSpace ℝ (Fin p)) (Sig : Matrix (Fin p) (Fin p) ℝ) (σ : ℝ≥0)
