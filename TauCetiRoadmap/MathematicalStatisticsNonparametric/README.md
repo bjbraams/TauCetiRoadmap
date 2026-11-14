@@ -29,9 +29,9 @@ a proof route.
 **This roadmap is a supplier.** Layers 1 and 2 and the soft-threshold section 6.4 are
 self-contained: they need only Mathlib, Tau Ceti and
 [MathematicalStatisticsFoundations](../MathematicalStatisticsFoundations/README.md) (6.4 also uses
-the finite form of 6.1), and their headline statements are the contract used by the
-high-dimensional statistics roadmap MathematicalStatisticsHighDimensional. The remaining layers also consume the empirical-process,
-contiguity and argmax material of the asymptotic statistics roadmap
+the finite form of 6.1), and their headline statements are the contract used by the high-dimensional
+statistics roadmap MathematicalStatisticsHighDimensional. The remaining layers also consume the
+empirical-process, contiguity and argmax material of the asymptotic statistics roadmap
 MathematicalStatisticsAsymptotic (see [Exact supplier contracts](#exact-supplier-contracts)).
 
 `Suggested.lean` states the headlines of every layer against the pinned Mathlib and Tau Ceti,
@@ -126,8 +126,8 @@ Every result that is not listed in a layer belongs to the
 
 These are fixed for every target. A statement that departs from them is a different target.
 
-- **Namespace.** The implementation is in `TauCeti`, with Mathlib's `ProbabilityTheory` and
-  `MeasureTheory` opened throughout. `Suggested.lean` states the prototypes in the namespace
+- **Namespace.** The implementation is in the namespace TauCeti, with Mathlib's `ProbabilityTheory`
+  and `MeasureTheory` opened throughout. `Suggested.lean` states the prototypes in the namespace
   `TauCetiRoadmap.MathematicalStatisticsNonparametric`.
 - **Families, tests and samples** are those of
   [MathematicalStatisticsFoundations](../MathematicalStatisticsFoundations/README.md): a family
@@ -214,11 +214,12 @@ These are fixed for every target. A statement that departs from them is a differ
   (`Mathlib/InformationTheory/Hamming.lean`), `Metric.packingNumber`
   (`Mathlib/Topology/MetricSpace/CoveringNumbers.lean`), `Tuple.sort`, `Equiv.Perm`,
   `Finset.card`.
-- **Measures and kernels:** `Measure.pi`, `Measure.infinitePi` (`Mathlib/Probability/ProductMeasure.lean`),
-  `Measure.rnDeriv`, `Measure.withDensity`, `Kernel`, `IsMarkovKernel`, `Kernel.deterministic`,
-  `Measure.bind`, `StieltjesFunction.measure`, `cdf`, `ProbabilityTheory.condExp`.
+- **Measures and kernels:** `Measure.pi`, `Measure.infinitePi`
+  (`Mathlib/Probability/ProductMeasure.lean`), `Measure.rnDeriv`, `Measure.withDensity`, `Kernel`,
+  `IsMarkovKernel`, `Kernel.deterministic`, `Measure.bind`, `StieltjesFunction.measure`, `cdf`,
+  `MeasureTheory.condExp`.
 - **Gaussian laws and limit theorems:** `gaussianReal`, `stdGaussian`, `multivariateGaussian`,
-  `IsGaussian` (`Mathlib/Probability/Distributions/Gaussian/Basic.lean`), the central limit
+  `IsGaussian` (`Mathlib/Probability/Distributions/Gaussian/`), the central limit
   theorem `tendstoInDistribution_inv_sqrt_mul_sum_sub`, the Cramér–Wold device
   `tendstoInDistribution_iff_tendstoInDistribution_inner`, martingale convergence
   `tendsto_ae_condExp` and `tendsto_eLpNorm_condExp`
@@ -227,12 +228,13 @@ These are fixed for every target. A statement that departs from them is a differ
   (`Mathlib/Probability/BrownianMotion/Basic.lean`), processes `ℝ≥0 → Ω → ℝ` with continuous
   paths.
 - **Hilbert spaces and operators:** `HilbertBasis`, `Orthonormal`, `OrthonormalBasis`,
-  `orthogonalProjection`, `Submodule.starProjection`, `exists_norm_eq_iInf_of_complete_convex`
-  and `norm_eq_iInf_iff_real_inner_le_zero` (`Mathlib/Analysis/InnerProductSpace/Projection/`),
-  `IsCompactOperator`, `ContinuousLinearMap.IsPositive`, `LinearMap.IsSymmetric`,
-  `HasEigenvector`; the reproducing-kernel Hilbert space class `RKHS` with `RKHS.kerFun` and
-  `RKHS.inner_kerFun` (`Mathlib/Analysis/InnerProductSpace/Reproducing.lean`); the uncentered
-  covariance operator `ProbabilityTheory.covarianceOperator` with `covarianceOperator_inner` and
+  `Submodule.orthogonalProjectionOnto`, `Submodule.starProjection`,
+  `exists_norm_eq_iInf_of_complete_convex` and `norm_eq_iInf_iff_real_inner_le_zero`
+  (`Mathlib/Analysis/InnerProductSpace/Projection/`), `IsCompactOperator`,
+  `ContinuousLinearMap.IsPositive`, `LinearMap.IsSymmetric`, `Module.End.HasEigenvector`; the
+  reproducing-kernel Hilbert space class `RKHS` with `RKHS.kerFun` and `RKHS.inner_kerFun`
+  (`Mathlib/Analysis/InnerProductSpace/Reproducing.lean`); the uncentered covariance operator
+  `ProbabilityTheory.covarianceOperator` with `covarianceOperator_inner` and
   `isPositive_covarianceOperator` (`Mathlib/Probability/Moments/CovarianceBilin.lean`).
 - **Analysis:** `HolderWith`, `HolderOnWith`, `iteratedDeriv`, `ContDiff`, `ConcaveOn`,
   `ConvexOn`, `MonotoneOn`, `AntitoneOn`, `Real.cos` and `Real.sin` for the trigonometric
@@ -241,21 +243,27 @@ These are fixed for every target. A statement that departs from them is a differ
 ### From Tau Ceti
 
 - **Kullback–Leibler** (`TauCeti/InformationTheory/KullbackLeibler/`): Pinsker
-  `TauCeti.etvDist_sq_le_two_mul_klDiv` and `two_mul_sq_measureReal_sub_le_klDiv`
-  (`Pinsker.lean`); `klDiv_prod_prod`, `klDiv_prod_prod_eq_add`, `klDiv_prod_left`,
-  `klDiv_prod_right`, `klDiv_compProd_eq_add_lintegral` (`ChainRule.lean`); convexity
-  `klDiv_smul_add_smul_le` (`Convex.lean`); `klDiv_eq_sum_klFun_singleton` (`Finite.lean`);
-  `lowerSemicontinuous_klDiv_probabilityMeasure` (`Variational.lean`).
+  `TauCeti.etvDist_sq_le_two_mul_klDiv` and `TauCeti.two_mul_sq_measureReal_sub_le_klDiv`
+  (`Pinsker.lean`); `TauCeti.klDiv_prod_prod`, `TauCeti.klDiv_prod_prod_eq_add`,
+  `TauCeti.klDiv_prod_left`, `TauCeti.klDiv_prod_right`,
+  `TauCeti.klDiv_compProd_eq_add_lintegral` (`ChainRule.lean`); convexity
+  `TauCeti.klDiv_smul_add_smul_le` (`Convex.lean`); `TauCeti.klDiv_eq_sum_klFun_singleton`
+  (`Finite.lean`); `TauCeti.lowerSemicontinuous_klDiv_probabilityMeasure` (`Variational.lean`).
 - **Total variation:** `MeasureTheory.etvDist_eq_two_mul_iSup_sub`.
 - **Concentration:** McDiarmid's inequality
   `TauCeti.Probability.hasSubgaussianMGF_of_bounded_differences_fin`
-  (`TauCeti/Probability/Moments/McDiarmid.lean`).
-- **Counting laws:** `hasLaw_card_filter_mem_pi` (Poisson-binomial counts,
-  `TauCeti/Probability/Distributions/PoissonBinomial/Count.lean`), `iIndepFun.hasLaw_sum_bernoulli`,
-  `binomial_tail_eq_regularizedIncompleteBeta`.
-- **Order statistics and quantiles:** `TauCeti.orderStatistic`, the chamber formula
-  `map_orderStatistics_pi`, `map_orderStatistic_pi_uniformMeasure`, `cdf_map_eq_volume_restrict`
-  and `map_quantile_volume_Ioo` (`TauCeti/Probability/Quantile.lean`).
+  (`TauCeti/Probability/McDiarmid.lean`).
+- **Counting laws:** `TauCeti.Probability.hasLaw_card_filter_mem_pi` (Poisson-binomial counts,
+  `TauCeti/Probability/Distributions/PoissonBinomial/Count.lean`),
+  `TauCeti.Probability.iIndepFun.hasLaw_sum_bernoulli`,
+  `TauCeti.Probability.binomial_tail_eq_regularizedIncompleteBeta`.
+- **Order statistics and quantiles:** `TauCeti.orderStatistic`
+  (`TauCeti/Data/Fin/Tuple/OrderStatistic.lean`), the chamber formula
+  `TauCeti.Probability.map_orderStatistics_pi` and
+  `TauCeti.Probability.map_orderStatistic_pi_uniformMeasure`
+  (`TauCeti/Probability/Distributions/OrderStatistic/`), `MeasureTheory.Measure.quantile`,
+  `MeasureTheory.Measure.cdf_map_eq_volume_restrict` and
+  `MeasureTheory.Measure.map_quantile_volume_Ioo` (`TauCeti/Probability/Quantile.lean`).
 - **Gaussian projections:** `HasLaw.norm_sq_orthogonalProjectionOnto_stdGaussian` and
   `HasLaw.iIndepFun_orthogonalProjectionOnto_stdGaussian`
   (`TauCeti/Probability/Distributions/Gaussian/Projection.lean`); the chi-squared laws
@@ -267,8 +275,9 @@ These are fixed for every target. A statement that departs from them is a differ
   (`TauCeti/Analysis/Convex/LogConcave.lean`) and the Prékopa–Leindler consequence
   `TauCeti.LogConcave.lintegral_prod_right` (`TauCeti/MeasureTheory/Integral/PrekopaLeindler.lean`).
 - **Hilbert–Schmidt operators:** `ContinuousLinearMap.hilbertSchmidtEnergy` and
-  `hilbertSchmidtNorm` (`TauCeti/Analysis/InnerProductSpace/HilbertSchmidt/Basic.lean`),
-  `tsum_singularValue_sq_eq_hilbertSchmidtEnergy`
+  `ContinuousLinearMap.hilbertSchmidtNorm`
+  (`TauCeti/Analysis/InnerProductSpace/HilbertSchmidt/Basic.lean`),
+  `ContinuousLinearMap.tsum_singularValue_sq_eq_hilbertSchmidtEnergy`
   (`OperatorIdeal/ApproximationNumber/HilbertSchmidt.lean`), and the min–max characterization
   `singularValue_eq_iInf_nnnorm_comp_orthogonal` (`ApproximationNumber/MinMax.lean`).
 - **Spectral theory and approximation numbers:**
@@ -277,8 +286,9 @@ These are fixed for every target. A statement that departs from them is a differ
   space has a Hilbert basis of eigenvectors; `ContinuousLinearMap.singularValue`
   (`TauCeti/Analysis/OperatorIdeal/ApproximationNumber/Basic.lean`),
   `IsCompactOperator.tendsto_singularValue`, `ContinuousLinearMap.nuclearENorm`
-  (`OperatorIdeal/Nuclear/Basic.lean`), `kyFanGauge`,
-  `IsPositive.exists_orthonormal_kyFanGauge_le_sum_re_inner_add`, and the finite-dimensional Ky
+  (`OperatorIdeal/Nuclear/Basic.lean`), `ContinuousLinearMap.kyFanGauge`,
+  `ContinuousLinearMap.IsPositive.exists_orthonormal_kyFanGauge_le_sum_re_inner_add`, and the
+  finite-dimensional Ky
   Fan principle `LinearMap.IsSymmetric.sum_re_inner_apply_self_le_sum_eigenvalues`.
 
 ### From MathematicalStatisticsFoundations
@@ -286,14 +296,14 @@ These are fixed for every target. A statement that departs from them is a differ
 [MathematicalStatisticsFoundations](../MathematicalStatisticsFoundations/README.md) is consumed
 as follows, with its names as the contract:
 - 2.4: the U-statistic `uStatistic m n h x`;
-- 5.1: the law of the ranks `map_sort_eq_and_indepFun_orderStatistics`: under an atomless law
-  the sorting permutation is uniform and independent of the order statistics;
+- 5.1: the law of the ranks: under an atomless law the sorting permutation is uniform and
+  independent of the order statistics;
 - 6.2: the Neyman–Pearson lemma for tests in `[0, 1]`, used in 3.2 for locally most powerful
   rank tests;
-- Layer 8: `IsBoundedInProbability`, the adapters to `TendstoInMeasure` and
-  `TendstoInDistribution`, Slutsky's lemma, the delta method
-  `tendstoInDistribution_delta_method`, `IsIndependentIdenticallyDistributed` with the weak law
-  of large numbers, and contiguity `IsContiguous`;
+- Layer 8: the adapters to Mathlib's `TendstoInMeasure` and `TendstoInDistribution` (8.1),
+  boundedness in probability (8.2), Slutsky's lemma and the delta method (8.4),
+  `IsIndependentIdenticallyDistributed` with the weak law of large numbers (8.5), and contiguity
+  (8.6);
 - 9.1: the empirical distribution function and the sample quantile;
 - 9.2: the statistical form of total variation, the distribution-function bound and the
   Kolmogorov–Smirnov statistic `sup_{t ∈ ℚ} |F̂ₙ(t) - cdf P t|`;
@@ -303,10 +313,10 @@ as follows, with its names as the contract:
 
 The asymptotic statistics roadmap MathematicalStatisticsAsymptotic owns the following, consumed
 by name and material:
-- weak convergence in `ℓ^∞(T)` with the continuous-mapping theorem, and convergence from
-  finite-dimensional laws plus asymptotic equicontinuity
-  (`tendstoInOuterDistribution_of_marginal_of_equicontinuous`, `ext_of_marginal`, 2.3);
-- the bracketing maximal inequality (3.3), in its extended outer expectation `outerLIntegral`,
+- weak convergence in `ℓ^∞(T)` with the continuous-mapping theorem, convergence from
+  finite-dimensional laws plus asymptotic equicontinuity, and the uniqueness of a tight law
+  given its finite-dimensional marginals (2.3);
+- the bracketing maximal inequality (3.3), stated with the extended outer expectation of 2.1,
   and the classical Glivenko–Cantelli theorem (3.4);
 - the classical Donsker theorem for the empirical distribution function with the Brownian bridge
   limit, the Brownian bridge law described by its marginals;
@@ -377,23 +387,24 @@ Throughout, `P`, `Q` are probability measures on a measurable space `X`.
 - **Metric.** `√(sqHellinger P Q)` is symmetric and satisfies the triangle inequality: it is the
   `L²(μ)` distance of `√(dP/dμ)` and `√(dQ/dμ)` for `μ = P + Q + R`.
 - **Products.** `hellingerAffinity (P.prod P') (Q.prod Q')` is the product of the affinities, and
-  for finite products `hellingerAffinity (Measure.pi P) (Measure.pi Q) = ∏ i, hellingerAffinity
-  (P i) (Q i)`. Hence
+  for finite products
+  `hellingerAffinity (Measure.pi P) (Measure.pi Q) = ∏ i, hellingerAffinity (P i) (Q i)`. Hence
   `sqHellinger (Measure.pi (fun _ : Fin n ↦ P)) (Measure.pi (fun _ ↦ Q)) = 2 (1 - (1 - sqHellinger P Q / 2)^n)`
-  (Tsybakov, Def 2.3, property (iv), p. 83). Proof: densities of products are products of
-  densities, and Tonelli.
+  (Tsybakov, Def 2.3, property (iv), p. 83). Proof: densities of products are products of densities,
+  and Tonelli.
 - **Data processing.** For a Markov kernel `κ : Kernel X Y`,
   `hellingerAffinity P Q ≤ hellingerAffinity (κ ∘ₘ P) (κ ∘ₘ Q)`; in particular for a measurable
   map. Proof: with `p = dP/dν`, `q = dQ/dν` and the joint law `π = ν ⊗ₘ κ` on `X × Y`, whose
   second marginal is `κ ∘ₘ ν`, the densities of `κ ∘ₘ P` and `κ ∘ₘ Q` with respect to `κ ∘ₘ ν`
   are the conditional expectations `p'` and `q'` of `p ∘ Prod.fst` and `q ∘ Prod.fst` under `π`
-  given the second coordinate (`ProbabilityTheory.condExp`). The conditional Cauchy–Schwarz
+  given the second coordinate (`MeasureTheory.condExp`). The conditional Cauchy–Schwarz
   inequality `E[√(p q) | Y] ≤ √(p' q')` and integration against `κ ∘ₘ ν` give the claim. No joint
   density with respect to `ν ⊗ (κ ∘ₘ ν)` is used; none need exist (an identity kernel with an
   atomless `ν` has a joint law on the diagonal). Measurable maps are the deterministic kernels.
-- **Gaussian laws.** `hellingerAffinity (gaussianReal a v) (gaussianReal b v) = exp (-(a - b)² / (8 v))`
-  for `v > 0`; for the Gaussian sequence laws of the Conventions with `θ - θ'` finitely
-  supported, the affinity is `exp (-‖θ - θ'‖² / (8 ε²))`.
+- **Gaussian laws.**
+  `hellingerAffinity (gaussianReal a v) (gaussianReal b v) = exp (-(a - b)² / (8 v))` for `v > 0`;
+  for the Gaussian sequence laws of the Conventions with `θ - θ'` finitely supported, the affinity
+  is `exp (-‖θ - θ'‖² / (8 ε²))`.
 
 *Needs:* Mathlib `Measure.rnDeriv`, `Measure.pi`, `integral_gaussian`, `condExp`.
 
@@ -432,22 +443,24 @@ Throughout, `P`, `Q` are probability measures on a measurable space `X`.
   `P Q : Fin n → Measure X` probability measures, by induction from Tau Ceti's
   `klDiv_prod_prod_eq_add` through `MeasurableEquiv.piFinSuccAbove`; hence
   `klDiv (P^n) (Q^n) = n · klDiv P Q`.
-- **Gaussian laws.** `klDiv (gaussianReal a v) (gaussianReal b v) = ENNReal.ofReal ((a - b)² / (2 v))`
-  for `v > 0` (Tsybakov, Cor 2.1, p. 87, for `v = 1`), and for the Gaussian sequence laws with
-  `θ - θ'` finitely supported, `klDiv = ofReal (‖θ - θ'‖² / (2 ε²))`. Proof for the sequence
-  laws: split `ℕ` into the finite support `S` and its complement; `Measure.infinitePi` is the
-  product of the two blocks; the complement block is the same law under both parameters.
+- **Gaussian laws.**
+  `klDiv (gaussianReal a v) (gaussianReal b v) = ENNReal.ofReal ((a - b)² / (2 v))` for `v > 0`
+  (Tsybakov, Cor 2.1, p. 87, for `v = 1`), and for the Gaussian sequence laws with `θ - θ'` finitely
+  supported, `klDiv = ofReal (‖θ - θ'‖² / (2 ε²))`. Proof for the sequence laws: split `ℕ` into the
+  finite support `S` and its complement; `Measure.infinitePi` is the product of the two blocks; the
+  complement block is the same law under both parameters.
 - **Isotropic Gaussian laws on `ℝ^d`** (`klDiv_multivariateGaussian`): for
   `a, b : EuclideanSpace ℝ (Fin d)` and `v > 0`,
   `klDiv (multivariateGaussian a (v • 1)) (multivariateGaussian b (v • 1)) = ofReal (‖a - b‖² / (2 v))`.
   Proof: both laws are images of `Measure.pi (fun _ ↦ gaussianReal · v)` under the coordinate
-  equivalence, which preserves `klDiv`; then the finite-product formula and the scalar form.
-  The scalar form is `klDiv_gaussianReal`.
+  equivalence, which preserves `klDiv`; then the finite-product formula and the scalar form. The
+  scalar form is `klDiv_gaussianReal`.
 - **Binary divergence.** `klBin a b = a log (a/b) + (1 - a) log ((1 - a)/(1 - b))` for
-  `a, b ∈ [0, 1]`, with `0 log 0 = 0`, as a real number for `b ∈ (0, 1)`. It is the
-  divergence of `Ber a` from `Ber b`; it is jointly convex; and
-  `klBin a (1/M) ≥ a log M - log 2` for `M ≥ 1` and `a ∈ [0, 1]`. Proof of the last: `klBin a b =
-  -h(a) - a log b - (1 - a) log (1 - b) ≥ -log 2 + a log (1/b)`, with `h` the binary entropy.
+  `a, b ∈ [0, 1]`, with `0 log 0 = 0`, as a real number for `b ∈ (0, 1)`. It is the divergence of
+  `Ber a` from `Ber b`; it is jointly convex; and `klBin a (1/M) ≥ a log M - log 2` for `M ≥ 1` and
+  `a ∈ [0, 1]`. Proof of the last:
+  `klBin a b = -h(a) - a log b - (1 - a) log (1 - b) ≥ -log 2 + a log (1/b)`, with `h` the binary
+  entropy.
 - **Data processing to an event.** For a measurable set `A`,
   `ENNReal.ofReal (klBin (P.real A) (Q.real A)) ≤ klDiv P Q`, by `klDiv_map_le` for the
   indicator of `A`.
@@ -460,8 +473,8 @@ Throughout, `P`, `Q` are probability measures on a measurable space `X`.
 - `klDiv (gaussianReal 0 1) (gaussianReal 1 1) = 1/2` (python).
 - `klBin (1/2) (1/4) = ½ log 2 + ½ log (2/3) = 0.14384` (python), the divergence of `Ber 1/2`
   from `Ber 1/4`.
-- `klBin a (1/M) ≥ a log M - log 2` at `a = 1`, `M = 2`: `log 2 ≥ 0`; at `a = 1/2`, `M = 2`: `0 ≥
-  -½ log 2`.
+- `klBin a (1/M) ≥ a log M - log 2` at `a = 1`, `M = 2`: `log 2 ≥ 0`; at `a = 1/2`, `M = 2`:
+  `0 ≥ -½ log 2`.
 
 ### 1.4 Comparison inequalities
 
@@ -489,13 +502,13 @@ Throughout, `P`, `Q` are probability measures on a measurable space `X`.
 
 **Checks** (for `P = N(0, 1)`, `Q = N(1, 1)`, python):
 
-- `tvDist = 2 (2 Φ(1/2) - 1) = 0.76585`; `sqHellinger = 0.2350 ≤ 0.76585 ≤ √(0.2350 · 3.7650) =
-  0.9406`.
+- `tvDist = 2 (2 Φ(1/2) - 1) = 0.76585`;
+  `sqHellinger = 0.2350 ≤ 0.76585 ≤ √(0.2350 · 3.7650) = 0.9406`.
 - `1 - tvDist / 2 = 0.6171 ≥ ½ (1 - 0.1175)² = 0.3894` and `≥ ½ e^{-1/2} = 0.3033`.
 - Pinsker: `0.76585² = 0.5865 ≤ 2 · ½ = 1`.
 - `klDiv = 0.5 ≤ log (1 + (e - 1)) = 1 ≤ e - 1`.
-- Bernoulli `Ber 1/2`, `Ber 1/4`: `tvDist = 1/2`; `sqHellinger = 0.0681 ≤ 1/2`; `klDiv = 0.1438 ≥
-  0.0681`; Pinsker `1/4 ≤ 0.2877`; `log (4/3) = 0.2877 ≥ 0.1438`.
+- Bernoulli `Ber 1/2`, `Ber 1/4`: `tvDist = 1/2`; `sqHellinger = 0.0681 ≤ 1/2`;
+  `klDiv = 0.1438 ≥ 0.0681`; Pinsker `1/4 ≤ 0.2877`; `log (4/3) = 0.2877 ≥ 0.1438`.
 
 ### Examples
 
@@ -515,7 +528,7 @@ kernel `κ : Kernel X Y`, and a family `θ : ι → Y` of parameters indexes obs
 
 ### 2.1 Reduction to testing
 
-- **Estimation to testing** (`le_max_measure_dist_ge_of_test`): if `ι` is finite and
+- **Estimation to testing** (`le_max_measure_dist_ge_of_test`): if `ι` is finite and nonempty and
   `d (θ i) (θ j) ≥ 2 s` for `i ≠ j`, then for every estimator `κ` there is a Markov kernel
   `ψ : Kernel X ι` with `(ψ ∘ₘ P i) {i}ᶜ ≤ (κ ∘ₘ P i) {y | s ≤ d y (θ i)}` for every `i`
   (Wainwright, Prop 15.1, p. 487; Tsybakov, §2.2). The test is the composition of `κ` with a
@@ -537,8 +550,8 @@ For two parameters `θ₀`, `θ₁` with `d θ₀ θ₁ ≥ 2 s` and every estim
 - **Hellinger form** (Tsybakov, Thm 2.2(ii), p. 90): if `sqHellinger (P 0) (P 1) ≤ α < 2`, then
   `max (e 0) (e 1) ≥ ½ (1 - √(α (1 - α / 4)))`.
 - **Kullback–Leibler form** (Tsybakov, Thm 2.2(iii), p. 90): if `α ≥ 0` and
-  `klDiv (P 0) (P 1) ≤ ofReal α`, then `max (e 0) (e 1) ≥ max (¼ exp (-α)) ((1 - √(α / 2)) / 2)`. Proof: Bretagnolle–Huber and
-  Pinsker in 1.4.
+  `klDiv (P 0) (P 1) ≤ ofReal α`, then `max (e 0) (e 1) ≥ max (¼ exp (-α)) ((1 - √(α / 2)) / 2)`.
+  Proof: Bretagnolle–Huber and Pinsker in 1.4.
 - **Samples.** For `P j = Q j ^ n` with `klDiv (Q 0) (Q 1) ≠ ∞`, the Kullback–Leibler form
   holds with `α = n (klDiv (Q 0) (Q 1)).toReal` (1.3), and the Hellinger form with
   `α = 2 (1 - (1 - sqHellinger (Q 0) (Q 1) / 2)^n)` (1.1).
@@ -594,35 +607,35 @@ of a uniform index and the observation.
   divergence is `0` and the bound fails: four mutually singular Dirac laws and a reference law
   singular to all of them would give `1/2` for a problem with exact recovery.
 - **Packing form** (Tsybakov, Thm 2.5, p. 99, by the same argument): with the Varshamov–Gilbert
-  family of 2.3 indexing `M + 1` parameters and
-  `(M + 1)⁻¹ ∑ j klDiv (P j) (P 0) ≤ ofReal (α log M)` with `0 < α < 1/8`, the estimation form gives a positive lower bound independent of `m`.
+  family of 2.3 indexing `M + 1` parameters and `(M + 1)⁻¹ ∑ j klDiv (P j) (P 0) ≤ ofReal (α log M)`
+  with `0 < α < 1/8`, the estimation form gives a positive lower bound independent of `m`.
 
 *Needs:* 1.3, 2.1, 2.3; Tau Ceti `klDiv_smul_add_smul_le`; Mathlib `klDiv_map_le`.
 
 **Checks.**
 
-- Fano with `M = 2` and `P 0 = P 1`: `mutualInfoUniform = 0` and the bound is `1 - log 2 / log 2 =
-  0`, which is sharp in sign: the trivial test errs with probability `1/2 ≥ 0`.
+- Fano with `M = 2` and `P 0 = P 1`: `mutualInfoUniform = 0` and the bound is
+  `1 - log 2 / log 2 = 0`, which is sharp in sign: the trivial test errs with probability `1/2 ≥ 0`.
 - Mixture identity for `M = 2`, `P 0 = δ₀`, `P 1 = δ₁`, `Q = P̄`: both sides are `log 2`.
 
 ### 2.5 Assouad's lemma
 
 For `P : (Fin m → Bool) → Measure X` probability measures:
-- **Assouad's lemma** (`assouad`, Tsybakov, Lemma 2.12, p. 117; van der Vaart, Lemma 24.3,
-  p. 347): for every Markov kernel `κ : Kernel X (Fin m → Bool)`,
+- **Assouad's lemma** (`assouad`, Tsybakov, Lemma 2.12, p. 117; van der Vaart, Lemma 24.3, p. 347):
+  for every Markov kernel `κ : Kernel X (Fin m → Bool)`,
   `max_ω ∫ hammingDist ŵ ω ∂(κ ∘ₘ P ω) ≥ (m / 2) · min_{hammingDist ω ω' = 1} (1 - tvDist (P ω) (P ω') / 2)`.
-  Proof: write the Hamming distance as a sum over coordinates, bound the maximum by the average
-  over the cube, and for each coordinate pair the cube along that coordinate; each pair is a
-  two-point test bounded by the testing affinity of 1.4.
+  Proof: write the Hamming distance as a sum over coordinates, bound the maximum by the average over
+  the cube, and for each coordinate pair the cube along that coordinate; each pair is a two-point
+  test bounded by the testing affinity of 1.4.
 - **Divergence forms** (`assouad_klDiv`, Tsybakov, Thm 2.12, p. 118): if `α ≥ 0` and
-  `klDiv (P ω) (P ω') ≤ ofReal α` for neighbours, the right side is at least `(m / 2) max (½ exp (-α)) (1 - √(α / 2))`; if
-  `sqHellinger (P ω) (P ω') ≤ α < 2`, it is at least `(m / 2) (1 - √(α (1 - α / 4)))`.
+  `klDiv (P ω) (P ω') ≤ ofReal α` for neighbours, the right side is at least
+  `(m / 2) max (½ exp (-α)) (1 - √(α / 2))`; if `sqHellinger (P ω) (P ω') ≤ α < 2`, it is at least
+  `(m / 2) (1 - √(α (1 - α / 4)))`.
 - **Metric form** (`assouad_metric`): if `θ : (Fin m → Bool) → Y` satisfies
-  `d (θ ω) (θ ω')² ≥ c · hammingDist ω ω'` with `c > 0`, then every estimator `κ : Kernel X Y`
-  has `max_ω ∫⁻ y, ofReal (d y (θ ω)²) ∂(κ ∘ₘ P ω) ≥ ofReal ((c / 8) · m · min_{neighbours} (1 - tvDist / 2))`,
-  the risks taken in `ℝ≥0∞` (Conventions). Proof:
-  the nearest-index map `ŵ` of 2.1 has `d (θ ŵ) (θ ω) ≤ 2 d y (θ ω)`, so
-  `d y (θ ω)² ≥ (c / 4) hammingDist ŵ ω`.
+  `d (θ ω) (θ ω')² ≥ c · hammingDist ω ω'` with `c > 0`, then every estimator `κ : Kernel X Y` has
+  `max_ω ∫⁻ y, ofReal (d y (θ ω)²) ∂(κ ∘ₘ P ω) ≥ ofReal ((c / 8) · m · min_{neighbours} (1 - tvDist / 2))`,
+  the risks taken in `ℝ≥0∞` (Conventions). Proof: the nearest-index map `ŵ` of 2.1 has
+  `d (θ ŵ) (θ ω) ≤ 2 d y (θ ω)`, so `d y (θ ω)² ≥ (c / 4) hammingDist ŵ ω`.
 
 *Needs:* 1.4, 2.1; Mathlib `hammingDist`.
 
@@ -678,9 +691,9 @@ stated.
   equivariant under permutations of the coordinates.
 - **The law of the ranks** (`measure_rank_eq_perm`, van der Vaart, Lemma 13.1(i) and (iv), p. 174):
   the rank permutation is uniform on the `N!` permutations and independent of the vector of
-  order statistics. This is Foundations 5.1 (`map_sort_eq_and_indepFun_orderStatistics`)
-  restated for `rank`; the target here is only the translation.
-- **Signed ranks** (`map_signs_absRank_pi`, van der Vaart, Lemma 13.17, p. 182): if moreover `P`
+  order statistics. This is the law of the ranks of Foundations 5.1 restated for `rank`; the
+  target here is only the translation.
+- **Signed ranks** (`measure_signs_absRank_eq`, van der Vaart, Lemma 13.17, p. 182): if moreover `P`
   is symmetric (`P.map Neg.neg = P`), the signs `1_{0 < x i}` are independent fair Bernoulli
   variables, independent of the vector `absRank x`, which is uniform on the permutations.
   Proof: `x ↦ (sign x, |x|)` sends `P` to `Ber(1/2) ⊗ P.map abs`, and `P.map abs` is atomless.
@@ -713,7 +726,7 @@ stated.
   exact scores `2i/(N + 1) - 1` are an affine image of the Wilcoxon scores `i`; the standard
   normal gives `φ_f = Φ⁻¹`; the standard exponential scale family gives `-1 - log (1 - u)`, the
   Savage scores.
-- **Locally most powerful rank tests** (`hasDerivAt_measure_rank_eq`, van der Vaart, §13.1,
+- **Locally most powerful rank tests** (van der Vaart, §13.1,
   pp. 178–179): if `X i` has density `f (x - θ c i)`, independent, with `f` as above, then for
   every permutation `r`, `θ ↦ P_θ (rank = r)` is differentiable at `0` with derivative
   `(N!)⁻¹ ∑ i, c i · exactScore φ_f N (r i)`. Hence, by the Neyman–Pearson lemma on the finite set
@@ -729,8 +742,8 @@ stated.
 
 **Checks.**
 
-- `N = 3`, `c = (1, 0, 0)`, `a k = k`: `T = rank x 0` is uniform on `{1, 2, 3}`; mean `2 = 3 · ⅓ ·
-  2`, variance `2/3 = ½ · (4/9 + 1/9 + 1/9) · 2`.
+- `N = 3`, `c = (1, 0, 0)`, `a k = k`: `T = rank x 0` is uniform on `{1, 2, 3}`; mean
+  `2 = 3 · ⅓ · 2`, variance `2/3 = ½ · (4/9 + 1/9 + 1/9) · 2`.
 - Exact normal scores for `N = 2`: `E Φ⁻¹(U_{2(1)}) = -1/√π = -0.56419` (python), and the two
   scores sum to `0 = 2 ∫₀¹ Φ⁻¹`.
 - Logistic: `log f = -x - 2 log (1 + e^{-x})`, so `-(log f)' = 2F - 1` and `φ_f u = 2u - 1`.
@@ -786,8 +799,9 @@ stated.
   the lower median is `sInf {t | M/2 ≤ #{Walsh ≤ t}}` and the upper one
   `sInf {t | M/2 < #{Walsh ≤ t}}`.
 - **Equivariance.** For `n ≥ 1`, `hodgesLehmann (x + c) = hodgesLehmann x + c` and
-  `hodgesLehmann (a • x) = a · hodgesLehmann x` for every real `a`. For `n = 0` the estimator is
-  the junk value `0`, which is not translation equivariant.
+  `hodgesLehmann (a • x) = a · hodgesLehmann x` for every real `a`. For `n ≥ 1` both sets are
+  nonempty and bounded below, so the infima are the true medians; for `n = 0` the estimator is
+  `0` by an explicit convention, which is not translation equivariant.
 - **Tukey's identity** (`signedRankStatistic_sub_eq`): for `x` with distinct entries and `θ` not
   a Walsh average, `W⁺ (x - θ) = #{(i, j) | i ≤ j, θ < (x i + x j)/2}`. The two hypotheses make
   the values `|x i - θ|` distinct and nonzero; with ties the identity fails (`x = (1, 1)`,
@@ -805,6 +819,10 @@ stated.
 - `x = (1, 2, 6)`: the Walsh averages are `1, 1.5, 2, 3.5, 4, 6`; the medians are `2` and `3.5`, so
   `hodgesLehmann x = 2.75`. At `θ = 3`, `x - θ = (-2, -1, 3)`, `W⁺ = absRank 2 = 3`, and three Walsh
   averages exceed `3`.
+- `n = 0` (negative control): `M = 0` and `walshCount x t = 0`, so the first set
+  `{t | 0 ≤ walshCount x t}` is all of `ℝ`, unbounded below, and the second is empty; `sInf`
+  would return Lean's junk `0` for both, which is why the prototype states the value `0` as a
+  convention and claims equivariance only for `n ≥ 1`.
 
 ### 3.5 Distribution-free goodness-of-fit statistics
 
@@ -864,7 +882,7 @@ function of Foundations 9.1, and the order statistics `x₍₁₎ ≤ … ≤ x�
   taken in `ℝ≥0∞` and then in `ℝ`. It is a probability measure of mean `1/6` and variance `1/45`.
 
 *Needs:* 3.5 (the Gnedenko–Korolyuk formula); Mathlib `Real.tsum_exp_neg_mul_int_sq`,
-`Measure.withDensity`, `Measure.infinitePi`, `Measurable.ennreal_tsum`.
+`Measure.withDensity`, `Measure.infinitePi`, `Measurable.tsum`.
 
 **Checks** (python).
 
@@ -928,8 +946,8 @@ Mathlib `tendsto_eLpNorm_condExp`.
   level `α` under independence and power tending to `1` at every law with continuous marginals
   and `τ ≠ 0`; the same for `√n |r_s|` with `τ` replaced by `12 E[F_X(X) F_Y(Y)] - 3`. Proof:
   the limits above and consistency in probability of `τ̂` and `r_s`. For `τ̂`, a U-statistic with
-  a bounded kernel, `√n (τ̂ - τ)` converges in law (MathematicalStatisticsAsymptotic: nondegenerate
-  U-statistics, `tendstoInDistribution_uStatistic`), so `τ̂ - τ → 0` in probability by Slutsky
+  a bounded kernel, `√n (τ̂ - τ)` converges in law (MathematicalStatisticsAsymptotic 6.2,
+  nondegenerate U-statistics), so `τ̂ - τ → 0` in probability by Slutsky
   (Foundations 8.4). For `r_s`, with almost surely distinct coordinates,
   `R i = n F̂_n(X i)` and `S i = n Ĝ_n(Y i)`, so
   `r_s = 12 n²/(n² - 1) · n⁻¹ ∑ F̂_n(X i) Ĝ_n(Y i) - 3 (n + 1)/(n - 1)`; replacing `F̂_n`, `Ĝ_n`
@@ -956,13 +974,13 @@ U-statistics, multivariate central limit theorem, the classical Glivenko–Cante
 Two-sample shift: `X₁, …, X_m` with density `f (x - μ)` and `Y₁, …, Y_n` with density
 `f (x - ν)`, independent, `f` absolutely continuous with Fisher information `I_f < ∞`,
 `N = m + n`, `m / N → λ ∈ (0, 1)`.
-- **Power envelope** (`limsup_power_le_twoSample`, van der Vaart, Cor 15.14, p. 224): if
+- **Power envelope** (van der Vaart, Cor 15.14, p. 224): if
   `limsup_N E_{μ,ν} φ_N ≤ α` whenever `μ = ν = μ₀ + g/√N`, for every `g`, then at
   `μ = μ₀ + g/√N`, `ν = μ₀ + (g + h)/√N` with `h > 0`,
   `limsup_N E φ_N ≤ 1 - Φ (z_α - h √(λ (1 - λ) I_f))`. This is MathematicalStatisticsAsymptotic's
   power envelope applied to the two-sample shift experiment, which is locally asymptotically
   normal with information `λ (1 - λ) I_f` in the direction `h`.
-- **Power of rank tests** (`tendsto_power_rankTest`; the case of `φ_f` for the logistic law is
+- **Power of rank tests** (the case of `φ_f` for the logistic law is
   van der Vaart, Example 15.15, p. 225): the two-sample rank
   test of asymptotic level `α` with scores generated by `φ` has power tending to
   `1 - Φ (z_α - h √(λ (1 - λ)) ⟨φ, φ_f⟩ / ‖φ - ∫φ‖)` at the alternatives above, with the inner
@@ -986,10 +1004,11 @@ envelope.
   function `F`, `⟨Φ⁻¹, φ_f⟩ = ∫ f (x)² / φ_N (Φ⁻¹ (F x)) dx`, with `φ_N` the standard normal
   density (integration by parts), and `‖Φ⁻¹‖ = 1`.
 - **Chernoff–Savage** (`chernoffSavage`): for a density `f` with finite variance `σ²`,
-  `σ² (∫ f² / φ_N (Φ⁻¹ ∘ F))² ≥ 1`, with equality iff `f` is a normal density. By 4.3 and the
-  efficacy `1/σ` of the `t` test (MathematicalStatisticsAsymptotic), the left side is the
-  Pitman efficiency of the normal-scores test relative to the `t` test (Chernoff–Savage, 1958).
-  Proof: let `Z ~ N(0, 1)` and `g = F⁻¹ ∘ Φ`, an increasing map with `g(Z) ~ f`; then
+  `σ² (∫ f² / φ_N (Φ⁻¹ ∘ F))² ≥ 1`, with equality iff `f` is a normal density. The integral is taken
+  in `ℝ≥0∞` (it may be infinite, where a Bochner integral would be the junk `0`). By 4.3 and the
+  efficacy `1/σ` of the `t` test (MathematicalStatisticsAsymptotic), the left side is the Pitman
+  efficiency of the normal-scores test relative to the `t` test (Chernoff–Savage, 1958). Proof: let
+  `Z ~ N(0, 1)` and `g = F⁻¹ ∘ Φ`, an increasing map with `g(Z) ~ f`; then
   `∫ f² / φ_N (Φ⁻¹ ∘ F) = E[1/g'(Z)]`, `σ ≥ Cov(g(Z), Z) = E g'(Z)` by Cauchy–Schwarz and Stein's
   identity, and `E[1/g'(Z)] ≥ 1 / E g'(Z)` by Jensen; equality forces `g'` constant.
 
@@ -1019,8 +1038,8 @@ envelope.
 
 **Checks.**
 
-- Normal `f = N(0, 1)`: `∫ f² = 1/(2√π)` and the variance is `4π/12 = π/3`, against `1` for the mean:
-  efficiency `3/π`.
+- Normal `f = N(0, 1)`: `∫ f² = 1/(2√π)` and the variance is `4π/12 = π/3`, against `1` for the
+  mean: efficiency `3/π`.
 
 ### 4.6 The Kolmogorov–Smirnov limit and a Dvoretzky–Kiefer–Wolfowitz bound
 
@@ -1075,13 +1094,13 @@ empirical distribution function; Mathlib `IsBrownianReal`.
   computation `∫₀¹∫₀¹ (s ∧ t - s t) 2 sin (jπs) sin (kπt) ds dt = δ_{jk} (jπ)⁻²` shows they are
   independent `N(0, (jπ)⁻²)`; Parseval for the sine basis concludes.
 - **Two-sample Kolmogorov–Smirnov** (`tendstoInDistribution_twoSampleKS`): for sequences
-  `m k, n k → ∞` and a common continuous law, `√(m n / (m + n)) D_{m,n} ⇝ kolmogorovMeasure`.
-  Proof: `√(mn/(m + n)) (F̂_m - Ĝ_n)` is `√(n/(m + n))` times one empirical process minus
-  `√(m/(m + n))` times an independent one; along subsequences with `m/(m + n)` convergent, the
-  Donsker theorem of MathematicalStatisticsAsymptotic for both samples gives a Brownian-bridge
-  limit, whose supremum has the law `kolmogorovMeasure` by 4.6. If the two laws differ, the statistic
-  tends to `∞` in probability, so the test is consistent against every alternative (by the
-  Glivenko–Cantelli theorem of MathematicalStatisticsAsymptotic).
+  `m k, n k → ∞` and a common continuous law, `√(m n / (m + n)) D_{m,n} ⇝ kolmogorovMeasure`. Proof:
+  `√(mn/(m + n)) (F̂_m - Ĝ_n)` is `√(n/(m + n))` times one empirical process minus `√(m/(m + n))`
+  times an independent one; along subsequences with `m/(m + n)` convergent, the Donsker theorem of
+  MathematicalStatisticsAsymptotic for both samples gives a Brownian-bridge limit, whose supremum
+  has the law `kolmogorovMeasure` by 4.6. If the two laws differ, the statistic tends to `∞` in
+  probability, so the test is consistent against every alternative (by the Glivenko–Cantelli theorem
+  of MathematicalStatisticsAsymptotic).
 - **Estimated parameters.** Let `{F_θ}`, `θ ∈ Θ ⊆ ℝ^k` open, satisfy
   `sup_x |F_{θ+u}(x) - F_θ(x) - uᵀ Ḟ_θ(x)| = o(|u|)`, and let
   `√n (θ̂_n - θ) = n^{-1/2} ∑ ψ_θ(X i) + o_P(1)` with `E ψ_θ = 0`, `E |ψ_θ|² < ∞`. Then
@@ -1218,13 +1237,13 @@ Regression data are `(x i, Y i)`, `i : Fin n`, with design `x` and responses `Y`
   below), the estimator reproduces every
   polynomial of degree at most `p` exactly, and `p = 0` is Nadaraya–Watson.
 - A **linear smoother** is a matrix `L` with fitted values `L Y`. **Leave-one-out identity**
-  (`sum_sq_loo_eq`): if `L i i ≠ 1`, then `Y i - ∑_{j ≠ i} L i j Y j / (1 - L i i) =
-  (Y i - (L Y) i) / (1 - L i i)`; hence the leave-one-out cross-validation score equals
-  `n⁻¹ ∑ ((Y i - (L Y) i)/(1 - L i i))²`. For Nadaraya–Watson, local polynomials (with the
-  kernel centered at `x i`) and the smoothing splines of 5.8, `∑_{j ≠ i} L i j Y j / (1 - L i i)` is
-  the fit at `x i` computed without the `i`-th observation. Proof: the fit without observation
-  `i` is unchanged when the observation `(x i, m̂_{(-i)}(x i))` is added, since it has zero
-  residual; read off row `i`.
+  (`sum_sq_loo_eq`): if `L i i ≠ 1`, then
+  `Y i - ∑_{j ≠ i} L i j Y j / (1 - L i i) = (Y i - (L Y) i) / (1 - L i i)`; hence the leave-one-out
+  cross-validation score equals `n⁻¹ ∑ ((Y i - (L Y) i)/(1 - L i i))²`. For Nadaraya–Watson, local
+  polynomials (with the kernel centered at `x i`) and the smoothing splines of 5.8,
+  `∑_{j ≠ i} L i j Y j / (1 - L i i)` is the fit at `x i` computed without the `i`-th observation.
+  Proof: the fit without observation `i` is unchanged when the observation `(x i, m̂_{(-i)}(x i))`
+  is added, since it has zero residual; read off row `i`.
 - **Equivalent kernel.** For `μ_j = ∫ u^j K` and `S = (μ_{j+l})_{j,l ≤ p}` invertible,
   `K*_ν(t) = e_νᵀ S⁻¹ (1, t, …, t^p)ᵀ K(t)` satisfies `∫ t^q K*_ν = δ_{νq}` for `q ≤ p`. If `K` is
   symmetric and `p - ν` is even, `K*_{ν,p} = K*_{ν,p+1}`, so `∫ (K*_{ν,p})² = ∫ (K*_{ν,p+1})²`.
@@ -1247,9 +1266,9 @@ For i.i.d. `(X i, Y i)` with `m(x) = E[Y | X = x]`, `σ²(x) = Var(Y | X = x)`, 
 - **Interior bias and variance** (Fan–Gijbels, Thm 3.1, p. 62): if `f_X(x₀) > 0` and `f_X`,
   `m^{(p+1)}`, `σ²` are continuous near `x₀`, then conditionally on the design, for `p - ν` odd,
   `Bias m̂_ν(x₀) = ν!/(p + 1)! (∫ t^{p+1} K*_ν) m^{(p+1)}(x₀) h^{p+1-ν} + o_P(h^{p+1-ν})` and
-  `Var m̂_ν(x₀) = ν!² ∫ K*_ν² σ²(x₀) / (f_X(x₀) n h^{1+2ν}) + o_P((n h^{1+2ν})⁻¹)`. For `p - ν`
-  even the bias is `O_P(h^{p+2-ν})` when also `f_X'` and `m^{(p+2)}` are continuous near `x₀` and
-  `n h³ → ∞`, with the same variance.
+  `Var m̂_ν(x₀) = ν!² ∫ K*_ν² σ²(x₀) / (f_X(x₀) n h^{1+2ν}) + o_P((n h^{1+2ν})⁻¹)`. For `p - ν` even
+  the bias is `O_P(h^{p+2-ν})` when also the derivative of `f_X` and `m^{(p+2)}` are continuous near
+  `x₀` and `n h³ → ∞`, with the same variance.
 - **Boundary** (Fan–Gijbels, Thm 3.2, p. 70): for a design supported on `[0, ∞)` with `f_X(0) > 0`
   and `x₀ = c h`, `c ≥ 0`, the bias is `O_P(h^{p+1-ν})` and the variance `O_P((n h^{1+2ν})⁻¹)`
   for every `p ≥ ν`, with `S` replaced by the truncated moments `(∫_{-c}^∞ u^{j+l} K)`.
@@ -1265,7 +1284,7 @@ For i.i.d. `(X i, Y i)` with `m(x) = E[Y | X = x]`, `σ²(x) = Var(Y | X = x)`, 
 
 ### 5.6 Stone's consistency theorem
 
-- **Nadaraya–Watson** (`tendsto_integral_nadarayaWatson_sub_sq`, Stone 1977; the weight
+- **Nadaraya–Watson** (Stone 1977; the weight
   conditions are Devroye–Györfi–Lugosi, Thm 6.3, p. 98): for every law of `(X, Y)` on
   `EuclideanSpace ℝ (Fin d) × ℝ` with `E Y² < ∞`, a nonnegative bounded compactly supported kernel
   bounded below by a positive constant on a ball around `0`, `h → 0` and `n h^d → ∞`,
@@ -1333,8 +1352,9 @@ For i.i.d. `(X i, Y i)` with `m(x) = E[Y | X = x]`, `σ²(x) = Var(Y | X = x)`, 
 
 - Representer theorem with `H = ℝ` as the RKHS on a one-point set (`f ↦ f(pt)`), squared loss and
   one observation `Y`: the minimizer is `Y / (1 + λ)`, a multiple of the kernel function.
-- `n = 3`, `t = (0, 1, 2)`: `Q = (1, -2, 1)ᵀ`, `R = (2/3)`, so `Q R⁻¹ Qᵀ = (3/2) (1, -2, 1)(1, -2, 1)ᵀ`;
-  for `g = (0, 1, 0)` the natural spline has `∫ g''² = (3/2) · 4 = 6`.
+- `n = 3`, `t = (0, 1, 2)`: `Q = (1, -2, 1)ᵀ`, `R = (2/3)`, so
+  `Q R⁻¹ Qᵀ = (3/2) (1, -2, 1)(1, -2, 1)ᵀ`; for `g = (0, 1, 0)` the natural spline has
+  `∫ g''² = (3/2) · 4 = 6`.
 
 ### 5.9 Minimax rates of density estimation and of Hölder regression
 
@@ -1388,7 +1408,8 @@ indexed from `0`; the `j`-th coordinate of the texts is index `j - 1`.
   `gaussSeqMinimax Θ ε = ⨅ κ Markov, ⨆ θ ∈ Θ, gaussSeqRisk κ θ ε`; the linear minimax risk
   `gaussSeqLinearMinimax Θ ε` is the same infimum over the deterministic diagonal estimators
   `y ↦ (c j y j)_j`, `c : ℕ → ℝ`.
-- **Risk of a diagonal estimator.** `gaussSeqRisk (c ⊙ ·) θ ε = ∑' j, ofReal (c j² ε² + (1 - c j)² θ j²)`.
+- **Risk of a diagonal estimator.**
+  `gaussSeqRisk (c ⊙ ·) θ ε = ∑' j, ofReal (c j² ε² + (1 - c j)² θ j²)`.
 - **Finite-coordinate reduction.** If `θ` and `θ'` agree outside a finite set `S`, the law of
   the coordinates outside `S` is common to both; Bayes risks of priors supported on such `θ`
   reduce to the finite-dimensional normal model on `S`.
@@ -1423,11 +1444,11 @@ For `a` nonnegative, nondecreasing and tending to `∞`, `C > 0`, `Θ = ellipsoi
   risk of `c` is convex in `c` and linear in `(θ_j²)`; a saddle point is
   `θ_j² = ε² (μ/a_j - 1)₊`.
 - **Asymptotic minimaxity** (`tendsto_gaussSeqMinimax_div_linear`, Johnstone, Thm 5.3, p. 148;
-  Tsybakov, Thm 3.1, p. 137): `gaussSeqMinimax Θ ε / gaussSeqLinearMinimax Θ ε → 1` as
-  `ε → 0`. Proof: the Bayes risk of the independent priors `N(0, τ_j²)`, `τ_j² = (1 - δ) ε² (μ/a_j - 1)₊`,
-  on the finitely many coordinates with `a_j < μ`, conditioned on `Θ`, bounds the minimax risk
-  below (Mathlib `iSup_bayesRisk_le_minimaxRisk`); the prior puts mass `1 - o(1)` on `Θ` by
-  Chebyshev, and the Bayes risk of the unconditioned prior is `∑ τ_j² ε² / (τ_j² + ε²)`.
+  Tsybakov, Thm 3.1, p. 137): `gaussSeqMinimax Θ ε / gaussSeqLinearMinimax Θ ε → 1` as `ε → 0`.
+  Proof: the Bayes risk of the independent priors `N(0, τ_j²)`, `τ_j² = (1 - δ) ε² (μ/a_j - 1)₊`, on
+  the finitely many coordinates with `a_j < μ`, conditioned on `Θ`, bounds the minimax risk below
+  (Mathlib `iSup_bayesRisk_le_minimaxRisk`); the prior puts mass `1 - o(1)` on `Θ` by Chebyshev, and
+  the Bayes risk of the unconditioned prior is `∑ τ_j² ε² / (τ_j² + ε²)`.
 - **Sobolev rate and constant** (`tendsto_gaussSeqMinimax_sobolev`): for `a_j = j^β` (one-based),
   `β > 0`, `gaussSeqMinimax Θ ε ~ P_β C^{2/(2β+1)} ε^{4β/(2β+1)}` with
   `P_β = (2β + 1)^{1/(2β+1)} (β/(β + 1))^{2β/(2β+1)}` (Johnstone, (5.15), p. 145, the Pinsker
@@ -1495,8 +1516,9 @@ finitely many `A k`, `P_K` the metric projection onto `K`, and for `y ∈ K` let
 
 **Checks.**
 
-- The orthant `ℝ²₊`: `P_K Y = (Y₁⁺, Y₂⁺)`, so `w = (1/4, 1/2, 1/4)` (Monte Carlo: `0.249, 0.501,
-  0.250`), and `P(χ̄² > 2.706) = ½ P(χ²₁ > 2.706) + ¼ P(χ²₂ > 2.706) = 0.1146` (python).
+- The orthant `ℝ²₊`: `P_K Y = (Y₁⁺, Y₂⁺)`, so `w = (1/4, 1/2, 1/4)` (Monte Carlo:
+  `0.249, 0.501, 0.250`), and `P(χ̄² > 2.706) = ½ P(χ²₁ > 2.706) + ¼ P(χ²₂ > 2.706) = 0.1146`
+  (python).
 - `K` a subspace (`A` closed under negation): `w_{dim K} = 1` and the law is `χ²_{dim K}`.
 
 ### 6.6 The detection boundary
@@ -1506,13 +1528,13 @@ Let `Θ = ellipsoid a R` with `a_j = j^β` (one-based), `β > 0`, `R > 0`, and `
 `γ_n(ρ) = ⨅ φ test, (∫ φ d gaussSeqLaw 0 ε + ⨆_{θ ∈ Θ, ‖θ‖₂ ≥ ρ} ∫ (1 - φ) d gaussSeqLaw θ ε)`
 and `r_n = n^{-2β/(4β+1)}`.
 - **Detection boundary** (`detection_boundary`, Ingster–Suslina): if `ρ_n / r_n → 0` then
-  `γ_n(ρ_n) → 1`, and if `ρ_n / r_n → ∞` then `γ_n(ρ_n) → 0`. Since
-  `2β/(4β + 1) > β/(2β + 1)`, `r_n` is of smaller order than the estimation rate
-  `n^{-β/(2β+1)}` of 6.3. Proof of the lower bound: the uniform prior on
-  `θ = ρ m^{-1/2} (±1, …, ±1, 0, …)` over the first `m ≍ ρ^{-1/β}` coordinates lies in the
-  alternative; by the mixture identity of 1.2, `1 + χ² = ∏_{j ≤ m} cosh (ρ² n / m) ≤ exp (n² ρ⁴ / (2m))`,
-  and `γ ≥ 1 - √χ² / 2`. Upper bound: the test rejecting when
-  `∑_{j ≤ m} (Y_j² - ε²) > c ε² √(2m)` with `m ≍ ρ^{-1/β}`, by Chebyshev under both hypotheses.
+  `γ_n(ρ_n) → 1`, and if `ρ_n / r_n → ∞` then `γ_n(ρ_n) → 0`. Since `2β/(4β + 1) > β/(2β + 1)`,
+  `r_n` is of smaller order than the estimation rate `n^{-β/(2β+1)}` of 6.3. Proof of the lower
+  bound: the uniform prior on `θ = ρ m^{-1/2} (±1, …, ±1, 0, …)` over the first `m ≍ ρ^{-1/β}`
+  coordinates lies in the alternative; by the mixture identity of 1.2,
+  `1 + χ² = ∏_{j ≤ m} cosh (ρ² n / m) ≤ exp (n² ρ⁴ / (2m))`, and `γ ≥ 1 - √χ² / 2`. Upper bound: the
+  test rejecting when `∑_{j ≤ m} (Y_j² - ε²) > c ε² √(2m)` with `m ≍ ρ^{-1/β}`, by Chebyshev under
+  both hypotheses.
 
 *Needs:* 1.2, 1.4, 6.1; Foundations 1.3 (tests).
 
@@ -1582,12 +1604,16 @@ For `y : Fin n → ℝ` and weights `w : Fin n → ℝ` with `w i > 0`:
 ### 7.3 The Grenander estimator
 
 For `x : Fin n → ℝ` with positive entries, `F̂_n` the empirical distribution function:
-- `leastConcaveMajorant F t = ⨅_{(a, b) : ∀ s ≥ 0, F s ≤ a + b s} (a + b t)` for `t ≥ 0`, and
-  `grenander x t` its left derivative at `t > 0` (its right derivative at `0`).
+- `leastConcaveMajorant F t = ⨅_{(a, b) : ∀ s ≥ 0, F s ≤ a + b s} (a + b t)` for `t ≥ 0`, when
+  `F` has an affine majorant on `[0, ∞)` (as `F̂_n ≤ 1` does); the family is then nonempty and
+  bounded below by `F t`. The value is `0` by convention for `t < 0` and when there is no affine
+  majorant. `grenander x t` is its left derivative at `t > 0`, its right derivative at `0`, and
+  `0` for `t < 0`, so only values of the majorant on `[0, ∞)` enter.
 - **Maximum likelihood** (`grenander_isMaxLikelihood`, van der Vaart, Lemma 24.5, p. 350;
   Groeneboom–Jongbloed, Lemma 2.2, p. 23): `grenander x` is a nonincreasing probability density on
   `[0, ∞)`, constant on each interval `(x₍ᵢ₋₁₎, x₍ᵢ₎]`, and it maximizes the likelihood
-  `∏ f (x i)` among nonincreasing densities on `[0, ∞)`, uniquely on `[0, x₍ₙ₎]`; equivalently
+  `∏ f (x i)` among nonincreasing densities on `[0, ∞)`, uniquely on `(0, x₍ₙ₎]` (the value at
+  `0` of a nonincreasing density does not enter the likelihood); equivalently
   it maximizes `∑ log f (x i)` among those densities positive at every `x i` (Conventions). With
   Lean's `log 0 = 0` the sum of logarithms over all densities would be a different problem: for
   the sample `(1, 3)` a density vanishing on `[1, ∞)` would score `0 > log (1/2) + log (1/4)`.
@@ -1606,12 +1632,18 @@ For `x : Fin n → ℝ` with positive entries, `F̂_n` the empirical distributio
 - Switching for this sample: `F̂ - a s` takes the values `0, ½ - a, 1 - 3a` at `0, 1, 3`; at
   `a = ¼` the maximizers are `1` and `3`, `ŝ = 1`, and `grenander t ≤ ¼ ↔ 1 < t`; at `a = 0.1`,
   `ŝ = 3` and `grenander t ≤ 0.1 ↔ 3 < t`. The largest maximizer would fail at `a = ¼`.
+- Majorant at negative arguments (negative control): for the sample `(1, 3)`, `(a, b) = (1, b)`
+  is an affine majorant of `F̂` on `[0, ∞)` for every `b ≥ 0`, with value `1 - b` at `t = -1`.
+  The family is unbounded below there and the real infimum would be Lean's junk `0`; the
+  convention makes `0` the stated value for `t < 0`, and `grenander` never reads it.
 
 ### 7.4 Chernoff's distribution and the cube-root limit
 
 - **Two-sided Brownian motion** from two processes `B₁`, `B₂` with `IsBrownianReal` that are
   independent: `W t = B₁ t` for `t ≥ 0` and `B₂ (-t)` for `t < 0`. The **Chernoff variable** is
-  `chernoffArgmax W = sSup {t | ∀ s, W s - s² ≤ W t - t²}`.
+  `chernoffArgmax W = sSup {t | ∀ s, W s - s² ≤ W t - t²}`. On the null set of paths where the
+  set of maximizers is empty or unbounded above the real supremum is Lean's junk `0`; laws and
+  limits in distribution do not see it.
 - **Existence and uniqueness** (`ae_existsUnique_argmax_chernoff`): almost surely
   `t ↦ W t - t²` has exactly one maximizer, so `chernoffArgmax W` is that maximizer. Proof:
   `W t / t → 0` a.s. (StochasticCalculus) and continuity give a maximum; uniqueness is the
@@ -1630,8 +1662,8 @@ For `x : Fin n → ℝ` with positive entries, `F̂_n` the empirical distributio
   and a deterministic Taylor expansion of `F`; the rate theorem for M-estimators gives tightness
   of the argmax, and the argmax continuous-mapping theorem with the uniqueness above gives the
   limit; Brownian scaling turns the limit into the stated multiple of `chernoffArgmax`.
-- **Local empirical process** (`tendstoInOuterDistribution_localEmpiricalProcess`, van der
-  Vaart, Example 19.29, p. 283, by the argument of Thm 19.28, pp. 282–283): for i.i.d.
+- **Local empirical process** (van der Vaart, Example 19.29, p. 283, by the argument of
+  Thm 19.28, pp. 282–283): for i.i.d.
   observations with a law whose distribution function `F` is differentiable at `x₀` with
   `F'(x₀) = f(x₀)`, and every `K > 0`, the processes
   `Z_n(s) = n^{2/3} ((F̂_n - F)(x₀ + n^{-1/3} s) - (F̂_n - F)(x₀))`, `s ∈ [-K, K]`, converge
@@ -1649,14 +1681,14 @@ For `x : Fin n → ℝ` with positive entries, `F̂_n` the empirical distributio
   MathematicalStatisticsAsymptotic (3.3), applied for each `n` to the differences on a partition
   of `[-K, K]` into intervals of length `δ`, with brackets between consecutive points of a grid
   on which `F` has equal increments, so that the bracketing numbers at `L²(P)` size `ε` are
-  `O(K/ε²)` uniformly in `n`; then
-  `tendstoInOuterDistribution_of_marginal_of_equicontinuous` (MathematicalStatisticsAsymptotic
-  2.3) gives a tight limit, identified with `√f(x₀) W` by `ext_of_marginal`. It is stated
-  separately from the argmax and rate steps above.
+  `O(K/ε²)` uniformly in `n`; then convergence from marginals and equicontinuity
+  (MathematicalStatisticsAsymptotic 2.3) gives a tight limit, identified with `√f(x₀) W` by the
+  uniqueness of tight laws with given marginals (2.3). It is stated separately from the argmax
+  and rate steps above.
 
 *Needs:* 7.3; Mathlib `IsBrownianReal`; StochasticCalculus: `B t / t → 0`;
-MathematicalStatisticsAsymptotic: the Lindeberg–Feller theorem (1.2), convergence from marginals
-and equicontinuity with `ext_of_marginal` (2.3), the bracketing maximal inequality (3.3), the
+MathematicalStatisticsAsymptotic: the Lindeberg–Feller theorem (1.2), convergence from marginals and
+equicontinuity with uniqueness from marginals (2.3), the bracketing maximal inequality (3.3), the
 rate theorem for M-estimators and the argmax continuous-mapping theorem.
 
 ### 7.5 Log-concave maximum likelihood
@@ -1867,7 +1899,7 @@ tails `V_k = ∑_{j > k} λ_j`; `Y i = ⟪β, X i⟫ + ε i` with errors indepen
 `0` and variance `σ²`; `β ∈ W_q[0, 1]`, `‖g‖²_{W_q} = ‖g‖² + ‖g^{(q)}‖²`; and the penalized
 estimator `β̂_η = argmin_{g ∈ W_q} n⁻¹ ∑ (Y i - ⟪g, X i⟫)² + η ‖g‖²_{W_q}`, which exists and is
 unique for `η > 0` (a positive definite quadratic problem on the Hilbert space `W_q`).
-- **Prediction rate** (`fpca_regression_rate`, Hsing–Eubank, Thm 11.2.7, p. 317): if
+- **Prediction rate** (Hsing–Eubank, Thm 11.2.7, p. 317): if
   `V_k = O(k^{-α})`, `α > 0`, and the scores `Z_j = ⟪X, φ_j⟫` satisfy
   `Var (Z_j Z_k) ≤ c λ_j λ_k`, then for `η = n^{-(2q+α+1)/(2q+α+2)}`,
   `E_{ε,X} (⟪X, β̂_η⟫ - ⟪X, β⟫)² = O_P(n^{-(2q+α+1)/(2q+α+2)} + n^{-(α+1)/2})`, the expectation
@@ -1926,23 +1958,22 @@ under this roadmap.
 
 Layers 1–8 are formalized in part in `CKSD/Nonparametric/` of
 [lean-CKSD](https://github.com/bjbraams/lean-CKSD), the Core Knowledge of Statistics and Data
-Science project, where they are items 1–32, 39, 40, 45 and 46 of `SYNOPSIS103.md`. Many headlines
-are proved there, among them the two-point, Fano and Assouad bounds, the Hamming packing, the
-Gaussian divergences, the moments of linear rank statistics, the distribution-freeness of the
-goodness-of-fit statistics, the soft-threshold bounds, the characterization of isotonic
-regression, and the Grenander estimator as maximum likelihood estimator. Several targets here
-are more general than the proved source results, which they enlarge rather than integrate: the
-pointwise Hölder density lower bound is proved there for `0 < β ≤ 1` and measurable
-deterministic estimators (`HolderDensityMinimax`), while 5.9 asks for every `β > 0` and all
-randomized estimators; the `L¹` consistency there is in expectation, in dimension one, for
-bounded compactly supported kernels (`KernelDensityL1`), while 5.3 asks for almost sure
-consistency for integrable kernels on `ℝ^d`. Admitted there, and not discharged by the proved
-material: the asymptotic minimaxity of Pinsker's estimator (`Models`), universal
-Nadaraya–Watson consistency (`SmoothingRates`), the isotonic upper risk bound
-(`ShapeAndSelection`), the Grenander cube-root limit, and the log-concave projection and rate
-theorems. Its definitions are not canonized here: it has
-its own empirical distribution function and total variation distance, where this roadmap uses
-Foundations 9.1 and Mathlib's `tvDist`.
+Science project, where they are items 1–32, 39, 40, 45 and 46 of its file SYNOPSIS103.md. Many
+headlines are proved there, among them the two-point, Fano and Assouad bounds, the Hamming packing,
+the Gaussian divergences, the moments of linear rank statistics, the distribution-freeness of the
+goodness-of-fit statistics, the soft-threshold bounds, the characterization of isotonic regression,
+and the Grenander estimator as maximum likelihood estimator. Several targets here are more general
+than the proved source results, which they enlarge rather than integrate: the pointwise Hölder
+density lower bound is proved there for `0 < β ≤ 1` and measurable deterministic estimators (file
+HolderDensityMinimax), while 5.9 asks for every `β > 0` and all randomized estimators; the `L¹`
+consistency there is in expectation, in dimension one, for bounded compactly supported kernels (file
+KernelDensityL1), while 5.3 asks for almost sure consistency for integrable kernels on `ℝ^d`.
+Admitted there, and not discharged by the proved material: the asymptotic minimaxity of Pinsker's
+estimator (file Models), universal Nadaraya–Watson consistency (file SmoothingRates), the isotonic
+upper risk bound (file ShapeAndSelection), the Grenander cube-root limit, and the log-concave
+projection and rate theorems. Its definitions are not canonized here: it has its own empirical
+distribution function and total variation distance, where this roadmap uses Foundations 9.1 and
+Mathlib's `tvDist`.
 
 The map, which is not prescriptive, lists files of `CKSD/Nonparametric/`:
 
@@ -1957,13 +1988,12 @@ The map, which is not prescriptive, lists files of `CKSD/Nonparametric/`:
 
 Related libraries:
 - [Statlib](https://github.com/stat-lib/statlib) develops divergences on Mathlib's kernel
-  vocabulary: the squared Hellinger distance `sqHellinger` (with the halved normalization, so
-  that its value is half of 1.1's), `toReal_sqHellinger_le_tvDist_div_two`, the
-  Bretagnolle–Huber inequality `exp_neg_klDiv_le_two_sub_tvDist`, tensorization `klDiv_pi` and
-  `klDiv_pi_const`, mutual information `mutualInfo` with the Fano-type bound
-  `ofReal_klBerReal_bayesRisk_le_mutualInfo`, the binary testing identity `bayesBinaryRisk`, and
-  the product bound `one_sub_tvDist_pi_div_two_le_exp`. Layers 1 and 2 follow the same route
-  and may port these proofs.
+  vocabulary: a squared Hellinger distance (with the halved normalization, so that its value is
+  half of 1.1's) with its bound by half the total variation, the Bretagnolle–Huber inequality,
+  the tensorization of the Kullback–Leibler divergence over finite products and powers, mutual
+  information with a Fano-type bound on the binary Bayes risk, the binary testing identity, and
+  a product bound on the total variation. Layers 1 and 2 follow the same route and may port
+  these proofs.
 - The open Mathlib pull request
   [#27579](https://github.com/leanprover-community/mathlib4/pull/27579) (risk of an estimator,
   DeGroot statistical information and total variation) develops the same decision-theoretic

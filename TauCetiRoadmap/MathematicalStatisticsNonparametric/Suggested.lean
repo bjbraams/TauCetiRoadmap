@@ -4,6 +4,33 @@ public import Mathlib
 public import TauCeti.Probability.Distributions.ChiSquared.Basic
 public import TauCeti.Analysis.OperatorIdeal.Nuclear.Basic
 public import TauCeti.Analysis.Convex.LogConcave
+public import TauCeti.InformationTheory.KullbackLeibler.Pinsker
+public import TauCeti.InformationTheory.KullbackLeibler.ChainRule
+public import TauCeti.InformationTheory.KullbackLeibler.Convex
+public import TauCeti.InformationTheory.KullbackLeibler.Finite
+public import TauCeti.InformationTheory.KullbackLeibler.Variational
+public import TauCeti.Probability.McDiarmid
+public import TauCeti.Probability.Distributions.PoissonBinomial.Count
+public import TauCeti.Probability.Distributions.Binomial.Tail
+public import TauCeti.Probability.Distributions.OrderStatistic.Joint
+public import TauCeti.Probability.Distributions.OrderStatistic.Basic
+public import TauCeti.MeasureTheory.Function.Lp.ApproximateIdentity
+public import TauCeti.Analysis.InnerProductSpace.HilbertSchmidt.Basic
+public import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.HilbertSchmidt
+public import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.Positive
+public import TauCeti.MeasureTheory.Measure.TotalVariation
+public import TauCeti.Probability.Distributions.Binomial.Basic
+public import TauCeti.Data.Fin.Tuple.OrderStatistic
+public import TauCeti.Probability.Quantile
+public import TauCeti.Probability.Distributions.Gaussian.Projection
+public import TauCeti.Probability.Process.EmpiricalMeasure
+public import TauCeti.MeasureTheory.Integral.PrekopaLeindler
+public import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.MinMax
+public import TauCeti.Analysis.InnerProductSpace.Spectrum
+public import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.Basic
+public import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.Compact
+public import TauCeti.Analysis.InnerProductSpace.KyFan
+public import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.EckartYoung
 
 /-!
 # Nonparametric statistics: target signatures
@@ -202,6 +229,16 @@ section Layer2
 variable {X Y : Type*} [MeasurableSpace X] [PseudoMetricSpace Y] [MeasurableSpace Y]
   [BorelSpace Y]
 
+/-- **2.1** Reduction of estimation to testing: for finitely many `2 s`-separated parameters,
+every estimator is dominated by a test, the composition of the estimator with a nearest-parameter
+map. -/
+theorem le_max_measure_dist_ge_of_test {ι : Type*} [Fintype ι] [Nonempty ι] [MeasurableSpace ι]
+    [DiscreteMeasurableSpace ι] (P : ι → Measure X) [∀ i, IsProbabilityMeasure (P i)] (θ : ι → Y)
+    {s : ℝ} (hs : ∀ i j, i ≠ j → 2 * s ≤ dist (θ i) (θ j)) (κ : Kernel X Y) [IsMarkovKernel κ] :
+    ∃ ψ : Kernel X ι, IsMarkovKernel ψ ∧
+      ∀ i, (ψ ∘ₘ P i) {i}ᶜ ≤ (κ ∘ₘ P i) {y | s ≤ dist y (θ i)} := by
+  sorry
+
 /-- **2.2** Le Cam's two-point bound in total variation. -/
 theorem max_measure_ge_of_tvDist (P : Fin 2 → Measure X) [∀ i, IsProbabilityMeasure (P i)]
     (θ : Fin 2 → Y) {s : ℝ} (hs : 2 * s ≤ dist (θ 0) (θ 1)) (κ : Kernel X Y)
@@ -301,6 +338,17 @@ theorem measure_rank_eq_perm {n : ℕ} (P : Measure ℝ) [IsProbabilityMeasure P
       ((n.factorial : ℝ≥0∞))⁻¹ := by
   sorry
 
+/-- **3.1** Signed ranks: under a symmetric atomless law the signs `1_{0 < x i}` are independent
+fair Bernoulli variables, independent of the vector `absRank x`, which is uniform on the
+permutations. -/
+theorem measure_signs_absRank_eq {n : ℕ} (P : Measure ℝ) [IsProbabilityMeasure P]
+    [NullSingletonClass P] (hsymm : P.map Neg.neg = P) (b : Fin n → Bool)
+    (σ : Equiv.Perm (Fin n)) :
+    (Measure.pi fun _ : Fin n ↦ P)
+        {x | (∀ i, decide (0 < x i) = b i) ∧ ∀ i, absRank x i = (σ i : ℕ) + 1} =
+      ((2 ^ n * n.factorial : ℕ) : ℝ≥0∞)⁻¹ := by
+  sorry
+
 /-- **3.2** The linear rank statistic `∑ c i a (rank x i)`. -/
 def linearRankStatistic {N : ℕ} (c : Fin N → ℝ) (a : ℕ → ℝ) (x : Fin N → ℝ) : ℝ :=
   ∑ i, c i * a (rank x i)
@@ -322,7 +370,9 @@ theorem variance_linearRankStatistic {N : ℕ} (hN : 2 ≤ N) (P : Measure ℝ)
   sorry
 
 /-- **3.2** The exact score `E φ(U_{N(i)})`, an integral against the beta density of the
-`i`-th uniform order statistic. -/
+`i`-th uniform order statistic, for `1 ≤ i ≤ N`. It is the true expectation when `φ` is
+square-integrable on `(0, 1)`, the hypothesis of every theorem that uses it, since the beta
+density is bounded. -/
 def exactScore (φ : ℝ → ℝ) (N i : ℕ) : ℝ :=
   ∫ u in (0 : ℝ)..1, φ u * ((N.factorial : ℝ) / ((i - 1).factorial * (N - i).factorial)) *
     u ^ (i - 1) * (1 - u) ^ (N - i)
@@ -388,10 +438,14 @@ def walshCount {n : ℕ} (x : Fin n → ℝ) (t : ℝ) : ℕ :=
   ((Finset.univ : Finset (Fin n × Fin n)).filter fun p ↦ p.1 ≤ p.2 ∧ (x p.1 + x p.2) / 2 ≤ t).card
 
 /-- **3.4** The Hodges–Lehmann estimator: the midpoint of the lower and upper medians of the
-Walsh averages. -/
+`M = n (n + 1) / 2` Walsh averages. For `n ≥ 1` both sets below are nonempty (they contain every
+`t` above the largest Walsh average, where the count is `M`) and bounded below (by the smallest
+Walsh average, below which the count is `0 < M / 2`), so the infima are the true medians. For
+`n = 0` the value is `0` by convention: there the first set is all of `ℝ` and the second empty. -/
 def hodgesLehmann {n : ℕ} (x : Fin n → ℝ) : ℝ :=
-  (sInf {t | ((n * (n + 1) / 2 : ℕ) : ℝ) / 2 ≤ walshCount x t} +
-    sInf {t | ((n * (n + 1) / 2 : ℕ) : ℝ) / 2 < walshCount x t}) / 2
+  if n = 0 then 0 else
+    (sInf {t | ((n * (n + 1) / 2 : ℕ) : ℝ) / 2 ≤ walshCount x t} +
+      sInf {t | ((n * (n + 1) / 2 : ℕ) : ℝ) / 2 < walshCount x t}) / 2
 
 /-- **3.4** Tukey's identity: for a sample with distinct entries, the signed-rank statistic
 counts the Walsh averages above `θ`. -/
@@ -424,6 +478,14 @@ theorem cvmStatistic_eq {n : ℕ} (hn : 0 < n) (P : Measure ℝ) [IsProbabilityM
 def kolmogorovCdf (x : ℝ) : ℝ :=
   if 0 < x then 1 - 2 * ∑' k : ℕ, (-1) ^ k * Real.exp (-2 * (k + 1) ^ 2 * x ^ 2) else 0
 
+/-- **3.6** The Gnedenko–Korolyuk sum `C(2n, n)⁻¹ ∑_{j ∈ ℤ} (-1)^j C(2n, n - j k)`, with
+`C(2n, m) = 0` for `m < 0` and for `m > 2n`. For `k ≥ 1` only finitely many terms are nonzero;
+for `k = 0` the series is not summable and the value is the junk `0`, which the limit below never
+sees, since `⌈x √(2n)⌉₊ ≥ 1` for `x > 0` and `n ≥ 1`. -/
+def gnedenkoKorolyuk (n k : ℕ) : ℝ :=
+  ((2 * n).choose n : ℝ)⁻¹ * ∑' j : ℤ, (-1 : ℝ) ^ j *
+    if 0 ≤ (n : ℤ) - j * k then (((2 * n).choose ((n : ℤ) - j * k).toNat : ℕ) : ℝ) else 0
+
 /-- **3.6** The Kolmogorov density. -/
 def kolmogorovDensity (x : ℝ) : ℝ :=
   if 0 < x then 8 * x * ∑' k : ℕ, (-1) ^ k * (k + 1) ^ 2 * Real.exp (-2 * (k + 1) ^ 2 * x ^ 2)
@@ -432,6 +494,11 @@ def kolmogorovDensity (x : ℝ) : ℝ :=
 /-- **3.6** The Kolmogorov distribution. -/
 def kolmogorovMeasure : Measure ℝ :=
   volume.withDensity fun x ↦ ENNReal.ofReal (kolmogorovDensity x)
+
+/-- **3.6** The lattice-path limit of the Gnedenko–Korolyuk sums. -/
+theorem tendsto_gnedenkoKorolyuk {x : ℝ} (hx : 0 < x) :
+    Tendsto (fun n : ℕ ↦ gnedenkoKorolyuk n ⌈x * √(2 * n)⌉₊) atTop (𝓝 (kolmogorovCdf x)) := by
+  sorry
 
 /-- **3.6** The Kolmogorov density is nonnegative. -/
 theorem kolmogorovDensity_nonneg (x : ℝ) : 0 ≤ kolmogorovDensity x := by
@@ -462,6 +529,41 @@ section Layer4
 
 variable {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
 
+/-- **4.1** Hájek's projection `N c̄ ā + ∑ i, (c i - c̄) φ (F (x i))` of the linear rank statistic
+with exact scores, `F = cdf P` and `ā` the average of the exact scores. -/
+def hajekProjection (P : Measure ℝ) (φ : ℝ → ℝ) {N : ℕ} (c : Fin N → ℝ) (x : Fin N → ℝ) : ℝ :=
+  (∑ i, c i) * (N : ℝ)⁻¹ * ∑ k ∈ Finset.range N, exactScore φ N (k + 1) +
+    ∑ i, (c i - (N : ℝ)⁻¹ * ∑ j, c j) * φ (cdf P (x i))
+
+/-- **4.1** Hájek's projection has the mean of the rank statistic, and the relative variance of
+the difference tends to `0`. -/
+theorem tendsto_variance_linearRankStatistic_sub_projection (P : Measure ℝ)
+    [IsProbabilityMeasure P] [NullSingletonClass P] (φ : ℝ → ℝ)
+    (hφ : MemLp φ 2 (volume.restrict (Ioo 0 1)))
+    (hφc : ∀ a : ℝ, ¬ φ =ᵐ[volume.restrict (Ioo 0 1)] fun _ ↦ a) (c : (N : ℕ) → Fin N → ℝ) :
+    (∀ N, ∫ x, linearRankStatistic (c N) (exactScore φ N) x ∂(Measure.pi fun _ ↦ P) =
+      ∫ x, hajekProjection P φ (c N) x ∂(Measure.pi fun _ ↦ P)) ∧
+    Tendsto (fun N ↦
+        Var[fun x ↦ linearRankStatistic (c N) (exactScore φ N) x - hajekProjection P φ (c N) x;
+          Measure.pi fun _ ↦ P] /
+        Var[linearRankStatistic (c N) (exactScore φ N); Measure.pi fun _ ↦ P]) atTop (𝓝 0) := by
+  sorry
+
+/-- **4.1** The rank central limit theorem under Noether's condition, with exact scores. -/
+theorem tendstoInDistribution_linearRankStatistic (P : Measure ℝ) [IsProbabilityMeasure P]
+    [NullSingletonClass P] (φ : ℝ → ℝ) (hφ : MemLp φ 2 (volume.restrict (Ioo 0 1)))
+    (hφc : ∀ a : ℝ, ¬ φ =ᵐ[volume.restrict (Ioo 0 1)] fun _ ↦ a) (c : (N : ℕ) → Fin N → ℝ)
+    (hpos : ∀ᶠ N in atTop, 0 < ∑ i, (c N i - (N : ℝ)⁻¹ * ∑ j, c N j) ^ 2)
+    (hnoether : Tendsto (fun N ↦ (⨆ i, (c N i - (N : ℝ)⁻¹ * ∑ j, c N j) ^ 2) /
+      ∑ i, (c N i - (N : ℝ)⁻¹ * ∑ j, c N j) ^ 2) atTop (𝓝 0)) :
+    TendstoInDistribution
+      (fun (N : ℕ) (x : Fin N → ℝ) ↦
+        (linearRankStatistic (c N) (exactScore φ N) x -
+          ∫ y, linearRankStatistic (c N) (exactScore φ N) y ∂(Measure.pi fun _ ↦ P)) /
+        √(Var[linearRankStatistic (c N) (exactScore φ N); Measure.pi fun _ ↦ P]))
+      atTop id (fun N ↦ Measure.pi fun _ : Fin N ↦ P) (gaussianReal 0 1) := by
+  sorry
+
 /-- **4.2** Kendall's tau under independence: `√n τ̂ ⇝ N(0, 4/9)`. -/
 theorem tendstoInDistribution_kendallTau (P₁ P₂ : Measure ℝ) [IsProbabilityMeasure P₁]
     [IsProbabilityMeasure P₂] [NullSingletonClass P₁] [NullSingletonClass P₂] (Z : ℕ → Ω → ℝ × ℝ)
@@ -471,13 +573,14 @@ theorem tendstoInDistribution_kendallTau (P₁ P₂ : Measure ℝ) [IsProbabilit
   sorry
 
 /-- **4.4** The Chernoff–Savage inequality: the efficiency of the normal-scores test relative
-to the `t` test is at least `1`. Here `q x = Φ⁻¹ (F x)`. -/
+to the `t` test is at least `1`. Here `q x = Φ⁻¹ (F x)`. The efficacy integral is an extended
+integral: it may be infinite, and a Bochner integral would then be the junk value `0`. -/
 theorem chernoffSavage (f : ℝ → ℝ) (hf : Measurable f) (hf0 : ∀ x, 0 ≤ f x)
     (hf1 : ∫ x, f x = 1) (hvar : Integrable fun x ↦ x ^ 2 * f x) (q : ℝ → ℝ)
     (hq : ∀ᵐ x, 0 < f x →
       cdf (gaussianReal 0 1) (q x) = cdf (volume.withDensity fun y ↦ ENNReal.ofReal (f y)) x) :
-    1 ≤ (∫ x, x ^ 2 * f x - (∫ x, x * f x) ^ 2) *
-      (∫ x, f x ^ 2 / gaussianPDFReal 0 1 (q x)) ^ 2 := by
+    1 ≤ ENNReal.ofReal (∫ x, x ^ 2 * f x - (∫ x, x * f x) ^ 2) *
+      (∫⁻ x, ENNReal.ofReal (f x ^ 2 / gaussianPDFReal 0 1 (q x))) ^ 2 := by
   sorry
 
 /-- **4.5** The Hodges–Lehmann limit. -/
@@ -497,7 +600,9 @@ theorem tendstoInDistribution_sqrt_mul_ksStatistic (P : Measure ℝ) [IsProbabil
       kolmogorovMeasure := by
   sorry
 
-/-- **4.6** The supremum of the Brownian bridge `B t - t B 1` has the Kolmogorov law. -/
+/-- **4.6** The supremum of the Brownian bridge `B t - t B 1` has the Kolmogorov law. The real
+supremum is the true one on the paths that are continuous, almost all of them; on the null set of
+other paths it may be the junk `0`, which does not change the law. -/
 theorem map_sup_brownianBridge (B : ℝ≥0 → Ω → ℝ) (hB : IsBrownianReal B μ) :
     μ.map (fun ω ↦ ⨆ t : Icc (0 : ℝ≥0) 1, |B t ω - (t : ℝ) * B 1 ω|) = kolmogorovMeasure := by
   sorry
@@ -516,6 +621,22 @@ theorem tendstoInDistribution_cvmStatistic (P : Measure ℝ) [IsProbabilityMeasu
     haveI : IsProbabilityMeasure cvmLimitLaw := cvmLimitLaw_mean.1
     TendstoInDistribution (fun (n : ℕ) ω ↦ cvmStatistic P (firstN X n ω)) atTop id (fun _ ↦ μ)
       cvmLimitLaw := by
+  sorry
+
+/-- **4.7** The two-sample Kolmogorov–Smirnov statistic `sup_t |F̂_m(t) - Ĝ_n(t)|`, as a
+supremum over `ℚ` (bounded by `1`). -/
+def ksTwoSample {m n : ℕ} (x : Fin m → ℝ) (y : Fin n → ℝ) : ℝ :=
+  ⨆ t : ℚ, |empiricalCdf x t - empiricalCdf y t|
+
+/-- **4.7** The two-sample Kolmogorov–Smirnov limit under a common continuous law. -/
+theorem tendstoInDistribution_twoSampleKS (P : Measure ℝ) [IsProbabilityMeasure P]
+    (hP : Continuous (cdf P)) (m n : ℕ → ℕ) (hm : Tendsto m atTop atTop)
+    (hn : Tendsto n atTop atTop) (X Y : ℕ → Ω → ℝ) (hX : IsIndependentIdenticallyDistributed μ X P)
+    (hY : IsIndependentIdenticallyDistributed μ Y P)
+    (hXY : IndepFun (fun ω i ↦ X i ω) (fun ω i ↦ Y i ω) μ) :
+    TendstoInDistribution (fun (k : ℕ) ω ↦ √((m k * n k : ℝ) / (m k + n k)) *
+        ksTwoSample (firstN X (m k) ω) (firstN Y (n k) ω)) atTop id (fun _ ↦ μ)
+      kolmogorovMeasure := by
   sorry
 
 /-- **4.7** The integrated squared Brownian bridge has the Cramér–von Mises limit law. -/
@@ -583,6 +704,23 @@ theorem integral_mise_eq (K : ℝ → ℝ) (hK : Measurable K) (hK0 : ∀ u, 0 �
         (∫ u, K u ^ 2) / (n * h) - (n : ℝ)⁻¹ * ∫ t, (∫ y, h⁻¹ * K ((t - y) / h) * f y) ^ 2 := by
   sorry
 
+/-- **5.2** Pointwise asymptotic normality of the kernel density estimator, with its bias. -/
+theorem tendstoInDistribution_kde {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (K : ℝ → ℝ) (hK : Measurable K) (hK0 : ∀ u, 0 ≤ K u)
+    (hKb : ∃ C, ∀ u, K u ≤ C) (hKs : ∀ u, K (-u) = K u) (hK1 : ∫ u, K u = 1)
+    (hK2 : Integrable fun u ↦ u ^ 2 * K u) (f : ℝ → ℝ) (hf : ContDiff ℝ 2 f) (hf0 : ∀ x, 0 ≤ f x)
+    (hf1 : ∫ x, f x = 1) (hf2 : MemLp f 2) (hf''2 : MemLp (iteratedDeriv 2 f) 2)
+    (hf''b : ∃ C, ∀ x, |iteratedDeriv 2 f x| ≤ C) (x : ℝ) (hfx : 0 < f x) (h : ℕ → ℝ)
+    (hh : ∀ n, 0 < h n) (hh0 : Tendsto h atTop (𝓝 0))
+    (hnh : Tendsto (fun n ↦ n * h n) atTop atTop)
+    (hnh5 : Asymptotics.IsBigO atTop (fun n : ℕ ↦ (n : ℝ) * h n ^ 5) fun _ ↦ (1 : ℝ))
+    (X : ℕ → Ω → ℝ) (hX : IsIndependentIdenticallyDistributed μ X (densityLaw volume f)) :
+    TendstoInDistribution (fun (n : ℕ) ω ↦ √(n * h n) *
+        (kernelDensityEstimator K (h n) (firstN X n ω) x - f x -
+          h n ^ 2 / 2 * (∫ u, u ^ 2 * K u) * iteratedDeriv 2 f x)) atTop id (fun _ ↦ μ)
+      (gaussianReal 0 ((∫ u, K u ^ 2) * f x).toNNReal) := by
+  sorry
+
 /-- **5.3** The `d`-dimensional kernel density estimator. -/
 def kdeEuclidean {d n : ℕ} (K : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (t : EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -604,7 +742,8 @@ theorem tendsto_ae_integral_abs_kde_sub {d : ℕ} {Ω : Type*} [MeasurableSpace 
 def nadarayaWatson (K : ℝ → ℝ) (h : ℝ) {n : ℕ} (x Y : Fin n → ℝ) (t : ℝ) : ℝ :=
   (∑ i, K ((x i - t) / h) * Y i) / ∑ i, K ((x i - t) / h)
 
-/-- **5.4** The local polynomial coefficient vector `(Xᵀ W X)⁻¹ Xᵀ W Y` of degree `p` at `t`. -/
+/-- **5.4** The local polynomial coefficient vector `(Xᵀ W X)⁻¹ Xᵀ W Y` of degree `p` at `t`.
+When `Xᵀ W X` is singular, Mathlib's matrix inverse is `0` and so is the vector. -/
 def localPolynomialCoeff (K : ℝ → ℝ) (h : ℝ) (p : ℕ) {n : ℕ} (x Y : Fin n → ℝ) (t : ℝ) :
     Fin (p + 1) → ℝ :=
   let D : Matrix (Fin n) (Fin (p + 1)) ℝ := Matrix.of fun i k ↦ (x i - t) ^ (k : ℕ)
@@ -814,14 +953,43 @@ theorem isotonic_risk_le : ∃ C : ℝ, ∀ (n : ℕ) (hn : 1 ≤ n), ∀ (θ : 
           Real.log (Real.exp 1 * n) / n) := by
   sorry
 
-/-- **7.3** The least concave majorant on `[0, ∞)`, as an infimum of affine majorants. -/
-def leastConcaveMajorant (F : ℝ → ℝ) (t : ℝ) : ℝ :=
-  ⨅ ab : {ab : ℝ × ℝ // ∀ s, 0 ≤ s → F s ≤ ab.1 + ab.2 * s}, ab.1.1 + ab.1.2 * t
+/-- **7.2** The minimax lower bound `c n^{-2/3}` for isotonic regression with standard normal
+errors, over nondecreasing `θ` bounded by `1`, for all randomized estimators. -/
+theorem isotonic_minimax_lower : ∃ c > 0, ∀ n : ℕ, 1 ≤ n →
+    ∀ κ : Kernel (Fin n → ℝ) (Fin n → ℝ), IsMarkovKernel κ →
+      ENNReal.ofReal (c * (n : ℝ) ^ (-(2 : ℝ) / 3)) ≤
+        ⨆ θ : {θ : Fin n → ℝ // Monotone θ ∧ ∀ i, |θ i| ≤ 1},
+          ∫⁻ y, ENNReal.ofReal ((n : ℝ)⁻¹ * ∑ i, (y i - θ.1 i) ^ 2)
+            ∂(κ ∘ₘ Measure.pi fun i ↦ gaussianReal (θ.1 i) 1) := by
+  sorry
 
-/-- **7.3** The Grenander estimator: the left derivative of the least concave majorant of the
-empirical distribution function. -/
+/-- **7.3** The least concave majorant on `[0, ∞)` of a function `F` with an affine majorant
+there, as the infimum of its affine majorants. For `t ≥ 0` the family is nonempty and bounded
+below by `F t`, so the real infimum is the true value. The value is `0` by convention for
+`t < 0`, where the affine majorants on `[0, ∞)` take values unbounded below, and for every `t`
+when `F` has no affine majorant on `[0, ∞)`. -/
+def leastConcaveMajorant (F : ℝ → ℝ) (t : ℝ) : ℝ :=
+  if 0 ≤ t ∧ ∃ a b : ℝ, ∀ s, 0 ≤ s → F s ≤ a + b * s then
+    ⨅ ab : {ab : ℝ × ℝ // ∀ s, 0 ≤ s → F s ≤ ab.1 + ab.2 * s}, ab.1.1 + ab.1.2 * t
+  else 0
+
+/-- **7.3** The Grenander estimator: the left derivative at `t > 0` of the least concave
+majorant of the empirical distribution function, its right derivative at `t = 0`, and `0` for
+`t < 0`. Only values of the majorant on `[0, ∞)` enter. -/
 def grenander {n : ℕ} (x : Fin n → ℝ) (t : ℝ) : ℝ :=
-  derivWithin (leastConcaveMajorant (empiricalCdf x)) (Iio t) t
+  if 0 < t then derivWithin (leastConcaveMajorant (empiricalCdf x)) (Iio t) t
+  else if t = 0 then derivWithin (leastConcaveMajorant (empiricalCdf x)) (Ici 0) 0 else 0
+
+/-- **7.3** The Grenander estimator is a nonincreasing probability density on `[0, ∞)` that
+maximizes the likelihood among such densities, uniquely on `(0, x₍ₙ₎]`. -/
+theorem grenander_isMaxLikelihood {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (hx : ∀ i, 0 < x i) :
+    AntitoneOn (grenander x) (Ici 0) ∧ (∀ t, 0 ≤ grenander x t) ∧
+      ∫ t in Ioi 0, grenander x t = 1 ∧
+      ∀ f : ℝ → ℝ, AntitoneOn f (Ici 0) → (∀ t, 0 ≤ f t) → ∫ t in Ioi 0, f t = 1 →
+        ∏ i, f (x i) ≤ ∏ i, grenander x (x i) ∧
+        (∏ i, f (x i) = ∏ i, grenander x (x i) →
+          ∀ t ∈ Ioc 0 (⨆ i, x i), f t = grenander x t) := by
+  sorry
 
 /-- **7.3** The switching relation, with the smallest maximizer. -/
 theorem grenander_le_iff {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (hx : ∀ i, 0 < x i) {t a : ℝ}
@@ -836,7 +1004,10 @@ variable {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasu
 def twoSided (B₁ B₂ : ℝ≥0 → Ω → ℝ) (t : ℝ) (ω : Ω) : ℝ :=
   if 0 ≤ t then B₁ t.toNNReal ω else B₂ (-t).toNNReal ω
 
-/-- **7.4** The Chernoff variable: the largest maximizer of `W t - t²`. -/
+/-- **7.4** The Chernoff variable: the largest maximizer of `W t - t²`. On the paths where the
+set of maximizers is empty or unbounded above the real supremum is the junk `0`; for two-sided
+Brownian motion these paths form a null set (`ae_existsUnique_argmax_chernoff`), so laws and
+convergence in distribution do not see the convention. -/
 def chernoffArgmax (W : ℝ → Ω → ℝ) (ω : Ω) : ℝ :=
   sSup {t | ∀ s, W s ω - s ^ 2 ≤ W t ω - t ^ 2}
 
@@ -966,6 +1137,14 @@ theorem isProbabilityMeasure_gaussianHilbert {T : H →L[ℝ] H} {lam : ℕ → 
     IsProbabilityMeasure (gaussianHilbert lam φ) := by
   sorry
 
+/-- **8.4** Uniqueness: a centered Gaussian measure with covariance operator `T` is the
+Gaussian measure of the eigen-expansion of `T`. -/
+theorem eq_gaussianHilbert (T : H →L[ℝ] H) (lam : ℕ → ℝ) (φ : ℕ → H)
+    (he : IsEigenExpansion T lam φ) (hsum : Summable lam) (ν : Measure H) [IsGaussian ν]
+    (hcent : ∫ x, x ∂ν = 0) (hcov : covarianceOperator ν = T) :
+    ν = gaussianHilbert lam φ := by
+  sorry
+
 /-- **8.5** The Hilbertian central limit theorem. -/
 theorem tendstoInDistribution_hilbert_clt (P : Measure H) [IsProbabilityMeasure P]
     (hP : MemLp id 2 P) (X : ℕ → Ω → H) (hX : IsIndependentIdenticallyDistributed μ X P)
@@ -996,5 +1175,121 @@ theorem tendstoInDistribution_fpca_eigenvalue (P : Measure H) [IsProbabilityMeas
   sorry
 
 end Layer8
+
+#check @InformationTheory.klDiv
+#check @MeasureTheory.tvDist
+#check @Finset.card
+#check @MeasureTheory.Measure.rnDeriv
+#check @MeasureTheory.Measure.withDensity
+#check @Matrix.mulVec
+#check @intervalIntegral
+#check @Submodule.starProjection
+#check @ContinuousLinearMap.IsPositive
+#check @ProbabilityTheory.covarianceOperator
+#check @ContinuousLinearMap.singularValue
+#check @ContinuousLinearMap.nuclearENorm
+#check @InformationTheory.klDiv_map_le
+#check @InformationTheory.klDiv_compProd_eq_add
+#check @InformationTheory.klFun
+#check @MeasureTheory.etvDist
+#check @MeasureTheory.tvDist_triangle
+#check @MeasureTheory.tvDist_comm
+#check @MeasureTheory.tvDist_self
+#check @MeasureTheory.tvDist_eq_zero_iff
+#check @MeasureTheory.tvDist_le_add
+#check @MeasureTheory.tvDist_eq_integral_abs_rnDeriv_of_ac
+#check @MeasureTheory.tvDist_of_mutuallySingular
+#check @MeasureTheory.etvDist_eq_two_mul_iSup_sub
+#check @ProbabilityTheory.avgRisk
+#check @ProbabilityTheory.bayesRisk
+#check @ProbabilityTheory.bayesRisk_le_minimaxRisk
+#check @ProbabilityTheory.iSup_bayesRisk_le_minimaxRisk
+#check @hammingNorm
+#check @Hamming
+#check @Metric.packingNumber
+#check @Tuple.sort
+#check @MeasureTheory.Measure.bind
+#check @MeasureTheory.Measure.conv
+#check @MeasureTheory.Measure.ext_of_charFunDual
+#check @StieltjesFunction.measure
+#check @MeasureTheory.condExp
+#check @MeasureTheory.TendstoInMeasure
+#check @MeasureTheory.IsTightMeasureSet
+#check @ProbabilityTheory.Kernel.deterministic
+#check @ProbabilityTheory.Kernel.comp
+#check @ProbabilityTheory.HasSubgaussianMGF
+#check @ProbabilityTheory.tendstoInDistribution_inv_sqrt_mul_sum_sub
+#check @tendstoInDistribution_iff_tendstoInDistribution_inner
+#check @MeasureTheory.tendsto_ae_condExp
+#check @MeasureTheory.tendsto_eLpNorm_condExp
+#check @ProbabilityTheory.IsPreBrownianReal
+#check @OrthonormalBasis
+#check @Submodule.orthogonalProjectionOnto
+#check @exists_norm_eq_iInf_of_complete_convex
+#check @norm_eq_iInf_iff_real_inner_le_zero
+#check @LinearMap.IsSymmetric
+#check @Module.End.HasEigenvector
+#check @RKHS.inner_kerFun
+#check @ProbabilityTheory.covarianceOperator_inner
+#check @ProbabilityTheory.isPositive_covarianceOperator
+#check @HolderOnWith
+#check @ConcaveOn
+#check @ConvexOn
+#check @MonotoneOn
+#check @Real.cos
+#check @Real.sin
+#check @MeasureTheory.Lp
+#check @integral_gaussian
+#check @MeasurableEquiv.piFinSuccAbove
+#check @ConcaveOn.le_map_integral
+#check @ConvexOn.map_integral_le
+#check @measurable_dist
+#check @hasDerivAt_integral_of_dominated_loc_of_deriv_le
+#check @Real.tsum_exp_neg_mul_int_sq
+#check @Measurable.tsum
+#check @taylor_mean_remainder_lagrange
+#check @MeasureTheory.integral_prod
+#check @MeasureTheory.measure_limsup_atTop_eq_zero
+#check @Matrix.inv
+#check @Matrix.PosDef
+#check @AddCircle
+#check @MeasureTheory.Submartingale
+#check @convexHull
+#check @TauCeti.Probability.iIndepFun.hasLaw_sum_bernoulli
+#check @TauCeti.orderStatistic
+#check @MeasureTheory.Measure.quantile
+#check @MeasureTheory.Measure.cdf_map_eq_volume_restrict
+#check @MeasureTheory.Measure.map_quantile_volume_Ioo
+#check @ProbabilityTheory.HasLaw.norm_sq_orthogonalProjectionOnto_stdGaussian
+#check @ProbabilityTheory.HasLaw.iIndepFun_orthogonalProjectionOnto_stdGaussian
+#check @TauCeti.Probability.empiricalFiniteMeasure
+#check @TauCeti.LogConcave.lintegral_prod_right
+#check @ContinuousLinearMap.singularValue_eq_iInf_nnnorm_comp_orthogonal
+#check @ContinuousLinearMap.exists_hilbertBasis_forall_hasEigenvector
+#check @IsCompactOperator.tendsto_singularValue
+#check @ContinuousLinearMap.kyFanGauge
+#check @LinearMap.IsSymmetric.sum_re_inner_apply_self_le_sum_eigenvalues
+#check @ContinuousLinearMap.isCompactOperator_of_tendsto_singularValue
+#check @LinearMap.abs_singularValues_sub_singularValues_le
+#check @TauCeti.etvDist_sq_le_two_mul_klDiv
+#check @TauCeti.two_mul_sq_measureReal_sub_le_klDiv
+#check @TauCeti.klDiv_prod_prod
+#check @TauCeti.klDiv_prod_prod_eq_add
+#check @TauCeti.klDiv_prod_left
+#check @TauCeti.klDiv_prod_right
+#check @TauCeti.klDiv_compProd_eq_add_lintegral
+#check @TauCeti.klDiv_smul_add_smul_le
+#check @TauCeti.klDiv_eq_sum_klFun_singleton
+#check @TauCeti.lowerSemicontinuous_klDiv_probabilityMeasure
+#check @TauCeti.Probability.hasSubgaussianMGF_of_bounded_differences_fin
+#check @TauCeti.Probability.hasLaw_card_filter_mem_pi
+#check @TauCeti.Probability.binomial_tail_eq_regularizedIncompleteBeta
+#check @TauCeti.Probability.map_orderStatistics_pi
+#check @TauCeti.Probability.map_orderStatistic_pi_uniformMeasure
+#check @TauCeti.tendsto_eLpNorm_normed_convolution_sub
+#check @ContinuousLinearMap.hilbertSchmidtEnergy
+#check @ContinuousLinearMap.hilbertSchmidtNorm
+#check @ContinuousLinearMap.tsum_singularValue_sq_eq_hilbertSchmidtEnergy
+#check @ContinuousLinearMap.IsPositive.exists_orthonormal_kyFanGauge_le_sum_re_inner_add
 
 end TauCetiRoadmap.MathematicalStatisticsNonparametric
