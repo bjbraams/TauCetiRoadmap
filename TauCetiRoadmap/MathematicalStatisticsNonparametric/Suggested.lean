@@ -16,7 +16,8 @@ The conventions of the README are used throughout. Estimators are Markov kernels
 variation is Mathlib's `tvDist` with values in `[0, 2]`; the squared Hellinger distance is
 `∫ (√p - √q)²`, with values in `[0, 2]`; samples of size `n` are maps on `Fin n` under
 `Measure.pi`, and statistics of a sequence use its first `n` terms. Real-valued consequences
-replace weak convergence in `ℓ^∞(T)`.
+replace weak convergence in `ℓ^∞(T)`. Lower bounds for unbounded losses use extended integrals
+`∫⁻` in `ℝ≥0∞`, and log-likelihoods take values in `EReal`.
 
 Definitions owned by `MathematicalStatisticsFoundations` appear as local copies with a docstring
 naming their owner. The implementation namespace of the README is `TauCeti`; the prototypes live
@@ -211,7 +212,7 @@ theorem max_measure_ge_of_tvDist (P : Fin 2 → Measure X) [∀ i, IsProbability
 
 /-- **2.2** Le Cam's two-point bound in Kullback–Leibler form. -/
 theorem max_measure_ge_of_klDiv (P : Fin 2 → Measure X) [∀ i, IsProbabilityMeasure (P i)]
-    (θ : Fin 2 → Y) {s α : ℝ} (hs : 2 * s ≤ dist (θ 0) (θ 1))
+    (θ : Fin 2 → Y) {s α : ℝ} (hs : 2 * s ≤ dist (θ 0) (θ 1)) (hα0 : 0 ≤ α)
     (hα : klDiv (P 0) (P 1) ≤ ENNReal.ofReal α) (κ : Kernel X Y) [IsMarkovKernel κ] :
     max (Real.exp (-α) / 4) ((1 - √(α / 2)) / 2) ≤
       max ((κ ∘ₘ P 0).real {y | s ≤ dist y (θ 0)}) ((κ ∘ₘ P 1).real {y | s ≤ dist y (θ 1)}) := by
@@ -219,7 +220,8 @@ theorem max_measure_ge_of_klDiv (P : Fin 2 → Measure X) [∀ i, IsProbabilityM
 
 /-- **2.2** Le Cam's bound for Mathlib's minimax risk under squared distance loss. -/
 theorem minimaxRisk_ge_of_tvDist {Θ : Type*} [MeasurableSpace Θ] (P : Kernel Θ X)
-    [IsMarkovKernel P] (g : Θ → Y) (θ₀ θ₁ : Θ) {s : ℝ} (hs : 2 * s ≤ dist (g θ₀) (g θ₁)) :
+    [IsMarkovKernel P] (g : Θ → Y) (θ₀ θ₁ : Θ) {s : ℝ} (hs0 : 0 ≤ s)
+    (hs : 2 * s ≤ dist (g θ₀) (g θ₁)) :
     ENNReal.ofReal (s ^ 2 * (1 - tvDist (P θ₀) (P θ₁) / 2) / 2) ≤
       minimaxRisk (fun θ y ↦ ENNReal.ofReal (dist y (g θ) ^ 2)) P := by
   sorry
@@ -261,20 +263,21 @@ theorem assouad {m : ℕ} (P : (Fin m → Bool) → Measure X) [∀ ω, IsProbab
 
 /-- **2.5** Assouad's lemma in Kullback–Leibler form. -/
 theorem assouad_klDiv {m : ℕ} (P : (Fin m → Bool) → Measure X) [∀ ω, IsProbabilityMeasure (P ω)]
-    {α : ℝ} (hα : ∀ ω ω', hammingDist ω ω' = 1 → klDiv (P ω) (P ω') ≤ ENNReal.ofReal α)
+    {α : ℝ} (hα0 : 0 ≤ α) (hα : ∀ ω ω', hammingDist ω ω' = 1 → klDiv (P ω) (P ω') ≤ ENNReal.ofReal α)
     (κ : Kernel X (Fin m → Bool)) [IsMarkovKernel κ] :
     (m : ℝ) / 2 * max (Real.exp (-α) / 2) (1 - √(α / 2)) ≤
       ⨆ ω, ∫ ω', (hammingDist ω' ω : ℝ) ∂(κ ∘ₘ P ω) := by
   sorry
 
-/-- **2.5** Assouad's lemma for parameters in a metric space. -/
+/-- **2.5** Assouad's lemma for parameters in a metric space. The squared-distance risk is an
+extended integral, so an estimator without a finite second moment has infinite risk. -/
 theorem assouad_metric {m : ℕ} (P : (Fin m → Bool) → Measure X)
     [∀ ω, IsProbabilityMeasure (P ω)] (θ : (Fin m → Bool) → Y) {c : ℝ} (hc : 0 < c)
     (hθ : ∀ ω ω', c * hammingDist ω ω' ≤ dist (θ ω) (θ ω') ^ 2) (κ : Kernel X Y)
     [IsMarkovKernel κ] :
-    c / 8 * m * ⨅ p : {p : (Fin m → Bool) × (Fin m → Bool) // hammingDist p.1 p.2 = 1},
-        (1 - tvDist (P p.1.1) (P p.1.2) / 2) ≤
-      ⨆ ω, ∫ y, dist y (θ ω) ^ 2 ∂(κ ∘ₘ P ω) := by
+    ENNReal.ofReal (c / 8 * m * ⨅ p : {p : (Fin m → Bool) × (Fin m → Bool) //
+        hammingDist p.1 p.2 = 1}, (1 - tvDist (P p.1.1) (P p.1.2) / 2)) ≤
+      ⨆ ω, ∫⁻ y, ENNReal.ofReal (dist y (θ ω) ^ 2) ∂(κ ∘ₘ P ω) := by
   sorry
 
 end Layer2
@@ -374,7 +377,8 @@ def kruskalWallis {N k : ℕ} (g : Fin N → Fin k) (x : Fin N → ℝ) : ℝ :=
       (Finset.univ.filter fun i ↦ g i = j).card - 3 * (N + 1)
 
 /-- **3.3** The null mean of the Kruskal–Wallis statistic is `k - 1`. -/
-theorem integral_kruskalWallis {N k : ℕ} (g : Fin N → Fin k) (hg : Function.Surjective g)
+theorem integral_kruskalWallis {N k : ℕ} (hN : 0 < N) (g : Fin N → Fin k)
+    (hg : Function.Surjective g)
     (P : Measure ℝ) [IsProbabilityMeasure P] [NullSingletonClass P] :
     ∫ x, kruskalWallis g x ∂(Measure.pi fun _ ↦ P) = k - 1 := by
   sorry
@@ -389,8 +393,9 @@ def hodgesLehmann {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   (sInf {t | ((n * (n + 1) / 2 : ℕ) : ℝ) / 2 ≤ walshCount x t} +
     sInf {t | ((n * (n + 1) / 2 : ℕ) : ℝ) / 2 < walshCount x t}) / 2
 
-/-- **3.4** Tukey's identity: the signed-rank statistic counts the Walsh averages above `θ`. -/
-theorem signedRankStatistic_sub_eq {n : ℕ} (x : Fin n → ℝ) (θ : ℝ)
+/-- **3.4** Tukey's identity: for a sample with distinct entries, the signed-rank statistic
+counts the Walsh averages above `θ`. -/
+theorem signedRankStatistic_sub_eq {n : ℕ} (x : Fin n → ℝ) (hx : Function.Injective x) (θ : ℝ)
     (hθ : ∀ i j, (x i + x j) / 2 ≠ θ) :
     signedRankStatistic (fun i ↦ x i - θ) =
       ((Finset.univ : Finset (Fin n × Fin n)).filter
@@ -559,12 +564,12 @@ theorem kde_risk_le (β : ℝ) (hβ : 0 < β) (L : ℝ≥0) (K : ℝ → ℝ)
   sorry
 
 /-- **5.9** The pointwise minimax lower bound over a Hölder density class, for all randomized
-estimators. -/
+estimators. The squared-error risk is an extended integral. -/
 theorem kde_minimax_lower (β : ℝ) (hβ : 0 < β) (L : ℝ≥0) (hL : 0 < L) (x₀ : ℝ) :
     ∃ c > 0, ∀ᶠ n : ℕ in atTop, ∀ κ : Kernel (Fin n → ℝ) ℝ, IsMarkovKernel κ →
-      c * (n : ℝ) ^ (-2 * β / (2 * β + 1)) ≤
-        ⨆ p : holderDensityClass β L,
-          ∫ y, (y - p.1 x₀) ^ 2 ∂(κ ∘ₘ Measure.pi fun _ : Fin n ↦ densityLaw volume p.1) := by
+      ENNReal.ofReal (c * (n : ℝ) ^ (-2 * β / (2 * β + 1))) ≤
+        ⨆ p : holderDensityClass β L, ∫⁻ y, ENNReal.ofReal ((y - p.1 x₀) ^ 2)
+          ∂(κ ∘ₘ Measure.pi fun _ : Fin n ↦ densityLaw volume p.1) := by
   sorry
 
 /-- **5.2** The exact mean integrated squared error of the kernel density estimator. -/
@@ -615,7 +620,8 @@ theorem sum_sq_loo_eq {n : ℕ} (L : Matrix (Fin n) (Fin n) ℝ) (Y : Fin n → 
 
 /-- **5.7** The least-squares cross-validation criterion is unbiased for the risk up to
 `∫ f²`. -/
-theorem integral_lscv_eq (K : ℝ → ℝ) (hK : Integrable K) (f : ℝ → ℝ) (hf : Measurable f)
+theorem integral_lscv_eq (K : ℝ → ℝ) (hK : Integrable K) (hK2 : Integrable fun u ↦ K u ^ 2)
+    (f : ℝ → ℝ) (hf : Measurable f)
     (hf0 : ∀ x, 0 ≤ f x) (hf1 : ∫ x, f x = 1) (hf2 : Integrable fun x ↦ f x ^ 2)
     {h : ℝ} (hh : 0 < h)
     (hKf : Integrable (fun p : ℝ × ℝ ↦ |K ((p.1 - p.2) / h)| * f p.2 * f p.1)) {n : ℕ}
@@ -860,12 +866,20 @@ theorem tendstoInDistribution_grenander (f : ℝ → ℝ) (hf : Measurable f) (h
 def logConcaveDensities (d : ℕ) : Set (EuclideanSpace ℝ (Fin d) → ℝ≥0∞) :=
   {f | TauCeti.LogConcave f ∧ UpperSemicontinuous f ∧ ∫⁻ x, f x = 1}
 
-/-- **7.5** The log-concave projection exists and is unique. -/
+/-- **7.5** The log-likelihood `∫ log f dP` in `EReal`, with the value `⊥ = -∞` unless `f` is
+positive `P`-almost everywhere and `log f` is `P`-integrable. For the densities of
+`logConcaveDensities d`, which are bounded, this is exactly the case `∫ log f dP = -∞`. -/
+def logLikelihood {E : Type*} [MeasurableSpace E] (P : Measure E) (f : E → ℝ≥0∞) : EReal :=
+  if (∀ᵐ x ∂P, 0 < f x) ∧ Integrable (fun x ↦ Real.log (f x).toReal) P then
+    ((∫ x, Real.log (f x).toReal ∂P : ℝ) : EReal)
+  else ⊥
+
+/-- **7.5** The log-concave projection exists, is unique, and has finite log-likelihood. -/
 theorem existsUnique_logConcaveProjection {d : ℕ} (P : Measure (EuclideanSpace ℝ (Fin d)))
     [IsProbabilityMeasure P] (h1 : Integrable (fun x ↦ ‖x‖) P)
     (hH : ∀ (v : EuclideanSpace ℝ (Fin d)) (c : ℝ), v ≠ 0 → P {x | ⟪v, x⟫ = c} < 1) :
-    ∃! f, f ∈ logConcaveDensities d ∧ ∀ g ∈ logConcaveDensities d,
-      ∫ x, (g x).toReal.log ∂P ≤ ∫ x, (f x).toReal.log ∂P := by
+    ∃! f, f ∈ logConcaveDensities d ∧ ⊥ < logLikelihood P f ∧
+      ∀ g ∈ logConcaveDensities d, logLikelihood P g ≤ logLikelihood P f := by
   sorry
 
 end Layer7
@@ -882,14 +896,13 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 def centeredCovariance (X : Ω → H) : H →L[ℝ] H :=
   covarianceOperator (μ.map fun ω ↦ X ω - ∫ ω', X ω' ∂μ)
 
-/-- **8.1** The covariance operator is compact, its diagonal sums to `E ‖X - m‖²` in every
-Hilbert basis, and its trace norm is `E ‖X - m‖²`. -/
+/-- **8.1** The covariance operator is compact and its diagonal sums to `E ‖X - m‖²` in every
+Hilbert basis. -/
 theorem centeredCovariance_trace (X : Ω → H) (hX : MemLp X 2 μ) {ι : Type*}
     (b : HilbertBasis ι ℝ H) :
     IsCompactOperator (centeredCovariance μ X) ∧
-      HasSum (fun i ↦ ⟪centeredCovariance μ X (b i), b i⟫) (∫ ω, ‖X ω - ∫ ω', X ω' ∂μ‖ ^ 2 ∂μ) ∧
-      (centeredCovariance μ X).nuclearENorm =
-        ENNReal.ofReal (∫ ω, ‖X ω - ∫ ω', X ω' ∂μ‖ ^ 2 ∂μ) := by
+      HasSum (fun i ↦ ⟪centeredCovariance μ X (b i), b i⟫)
+        (∫ ω, ‖X ω - ∫ ω', X ω' ∂μ‖ ^ 2 ∂μ) := by
   sorry
 
 /-- **8.2** An eigen-expansion `T x = ∑ λ j ⟪x, φ j⟫ φ j` with decreasing nonnegative
@@ -906,6 +919,19 @@ approximation numbers. -/
 theorem exists_isEigenExpansion (T : H →L[ℝ] H) (hT : IsCompactOperator T)
     (hpos : T.IsPositive) :
     ∃ φ : ℕ → H, IsEigenExpansion T (fun j ↦ (T.singularValue j : ℝ)) φ := by
+  sorry
+
+/-- **8.2** The trace norm of a positive compact operator is the sum of its diagonal entries in
+any Hilbert basis. -/
+theorem nuclearENorm_eq_tsum_inner (T : H →L[ℝ] H) (hT : IsCompactOperator T)
+    (hpos : T.IsPositive) {ι : Type*} (b : HilbertBasis ι ℝ H) :
+    T.nuclearENorm = ∑' i, ENNReal.ofReal ⟪T (b i), b i⟫ := by
+  sorry
+
+/-- **8.2** The trace norm of the centered covariance operator is `E ‖X - m‖²`. -/
+theorem nuclearENorm_centeredCovariance (X : Ω → H) (hX : MemLp X 2 μ) :
+    (centeredCovariance μ X).nuclearENorm =
+      ENNReal.ofReal (∫ ω, ‖X ω - ∫ ω', X ω' ∂μ‖ ^ 2 ∂μ) := by
   sorry
 
 /-- **8.3** The Karhunen–Loève expansion, almost surely in `H`. -/
