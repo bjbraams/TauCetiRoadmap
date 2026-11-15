@@ -11,8 +11,7 @@ This file is not the roadmap: the roadmap is `README.md`, and this file is not a
 checklist. It states, against the pinned Mathlib and Tau Ceti and each with `sorry`, the
 headlines of the README that carry a Lean name, each with every conclusion the README attaches
 to it, together with the definitions their statements need. The README's other headlines are
-targets of the same standing, stated there in prose with their locators or proof routes, and are
-not stated here.
+targets of the same standing, stated there in prose with their locators or proof routes.
 
 The conventions of the README are used throughout: scores and influence functions live in
 Mathlib's `Lp ℝ 2 P`, tangent spaces are closed submodules of it, a differentiable path is
@@ -528,6 +527,48 @@ structure IsSymmetricFiniteInformationDensity (η η' : ℝ → ℝ) : Prop wher
 /-- **5.3** Fisher information for location, `∫ η'² / η`, with `η'²/0 = 0`. -/
 def locationFisherInformation (η η' : ℝ → ℝ) : ℝ := ∫ x, η' x ^ 2 / η x
 
+/-- **5.2** The one-step theorem with data splitting (Bickel–Klaassen–Ritov–Wellner, §7.8,
+Theorem 1, p. 395): under contiguity (iii), smoothness (iv), a `√n`-consistent preliminary
+estimator (v) and a jointly measurable estimator of `ψ` with conditions (19) and (20) (vi), some
+measurable estimator sequence is asymptotically linear in `ψ` along every sequence
+`θₙ = θ + O(n^{-1/2})`. Contiguity is mutual contiguity of the `n`-fold products, stated on
+measurable events; the `L²` condition (20) is stated in `ℝ≥0∞`. -/
+theorem exists_oneStep_estimator {X : Type*} [MeasurableSpace X] {k : ℕ} {𝒢 : Type*}
+    (Θ : Set (EuclideanSpace ℝ (Fin k))) (hΘ : IsOpen Θ)
+    (P : EuclideanSpace ℝ (Fin k) → 𝒢 → Measure X) [∀ θ G, IsProbabilityMeasure (P θ G)]
+    (ψ : X → EuclideanSpace ℝ (Fin k) → 𝒢 → EuclideanSpace ℝ (Fin k))
+    (hψm : ∀ θ G, Measurable fun x ↦ ψ x θ G)
+    (hmean : ∀ θ ∈ Θ, ∀ G, ∫ x, ψ x θ G ∂(P θ G) = 0)
+    (hL2 : ∀ θ ∈ Θ, ∀ G, MemLp (fun x ↦ ψ x θ G) 2 (P θ G))
+    (hcontig : ∀ θ ∈ Θ, ∀ G, ∀ θs : ℕ → EuclideanSpace ℝ (Fin k),
+      (∃ C, ∀ n : ℕ, Real.sqrt n * ‖θs n - θ‖ ≤ C) →
+      ∀ A : ∀ n, Set (Fin n → X), (∀ n, MeasurableSet (A n)) →
+        (Tendsto (fun n ↦ Measure.pi (fun _ : Fin n ↦ P (θs n) G) (A n)) atTop (𝓝 0) ↔
+          Tendsto (fun n ↦ Measure.pi (fun _ : Fin n ↦ P θ G) (A n)) atTop (𝓝 0)))
+    (hsmooth : ∀ θ ∈ Θ, ∀ G, ∀ θs : ℕ → EuclideanSpace ℝ (Fin k),
+      (∃ C, ∀ n : ℕ, Real.sqrt n * ‖θs n - θ‖ ≤ C) →
+      TendstoInProbability (fun n ↦ Measure.pi fun _ : Fin n ↦ P θ G) (fun (n : ℕ) x ↦
+        Real.sqrt n • (θs n - θ) +
+          (Real.sqrt n)⁻¹ • ∑ i, (ψ (x i) (θs n) G - ψ (x i) θ G)) atTop 0)
+    (hprelim : ∃ θt : ∀ n, (Fin n → X) → EuclideanSpace ℝ (Fin k), (∀ n, Measurable (θt n)) ∧
+      ∀ θ ∈ Θ, ∀ G, ∀ ε > 0, ∃ M, ∀ᶠ n in atTop,
+        Measure.pi (fun _ : Fin n ↦ P θ G) {x | M < Real.sqrt n * ‖θt n x - θ‖} ≤
+          ENNReal.ofReal ε)
+    (hinfl : ∃ ψh : ∀ m, X → EuclideanSpace ℝ (Fin k) → (Fin m → X) → EuclideanSpace ℝ (Fin k),
+      (∀ m, Measurable fun p : X × EuclideanSpace ℝ (Fin k) × (Fin m → X) ↦
+        ψh m p.1 p.2.1 p.2.2) ∧
+      ∀ θ ∈ Θ, ∀ G, ∀ θs : ℕ → EuclideanSpace ℝ (Fin k),
+        (∃ C, ∀ m : ℕ, Real.sqrt m * ‖θs m - θ‖ ≤ C) →
+        TendstoInProbability (fun m ↦ Measure.pi fun _ : Fin m ↦ P (θs m) G)
+          (fun (m : ℕ) y ↦ Real.sqrt m • ∫ x, ψh m x (θs m) y ∂(P (θs m) G)) atTop 0 ∧
+        ∀ ε : ℝ≥0∞, 0 < ε → Tendsto (fun m ↦ Measure.pi (fun _ : Fin m ↦ P (θs m) G)
+          {y | ε ≤ ∫⁻ x, ‖ψh m x (θs m) y - ψ x (θs m) G‖ₑ ^ 2 ∂(P (θs m) G)}) atTop (𝓝 0)) :
+    ∃ θh : ∀ n, (Fin n → X) → EuclideanSpace ℝ (Fin k), (∀ n, Measurable (θh n)) ∧
+      ∀ θ ∈ Θ, ∀ G, ∀ θs : ℕ → EuclideanSpace ℝ (Fin k),
+        (∃ C, ∀ n : ℕ, Real.sqrt n * ‖θs n - θ‖ ≤ C) →
+        TendstoInProbability (fun n ↦ Measure.pi fun _ : Fin n ↦ P (θs n) G) (fun (n : ℕ) x ↦
+          Real.sqrt n • (θh n x - θs n - (n : ℝ)⁻¹ • ∑ i, ψ (x i) (θs n) G)) atTop 0 := sorry
+
 /-- **5.3** Local linearity of the location score sum (Bickel–Klaassen–Ritov–Wellner,
 Proposition 2.1.2, (2.1.15)): for bounded local alternatives `hₙ`,
 `n^{-1/2} Σ [ℓ̇(Xᵢ - θ - hₙ/√n) - ℓ̇(Xᵢ - θ)] + I hₙ → 0` in probability under `θ`, with the
@@ -690,6 +731,45 @@ theorem eq_zero_of_forall_integral_mul_marScore_eq_zero (Q₀ : Measure (Bool ×
       (∃ C, ∀ z, |a z| ≤ C) → (∃ C, ∀ x, |e x| ≤ C) → ∫ w, a w.2 ∂Q₀ = 0 →
       ∫ w, u (observe w) * (a w.2 + ((if w.1 then 1 else 0) - π₀ w.2.1) * e w.2.1) ∂Q₀ = 0) :
     u = 0 := sorry
+
+/-- **6.5** Cross-fitted augmented inverse probability weighting: with nuisance estimators fitted
+on the training folds, propensities at least `δ`, `L²(P_X)` consistency of both nuisances and a
+product rate `o_P(n^{-1/2})`, the cross-fitted estimator of the missing mean is asymptotically
+linear in the efficient influence function `aipwScore m₀ π₀ - μ`. The `L²` distances are taken
+in `ℝ≥0∞`, since no upper bound on the fitted propensity is assumed. -/
+theorem crossFittedAverage_aipwScore_asymptotically_linear {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (Q : Measure (Bool × X × ℝ)) [IsProbabilityMeasure Q]
+    (W : ℕ → Ω → Bool × X × ℝ) (hiid : IsIndependentIdenticallyDistributed μ W Q)
+    (π₀ m₀ : X → ℝ) (hmar : IsMissingAtRandom Q π₀) (δ : ℝ) (hδ : 0 < δ)
+    (hπ₀ : ∀ x, δ ≤ π₀ x) (hY : MemLp (fun w : Bool × X × ℝ ↦ w.2.2) 2 Q) (hm₀ : Measurable m₀)
+    (hm₀L2 : MemLp (fun w : Bool × X × ℝ ↦ m₀ w.2.1) 2 Q)
+    (hreg : ∀ A : Set X, MeasurableSet A →
+      ∫ w in {w | w.2.1 ∈ A}, w.2.2 ∂Q = ∫ w in {w | w.2.1 ∈ A}, m₀ w.2.1 ∂Q)
+    (K : ℕ) (s : ∀ n, SampleSplit n K)
+    (fit : ∀ n (k : Fin K), ((s n).training k → Bool × X × ℝ) → (X → ℝ) × (X → ℝ))
+    (hfitm : ∀ n (k : Fin K),
+      Measurable fun p : ((s n).training k → Bool × X × ℝ) × X ↦ (fit n k p.1).1 p.2)
+    (hfitπ : ∀ n (k : Fin K),
+      Measurable fun p : ((s n).training k → Bool × X × ℝ) × X ↦ (fit n k p.1).2 p.2)
+    (hπδ : ∀ n k p x, δ ≤ (fit n k p).2 x)
+    (hmL2 : ∀ n k p, MemLp (fun w : Bool × X × ℝ ↦ (fit n k p).1 w.2.1) 2 Q)
+    (hmconv : ∀ k : Fin K, ∀ ε : ℝ≥0∞, 0 < ε → Tendsto (fun n ↦ μ {ω | ε ≤
+      eLpNorm (fun w : Bool × X × ℝ ↦
+        (fit n k fun j ↦ observe (W j.1.1 ω)).1 w.2.1 - m₀ w.2.1) 2 Q}) atTop (𝓝 0))
+    (hπconv : ∀ k : Fin K, ∀ ε : ℝ≥0∞, 0 < ε → Tendsto (fun n ↦ μ {ω | ε ≤
+      eLpNorm (fun w : Bool × X × ℝ ↦
+        (fit n k fun j ↦ observe (W j.1.1 ω)).2 w.2.1 - π₀ w.2.1) 2 Q}) atTop (𝓝 0))
+    (hrate : ∀ k : Fin K, ∀ ε : ℝ≥0∞, 0 < ε → Tendsto (fun (n : ℕ) ↦ μ {ω | ε ≤
+      ENNReal.ofReal (Real.sqrt n) *
+        eLpNorm (fun w : Bool × X × ℝ ↦
+          (fit n k fun j ↦ observe (W j.1.1 ω)).1 w.2.1 - m₀ w.2.1) 2 Q *
+        eLpNorm (fun w : Bool × X × ℝ ↦
+          (fit n k fun j ↦ observe (W j.1.1 ω)).2 w.2.1 - π₀ w.2.1) 2 Q}) atTop (𝓝 0)) :
+    TendstoInMeasure μ (fun (n : ℕ) ω ↦
+      Real.sqrt n * (crossFittedAverage (s n) (fit n) (fun h ↦ aipwScore h.1 h.2)
+          (fun i ↦ observe (W i.1 ω)) - ∫ w, w.2.2 ∂Q)
+        - (Real.sqrt n)⁻¹ * ∑ i : Fin n,
+          (aipwScore m₀ π₀ (observe (W i.1 ω)) - ∫ w, w.2.2 ∂Q)) atTop (fun _ ↦ 0) := sorry
 
 end Layer6
 

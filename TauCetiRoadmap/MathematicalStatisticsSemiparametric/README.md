@@ -24,9 +24,7 @@ conditional expectations:
 - multiple imputation: the conditional law of total variance, the posterior as a mixture over
   imputations, and the exact moments of Rubin's combining rules.
 
-The material is van der Vaart's Chapter 25, Bickel–Klaassen–Ritov–Wellner and Kosorok's Chapter
-18 for the information theory, and Little–Rubin for missing data, EM and multiple imputation (see
-[References](#references)). Headlines that restate a source result carry a theorem, definition,
+Headlines that restate a source result carry a theorem, definition,
 section or equation locator with its printed page in a text listed under References; corollaries
 and adaptations are derived in the proof routes.
 
@@ -135,7 +133,7 @@ These are fixed for every target. A statement that departs from them is a differ
   alternatives along a path are the product laws of `path i (1/√n)`. An estimator sequence is
   `T : ∀ n, (Fin n → X) → EuclideanSpace ℝ (Fin k)`, measurable for every `n`. For results on a
   sequence of random variables on one probability space, the first `n` of an i.i.d. sequence are
-  used, as in Foundations.
+  used, as in the Conventions of Foundations.
 - **Convergence.** Convergence in probability on varying spaces is `TendstoInProbability μ X l c` of
   MathematicalStatisticsAsymptotic 1.1: for every `ε > 0`, `μ i {ω | ε ≤ dist (X i ω) c} → 0` along
   `l`, with sets measured by the outer measure. Asymptotic linearity at `P` with influence function
@@ -208,6 +206,7 @@ These are fixed for every target. A statement that departs from them is a differ
 ### From MathematicalStatisticsFoundations
 
 [MathematicalStatisticsFoundations](../MathematicalStatisticsFoundations/README.md) supplies:
+- 8.2: boundedness in probability, for the `√n`-consistent preliminary estimators of 5.2 and 5.3;
 - 8.3: the algebra of convergence in probability, including `O_P(1) · o_P(1) = o_P(1)`;
 - 8.4: Slutsky's lemma without separability;
 - 8.5: `IsIndependentIdenticallyDistributed`, the law of `(X 0, …, X (n-1))` as `Measure.pi`,
@@ -880,12 +879,16 @@ sequence `θₙ` with `√n |θₙ - θ|` bounded:
   `(x, θ, X₁, …, Xₘ)`, exist with `√m ∫ ψ̂ₘ(x; θₘ) dP_{θₘ,G}(x) → 0` and
   `∫ ‖ψ̂ₘ(·; θₘ) - ψ(·; θₘ, G)‖² dP_{θₘ,G} → 0` in `P^m_{θₘ,G}`-probability.
 
-Then the estimator built from four consecutive blocks of the sample, of sizes proportional to
-`n` (two preliminary estimators on the first and third, two influence-function estimators on the
-second and fourth, each applied to blocks disjoint from those it was computed on) satisfies
-`√n (θ̂ₙ - θₙ - n⁻¹ Σ ψ(Xᵢ; θₙ, G)) → 0` in `P^n_{θₙ,G}`-probability
-(Bickel–Klaassen–Ritov–Wellner, §7.8, Theorem 1, p. 395, conditions (i)–(vi), with the estimator
-(22), p. 396, due to Klaassen). Route, as in the source: each preliminary estimator is
+Then (`exists_oneStep_estimator`; Bickel–Klaassen–Ritov–Wellner, §7.8, Theorem 1, p. 395,
+conditions (i)–(vi)) some measurable estimator sequence `θ̂ₙ` satisfies
+`√n (θ̂ₙ - θₙ - n⁻¹ Σ ψ(Xᵢ; θₙ, G)) → 0` in `P^n_{θₙ,G}`-probability for every `(θ, G)` and every
+`θₙ` with `√n |θₙ - θ|` bounded. In Lean, contiguity is mutual contiguity on measurable events,
+`√n`-consistency is boundedness in probability of `√n (θ̃ₙ - θ)`, and the `L²` condition is
+stated in `ℝ≥0∞`. The estimator of the proof is built from four consecutive blocks of the sample,
+of sizes proportional to `n`: two preliminary estimators on the first and third, two
+influence-function estimators on the second and fourth, each applied to blocks disjoint from
+those it was computed on (the estimator (22), p. 396, due to Klaassen). Route, as in the
+source: each preliminary estimator is
 independent of the observations and of the influence-function estimator it is combined with, so
 conditionally on it the conditions apply at a deterministic point. A remainder that tends to `0`
 in probability along every deterministic sequence `θ + O(n^{-1/2})` does so uniformly over
@@ -898,7 +901,7 @@ in `ψ`, hence efficient by 4.4 (Bickel–Klaassen–Ritov–Wellner, §7.8, Cor
 smoothness condition is the local linearity of the score sum; it is a hypothesis here and is
 verified in each application.
 
-*Needs:* 5.1, 4.4; Foundations 8.3, 8.6.
+*Needs:* 5.1, 4.4; Foundations 8.2, 8.3, 8.6.
 
 ### 5.3 Adaptive estimation of a centre of symmetry
 
@@ -943,7 +946,7 @@ verified in each application.
   `δ² ∫ ((√η)')² = δ² I_η/4`, so the products at `hₙ` and at `h` merge in total variation, and
   contiguity transfers.
 
-*Needs:* 5.2, 3.4, 2.1 (absolutely continuous location families), 2.3;
+*Needs:* 5.2, 3.4, 2.1 (absolutely continuous location families), 2.3; Foundations 8.2;
 MathematicalStatisticsAsymptotic 7.1.
 
 **Checks.**
@@ -1170,7 +1173,8 @@ normality).
 
 ### 6.5 Cross-fitted estimation of a missing mean
 
-- With a split into `K` folds, nuisance estimators `m̂ₖ`, `π̂ₖ` on the training samples, jointly
+- **Cross-fitted estimation** (`crossFittedAverage_aipwScore_asymptotically_linear`). With a
+  split into `K` folds, nuisance estimators `m̂ₖ`, `π̂ₖ` on the training samples, jointly
   measurable in the training sample and `x`, and `μ̂ = crossFittedAverage` of `aipwScore`: if
   `Y ∈ L²`, `π₀ ≥ δ` and `π̂ₖ ≥ δ`, `m̂ₖ(X)` is square integrable for every training sample, and
   on every fold `‖m̂ₖ - m₀‖_{L²(P_X)} → 0` and `‖π̂ₖ - π₀‖_{L²(P_X)} → 0` in probability with
@@ -1446,8 +1450,8 @@ under this roadmap.
 ## Prior formalization
 
 The headlines of Layers 3–6 are formalized in `CKSD/Asymptotics/` of
-[lean-CKSD](https://github.com/bjbraams/lean-CKSD), the Core Knowledge of Statistics and Data
-Science project:
+[lean-CKSD](https://github.com/bjbraams/lean-CKSD) (Apache 2.0), the Core Knowledge of Statistics
+and Data Science project:
 - `Statistics.lean` defines the nuisance tangent space as a closed submodule, the efficient score,
   sample splits and cross-fitted averages, and the missing-mean estimating function;
 - `Semiparametric.lean` proves the orthogonality of the symmetric-location score to the even
@@ -1474,13 +1478,17 @@ adds. The map, which is not prescriptive:
 | 7–8 | none |
 
 Related libraries:
-- [Statlib](https://github.com/stat-lib/statlib) develops contiguity and quadratic-mean
+- [Statlib](https://github.com/stat-lib/statlib) (Apache 2.0) develops contiguity and quadratic-mean
   differentiability on Mathlib's kernel vocabulary; it has no tangent spaces or missing-data
   structures.
-- The open Mathlib pull request
+- The Mathlib pull request
   [#44536](https://github.com/leanprover-community/mathlib4/pull/44536) adds the conditional
-  variance of a Bernoulli variable, adjacent to the `condVar` vocabulary of 8.1. No open Mathlib
-  pull request treats tangent spaces, quadratic-mean differentiability or EM.
+  variance of a Bernoulli variable, adjacent to the `condVar` vocabulary of 8.1.
+
+## Downstream consumers
+
+No other roadmap consumes the results of this one. MathematicalStatisticsAsymptotic leaves the
+semiparametric one-step estimator with sample splitting to this roadmap (5.2).
 
 ## References
 
