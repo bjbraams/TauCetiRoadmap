@@ -96,7 +96,7 @@ Every result that is not listed in a layer belongs to the
 
 These are fixed for every target. A statement that departs from them is a different target.
 
-- **Namespace.** The implementation is in `TauCeti`, with `MeasureTheory` and
+- **Namespace.** The implementation is in the namespace TauCeti, with `MeasureTheory` and
   `ProbabilityTheory` opened. `Suggested.lean` states the prototypes in the namespace
   `TauCetiRoadmap.MathematicalStatisticsSemiparametric`.
 - **Scores live in `Lp ℝ 2 P`.** For a probability measure `P` on `X`, a score, an influence
@@ -107,7 +107,8 @@ These are fixed for every target. A statement that departs from them is a differ
 - **Tangent spaces are closed submodules.** For a set `T ⊆ Lp ℝ 2 P`,
   `tangentSpace P T : ClosedSubmodule ℝ (Lp ℝ 2 P)` is the closure of `span ℝ T`. Projections are
   Mathlib's `Submodule.starProjection` of `(tangentSpace P T).toSubmodule`; the instance
-  `HasOrthogonalProjection` comes from completeness of a closed submodule of a Hilbert space.
+  `Submodule.HasOrthogonalProjection` comes from completeness of a closed submodule of a Hilbert
+  space.
 - **Paths.** A path is `Q : ℝ → Measure X` with `Q 0 = P`, each `Q t` a probability measure. It
   is differentiable with score `g` relative to a σ-finite `ν` dominating every `Q t`
   (`HasPathScore ν Q g`) when
@@ -131,11 +132,11 @@ These are fixed for every target. A statement that departs from them is a differ
   `T : ∀ n, (Fin n → X) → EuclideanSpace ℝ (Fin k)`, measurable for every `n`. For results on a
   sequence of random variables on one probability space, the first `n` of an i.i.d. sequence are
   used, as in Foundations.
-- **Convergence.** Convergence in probability on varying spaces is MathematicalStatisticsAsymptotic's
-  `TendstoInProbability μ X l c`: for every `ε > 0`, `μ i {ω | ε ≤ dist (X i ω) c} → 0` along `l`,
-  with sets measured by the outer measure. Asymptotic linearity at `P` with influence function `φ`
-  is `TendstoInProbability (P^n) (√n (Tₙ - θ) - n^{-1/2} Σ φ(xᵢ)) atTop 0`. Convergence in law is
-  Mathlib's `TendstoInDistribution`; on one probability space convergence in probability is
+- **Convergence.** Convergence in probability on varying spaces is `TendstoInProbability μ X l c` of
+  MathematicalStatisticsAsymptotic 1.1: for every `ε > 0`, `μ i {ω | ε ≤ dist (X i ω) c} → 0` along
+  `l`, with sets measured by the outer measure. Asymptotic linearity at `P` with influence function
+  `φ` is `TendstoInProbability (P^n) (√n (Tₙ - θ) - n^{-1/2} Σ φ(xᵢ)) atTop 0`. Convergence in law
+  is Mathlib's `TendstoInDistribution`; on one probability space convergence in probability is
   Mathlib's `TendstoInMeasure`.
 - **Gaussian laws and convolution.** `N(0, Σ)` is Mathlib's `multivariateGaussian 0 Σ`, and
   the convolution `L = N(0, Σ) * M` is Mathlib's `Measure.conv`.
@@ -207,32 +208,33 @@ These are fixed for every target. A statement that departs from them is a differ
 - 8.4: Slutsky's lemma without separability;
 - 8.5: `IsIndependentIdenticallyDistributed`, the law of `(X 0, …, X (n-1))` as `Measure.pi`,
   and the weak law of large numbers;
-- 8.6: `IsContiguous` and the transfer of convergence in probability under contiguity.
+- 8.6: contiguity of sequences of laws and the transfer of convergence in probability under
+  contiguity.
 
 `Suggested.lean` carries a local copy of `IsIndependentIdenticallyDistributed`.
 
 ### From MathematicalStatisticsAsymptotic
 
 MathematicalStatisticsAsymptotic supplies exactly the following, and nothing else is used:
-- **Conventions:** `TendstoInProbability` and `IsBoundedInProbabilityAlong` on varying
+- **Conventions** (1.1): `TendstoInProbability` and `IsBoundedInProbabilityAlong` on varying
   probability spaces along a filter. `Suggested.lean` carries local copies.
-- **Contiguity:** Le Cam's first lemma (contiguity from the limit laws of the likelihood
+- **Contiguity** (7.1): Le Cam's first lemma (contiguity from the limit laws of the likelihood
   ratios), applied to log-likelihood ratios converging in law to `N(-σ²/2, σ²)`, whose
   exponential has mean `1`.
-- **Le Cam's third lemma**, Gaussian form: joint convergence of `(Sₙ, log dQₙ/dPₙ)` to a
+- **Le Cam's third lemma** (7.2), Gaussian form: joint convergence of `(Sₙ, log dQₙ/dPₙ)` to a
   Gaussian `(S, Λ)` with `Λ ~ N(-σ²/2, σ²)` under `Pₙ` gives `Sₙ → S + Cov(S, Λ)` under `Qₙ`.
-- **Quadratic-mean differentiability:** `HasQMDWithinAt` for parametric densities, with the
-  criterion of van der Vaart, Lemma 7.6, p. 95, and its consequence for location families
-  `η(x - θ)` with `η` absolutely continuous of finite Fisher information (van der Vaart,
-  Example 7.8, p. 96).
-- **The asymptotic representation theorem** for sequences of experiments `(Qₙ,h : h ∈ ℝᵐ)` that
-  are locally asymptotically normal at each fixed `h`, with the limit `N(h, I⁻¹)` (van der Vaart,
-  Theorem 7.10, p. 98, whose proof uses each `h` separately), and the two limit-experiment
-  propositions: the null law of an equivariant-in-law randomized estimator of `Ah` contains
-  `N(0, A I⁻¹ Aᵀ)` as a convolution factor (van der Vaart, Proposition 8.4, p. 113), and the
-  maximum risk of a randomized estimator of `Ah` under a bowl-shaped loss is at least the risk of
-  `AX` (Proposition 8.6, p. 113), with Anderson's lemma (Lemma 8.5, p. 113).
-- **The multivariate central limit theorem** for i.i.d. vectors in `EuclideanSpace ℝ (Fin k)`.
+- **Quadratic-mean differentiability** (7.3): differentiability in quadratic mean of parametric
+  densities within a set of parameters, with the criterion of van der Vaart, Lemma 7.6, p. 95, and
+  its consequence for location families `η(x - θ)` with `η` absolutely continuous of finite Fisher
+  information (van der Vaart, Example 7.8, p. 96).
+- **The asymptotic representation theorem** (7.4) for sequences of experiments `(Qₙ,h : h ∈ ℝᵐ)`
+  that are locally asymptotically normal at each fixed `h`, with the limit `N(h, I⁻¹)` (van der
+  Vaart, Theorem 7.10, p. 98, whose proof uses each `h` separately), and the two limit-experiment
+  propositions of 7.5: the null law of an equivariant-in-law randomized estimator of `Ah` contains
+  `N(0, A I⁻¹ Aᵀ)` as a convolution factor (van der Vaart, Proposition 8.4, p. 113), and the maximum
+  risk of a randomized estimator of `Ah` under a bowl-shaped loss is at least the risk of `AX`
+  (Proposition 8.6, p. 113), with Anderson's lemma (Lemma 8.5, p. 113).
+- **The multivariate central limit theorem** (1.2) for i.i.d. vectors in `EuclideanSpace ℝ (Fin k)`.
 
 ## How to read the build
 
@@ -348,17 +350,18 @@ Mathlib only.
   respect to both `ν` and `ν'`, the path scores relative to `ν` and `ν'` coincide. Route: pass
   to `ν + ν'` and use the chain rule for Radon–Nikodym derivatives.
 - Uniqueness: two path scores of one path agree `P`-a.e.
-- **Parametric paths.** If `p : EuclideanSpace ℝ (Fin k) → X → ℝ` satisfies
-  MathematicalStatisticsAsymptotic's `HasQMDWithinAt ν p s θ ℓ̇` and `θ + t a ∈ s` for `0 ≤ t < ε`,
-  then `t ↦ ν.withDensity (p (θ + t a))` has path score `⟪a, ℓ̇⟫` relative to `ν`.
+- **Parametric paths.** If `p : EuclideanSpace ℝ (Fin k) → X → ℝ` is differentiable in quadratic
+  mean at `θ` within `s` with score `ℓ̇` relative to `ν` (MathematicalStatisticsAsymptotic 7.3) and
+  `θ + t a ∈ s` for `0 ≤ t < ε`, then `t ↦ ν.withDensity (p (θ + t a))` has path score `⟪a, ℓ̇⟫`
+  relative to `ν`.
 - **Location paths.** If `η` is a probability density, absolutely continuous with finite Fisher
   information `I_η = ∫ η'²/η`, then `t ↦ locationLaw η (θ + t)` has path score
   `-(η'/η)(x - θ)` relative to Lebesgue measure, with `η'/η := 0` where `η = 0`. This is the
-  consumed location-family QMD of MathematicalStatisticsAsymptotic (van der Vaart, Example 7.8,
+  consumed location-family QMD of MathematicalStatisticsAsymptotic 7.3 (van der Vaart, Example 7.8,
   p. 96) read through the previous item.
 
-*Needs:* Layer 1; Mathlib `Measure.rnDeriv`, `eLpNorm`; MathematicalStatisticsAsymptotic
-`HasQMDWithinAt` and location QMD.
+*Needs:* Layer 1; Mathlib `Measure.rnDeriv`, `eLpNorm`; MathematicalStatisticsAsymptotic 7.3
+(quadratic-mean differentiability and location QMD).
 
 **Checks.**
 
@@ -404,7 +407,7 @@ Mathlib only.
 ### 2.3 Path families and local asymptotic normality along a path
 
 - `PathFamily 𝓜 P ν ι` (Conventions), with the probability-measure field an instance.
-- `tendstoInProbability_logLikelihoodRatio_path`: for a path with score `g` relative to `ν`,
+- `tendstoInProbabilityZero_logLikelihoodRatio_path`: for a path with score `g` relative to `ν`,
   under `P^n`,
   `Σᵢ log (dQ_{1/√n}/dP)(xᵢ) = n^{-1/2} Σᵢ g(xᵢ) - ‖g‖²/2 + o_P(1)` (van der Vaart, Lemma 25.14,
   p. 363). The Radon–Nikodym derivative is that of `Q t` with respect to `P` (of its absolutely
@@ -412,18 +415,18 @@ Mathlib only.
   factor vanishes and Lean's `log 0 = 0` is never used; the expansion is that of van der Vaart,
   Theorem 7.2, p. 94, run along `t = 1/√n`.
 - Contiguity: `P^n` and `Q_{1/√n}^n` are mutually contiguous, from the previous item, the central
-  limit theorem and Le Cam's first lemma (MathematicalStatisticsAsymptotic).
+  limit theorem and Le Cam's first lemma (MathematicalStatisticsAsymptotic 7.1).
 - Joint convergence: for `φ ∈ L²₀(P)`, under `P^n` the pair
   `(n^{-1/2} Σ φ(xᵢ), log dQ^n_{1/√n}/dP^n)` converges in law to a Gaussian with covariance
   `⟪φ, g⟫`, so by Le Cam's third lemma `n^{-1/2} Σ φ(xᵢ) → N(⟪φ, g⟫, ‖φ‖²)` under
   `Q^n_{1/√n}`.
 
-*Needs:* 2.1–2.2; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic Le Cam's first and third
-lemmas, multivariate central limit theorem.
+*Needs:* 2.1–2.2; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic 7.1 and 7.2 (Le Cam's
+first and third lemmas) and 1.2 (multivariate central limit theorem).
 
 **Checks.**
 
-- `tendstoInProbability_logLikelihoodRatio_path`: for `N(t, 1)` the log-likelihood ratio at
+- `tendstoInProbabilityZero_logLikelihoodRatio_path`: for `N(t, 1)` the log-likelihood ratio at
   `t = 1/√n` is `n^{-1/2} Σ xᵢ - 1/2` exactly, with `‖g‖² = 1`: the remainder is `0`.
 - Joint convergence: for `N(t, 1)` and `φ x = x`, `n^{-1/2} Σ xᵢ ~ N(1, 1)` exactly under
   `N(1/√n, 1)^n`, matching `⟪φ, g⟫ = 1`.
@@ -618,17 +621,16 @@ Layers 1–2; Tau Ceti quantiles.
   `√n (Tₙ - θ)` bounded in probability under `P^n`,
   `∫⁻ ℓ dN(0, Pφ̃φ̃ᵀ) ≤ sup_I liminf_n max_{i ∈ I} E_{path i (1/√n)} ℓ(√n (Tₙ - value i (1/√n)))`,
   the supremum over finite sets of paths (van der Vaart, Theorem 25.21, p. 366).
-- Route for both (van der Vaart, proof on p. 366): fix an orthonormal family
-  `g₁, …, g_m` in the tangent set, choose a path for each `hᵀg`, `h ∈ ℝᵐ`; by 2.3 the
-  experiments `(path_{hᵀg}(1/√n)^n : h ∈ ℝᵐ)` are locally asymptotically normal at each fixed
-  `h` with information the identity; the representation theorem, Proposition 8.4 and
-  Proposition 8.6 of MathematicalStatisticsAsymptotic give the bounds with `A Aᵀ` in place of
-  `Pφ̃φ̃ᵀ`, `A = (⟪φ̃ⱼ, g_l⟫)`; since `φ̃` lies in the tangent space, `A Aᵀ → Pφ̃φ̃ᵀ` along an
-  increasing orthonormal family, and a Gaussian factor `N(0, Σ₁)` with `Σ₁ ≤ Σ₂` splits off
-  `N(0, Σ₂)`.
+- Route for both (van der Vaart, proof on p. 366): fix an orthonormal family `g₁, …, g_m` in the
+  tangent set, choose a path for each `hᵀg`, `h ∈ ℝᵐ`; by 2.3 the experiments
+  `(path_{hᵀg}(1/√n)^n : h ∈ ℝᵐ)` are locally asymptotically normal at each fixed `h` with
+  information the identity; the representation theorem, Proposition 8.4 and Proposition 8.6 of
+  MathematicalStatisticsAsymptotic (7.4, 7.5) give the bounds with `A Aᵀ` in place of `Pφ̃φ̃ᵀ`,
+  `A = (⟪φ̃ⱼ, g_l⟫)`; since `φ̃` lies in the tangent space, `A Aᵀ → Pφ̃φ̃ᵀ` along an increasing
+  orthonormal family, and a Gaussian factor `N(0, Σ₁)` with `Σ₁ ≤ Σ₂` splits off `N(0, Σ₂)`.
 
-*Needs:* 4.1, 3.1, 2.3; MathematicalStatisticsAsymptotic representation theorem, Propositions 8.4
-and 8.6, Anderson's lemma; Mathlib `Measure.conv`, `multivariateGaussian`.
+*Needs:* 4.1, 3.1, 2.3; MathematicalStatisticsAsymptotic 7.4 (representation theorem) and 7.5
+(Propositions 8.4 and 8.6, Anderson's lemma); Mathlib `Measure.conv`, `multivariateGaussian`.
 
 **Checks.**
 
@@ -661,7 +663,7 @@ and 8.6, Anderson's lemma; Mathlib `Measure.conv`, `multivariateGaussian`.
 
 ### Dependencies
 
-Layers 2–3; MathematicalStatisticsAsymptotic limit experiments.
+Layers 2–3; MathematicalStatisticsAsymptotic 7.4–7.5 (limit experiments).
 
 ## Layer 5: sample splitting and efficient estimation
 
@@ -676,14 +678,14 @@ Layers 2–3; MathematicalStatisticsAsymptotic limit experiments.
   function at nuisance `h`.
 - `crossFittedAverage_asymptotically_linear`: let `W` be i.i.d. with law `P`, `K` fixed,
   `φ h₀ ∈ L²(P)`, `(p, o) ↦ φ (fit n k p) o` jointly measurable, and on every fold, with the
-  nuisance held fixed: `‖φ(fitted) - φ h₀‖_{L²(P)} → 0` in probability, finite for every
-  sample, and `√n (P φ(fitted) - P φ h₀) → 0` in probability. Then
-  `√n (crossFittedAverage - P φ h₀) = n^{-1/2} Σ (φ h₀ (Wᵢ) - P φ h₀) + o_P(1)`.
-  No condition on fold sizes is needed. Route: the difference is
+  nuisance held fixed: `‖φ(fitted) - φ h₀‖_{L²(P)} → 0` in probability, finite for every sample, and
+  `√n (P φ(fitted) - P φ h₀) → 0` in probability. Then
+  `√n (crossFittedAverage - P φ h₀) = n^{-1/2} Σ (φ h₀ (Wᵢ) - P φ h₀) + o_P(1)`. No condition on
+  fold sizes is needed. Route: the difference is
   `Σₖ n^{-1/2} Σ_{i ∈ Iₖ} [(φ̂ₖ - φ₀)(Wᵢ) - P(φ̂ₖ - φ₀)] + Σₖ (|Iₖ|/n) √n P(φ̂ₖ - φ₀)`. Given the
   training sample, the first sum has mean zero and variance at most
-  `(|Iₖ|/n) ‖φ̂ₖ - φ₀‖² ≤ ‖φ̂ₖ - φ₀‖²`, so conditional Chebyshev and the hypothesis make it `o_P(1)`;
-  the second is `o_P(1)` since `|Iₖ|/n ≤ 1`.
+  `(|Iₖ|/n) ‖φ̂ₖ - φ₀‖² ≤ ‖φ̂ₖ - φ₀‖²`, so conditional Chebyshev and the hypothesis make it
+  `o_P(1)`; the second is `o_P(1)` since `|Iₖ|/n ≤ 1`.
 
 *Needs:* Foundations 8.3, 8.5; Mathlib `Measure.pi`, `condExp`, `iIndepFun`.
 
@@ -737,7 +739,7 @@ verified in each application.
   `-c M/√n + o(n^{-1/2})` with `c = E ψ'(X - θ) > 0` and variance at most `1`, and Chebyshev bounds
   the probability by `1/(c M)²` for large `n`. This replaces van der Vaart's appeal to Theorem
   5.21 (van der Vaart, §25.8.1, p. 397).
-- `tendstoInProbability_locationScoreSum`: for bounded `hₙ`, under `locationLaw η θ`,
+- `tendstoInProbabilityZero_locationScoreSum`: for bounded `hₙ`, under `locationLaw η θ`,
   `n^{-1/2} Σ [ℓ̇(xᵢ - θ - hₙ/√n) - ℓ̇(xᵢ - θ)] + I_η hₙ → 0` in probability, with
   `ℓ̇ = -η'/η` (Bickel–Klaassen–Ritov–Wellner, §2.1, Proposition 2, (15), p. 17, for a regular
   parametric model; the location model of finite information is regular by their Corollary
@@ -755,11 +757,11 @@ verified in each application.
   `N(0, I_η⁻¹)` along the paths of 3.4, by 4.4: adaptive. Route: 5.2 with the three preceding
   items; contiguity is that of the location family (2.3).
 
-*Needs:* 5.2, 3.4, 2.1–2.3; MathematicalStatisticsAsymptotic location QMD.
+*Needs:* 5.2, 3.4, 2.1–2.3; MathematicalStatisticsAsymptotic 7.3 (location QMD).
 
 **Checks.**
 
-- `tendstoInProbability_locationScoreSum`: for `η = N(0, 1)`, `ℓ̇(x) = x`, the sum is
+- `tendstoInProbabilityZero_locationScoreSum`: for `η = N(0, 1)`, `ℓ̇(x) = x`, the sum is
   `-hₙ` exactly and `I_η = 1`: the expression is identically `0`.
 - Monotone preliminary estimator: its asymptotic variance `Eψ²/(Eψ')²` is `3 = 1/I_η` under the
   logistic law, where it is the maximum likelihood estimator, and `1.016` under `N(0, 1)`
@@ -790,7 +792,8 @@ The efficient influence function `Q⁻¹ V ε` of β is 3.4.
 
 ### Dependencies
 
-Layers 1–4; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic location QMD and contiguity.
+Layers 1–4; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic 7.3 (location QMD) and 7.1
+(contiguity).
 
 ## Layer 6: missing data
 
@@ -866,8 +869,8 @@ Layers 1–4; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic location Q
 **Checks.**
 
 - `integral_aipwScore_sub`: in the example of 6.1, with `m = 0` and `π = 1`, `φ = R Y` and
-  `E φ = E[π₀ m₀] = (0.5 · 1 + 0.8 · 3)/2 = 1.45`, while `E[(π₀ - 1)(m₀ - 0)] =
-  ((-0.5) · 1 + (-0.2) · 3)/2 = -0.55 = 1.45 - 2`.
+  `E φ = E[π₀ m₀] = (0.5 · 1 + 0.8 · 3)/2 = 1.45`, while
+  `E[(π₀ - 1)(m₀ - 0)] = ((-0.5) · 1 + (-0.2) · 3)/2 = -0.55 = 1.45 - 2`.
 - Double robustness: same example, `m = 0`, `π = π₀`: `E[R Y/π₀] = E[m₀] = 2`; and `m = m₀`,
   `π = 1`: `E[m₀ + R(Y - m₀)] = 2`, since `E[R (Y - m₀) | X] = π₀ · 0`.
 
@@ -883,8 +886,10 @@ Layers 1–4; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic location Q
   `(1 + t a(X, Y))(1 + t (R - π₀(X)) e(X))` with respect to `Q₀`, for bounded measurable `a` with
   `E a = 0` and bounded measurable `e`. It stays missing at random with propensity
   `π₀ + t π₀(1 - π₀) e`, and its observed path has score `E[a | O] + (R - π₀(X)) e(X)` (2.2).
-- `hasDerivAt_marMean_marPath`: for `Y ∈ L²` and `π₀ ≥ δ`, the derivative at `0` of the identified
-  mean along the observed paths is `E[(φ_{m₀,π₀} - μ) (a + (R - π₀) e)]`.
+- `hasDerivAt_marMean_marPath`: for `Y ∈ L²`, `π₀ ≥ δ` and `m₀` a measurable version of
+  `E[Y | X]` with `m₀(X)` integrable (as in 6.3, so that the defining set integrals of `m₀` are not
+  junk zeros), the derivative at `0` of the identified mean along the observed paths is
+  `E[(φ_{m₀,π₀} - μ) (a + (R - π₀) e)]`.
 - `eq_zero_of_forall_integral_mul_marScore_eq_zero`: the observed scores are dense in `L²₀` of
   the observed law. Route, exact: write `u(O) = R u₁(X, Y) + (1 - R) u₀(X)`; orthogonality to the
   `e` scores gives `π₀(1 - π₀)(E[u₁ | X] - u₀) = 0`, and to the `a` scores
@@ -903,8 +908,8 @@ Layers 1–4; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic location Q
 
 - Efficient variance, exact, in the example of 6.1 with `Var(Y | X) = 1`:
   `Var m₀ = 1` and `E[1/π₀] = (2 + 1.25)/2 = 1.625`, total `2.625`.
-- `marPath`: `E[(1 + t a)(1 + t (R - π₀) e)] = E[(1 + t a) E[1 + t (R - π₀) e | X, Y]] =
-  E[1 + t a] = 1`, by missingness at random.
+- `marPath`: `E[(1 + t a)(1 + t (R - π₀) e)] = E[(1 + t a) E[1 + t (R - π₀) e | X, Y]]` and this
+  is `E[1 + t a] = 1`, by missingness at random.
 
 ### 6.5 Cross-fitted estimation of a missing mean
 
@@ -974,11 +979,10 @@ Layers 1–5; Foundations 8.3–8.5.
 - `hasGradientAt_obsLogLikelihood` (Fisher's identity): `∇L(θ) = E_{missingLaw θ}[completeScore θ]`
   for `θ ∈ U`. Route: differentiate under the integral sign
   (`hasFDerivAt_integral_of_dominated_of_fderiv_le`).
-- `louis_formula`: for `θ ∈ U`,
-  `-D²L(θ) = -D²₁Q(θ | θ) - Cov_{missingLaw θ}(completeScore θ)`, that is
-  `i_obs = i_com - i_mis` with `i_mis` the conditional covariance operator of the complete score
-  (Mathlib `covarianceOperator`), positive semidefinite (Little–Rubin, (8.26)–(8.29), p. 198, and
-  Louis's formula (8.30), p. 199). Route: differentiate Fisher's identity once more; the
+- `louis_formula`: for `θ ∈ U`, `-D²L(θ) = -D²₁Q(θ | θ) - Cov_{missingLaw θ}(completeScore θ)`, that
+  is `i_{obs} = i_{com} - i_{mis}` with `i_{mis}` the conditional covariance operator of the
+  complete score (Mathlib `covarianceOperator`), positive semidefinite (Little–Rubin, (8.26)–(8.29),
+  p. 198, and Louis's formula (8.30), p. 199). Route: differentiate Fisher's identity once more; the
   derivative of the conditional density contributes `E[S Sᵀ] - E[S] E[S]ᵀ`.
 
 *Needs:* 7.1; Mathlib `hasFDerivAt_integral_of_dominated_of_fderiv_le`, `gradient`,
@@ -986,19 +990,20 @@ Layers 1–5; Foundations 8.3–8.5.
 
 ### 7.4 The derivative of the EM map, fractions of missing information and the rate
 
-- `comp_fderiv_emMap_eq`: under `EMRegular` on `U ∋ θ*`, if `M θ* = θ*`, for `θ'` near `θ*`
-  the value `M θ'` maximizes `Q(· | θ')` over `U`, and `M` is differentiable at `θ*`, then
-  `i_com ∘ DM(θ*) = i_mis`. Route: `∇₁Q(M θ' | θ') = 0` near `θ*`; differentiate in `θ'` at `θ*`,
-  with `D₁₂Q(θ* | θ*) = i_mis` from the derivative of the missing-data density.
-- `spectrum_subset_Ico_of_comp_eq`: if `i_com` is self-adjoint, `i_mis ≥ 0` and
-  `i_obs = i_com - i_mis ≥ c > 0`, then `i_com ∘ DM = i_mis` forces the spectrum of `DM` into
-  `[0, 1)`. These are the fractions of missing information; `DM = i_com⁻¹ i_mis =
-  I - i_com⁻¹ i_obs` is similar to the self-adjoint `i_com^{-1/2} i_mis i_com^{-1/2}`, and
-  Little–Rubin's `i_mis i_com⁻¹` is its transpose (Little–Rubin, §8.4.3, (8.29), p. 198).
+- `comp_fderiv_emMap_eq`: under `EMRegular` on `U ∋ θ*`, if `M θ* = θ*`, for `θ'` near `θ*` the
+  value `M θ'` maximizes `Q(· | θ')` over `U`, and `M` is differentiable at `θ*`, then
+  `i_{com} ∘ DM(θ*) = i_{mis}`. Route: `∇₁Q(M θ' | θ') = 0` near `θ*`; differentiate in `θ'` at
+  `θ*`, with `D₁₂Q(θ* | θ*) = i_{mis}` from the derivative of the missing-data density.
+- `spectrum_subset_Ico_of_comp_eq`: if `i_{com}` is self-adjoint, `i_{mis} ≥ 0` and
+  `i_{obs} = i_{com} - i_{mis} ≥ c > 0`, then `i_{com} ∘ DM = i_{mis}` forces the spectrum of `DM`
+  into `[0, 1)`. These are the fractions of missing information:
+  `DM = i_{com}⁻¹ i_{mis} = I - i_{com}⁻¹ i_{obs}` is similar to the self-adjoint
+  `i_{com}^{-1/2} i_{mis} i_{com}^{-1/2}`, and Little–Rubin's `i_{mis} i_{com}⁻¹` is its transpose
+  (Little–Rubin, §8.4.3, (8.29), p. 198).
 - `tendsto_iterate_emMap`: under the same hypotheses, with `M θ* = θ*` and `M` differentiable at
   `θ*`, there is a neighbourhood of `θ*` from which the iterates `M^[t] θ₀` converge to `θ*`, and
   for every `r` above every eigenvalue of `DM` there is `C` with `‖M^[t] θ₀ - θ*‖ ≤ C rᵗ`; that
-  is, `limsup ‖θ_t - θ*‖^{1/t} ≤ λ_max`. Route: in the `i_com` inner product `DM` is self-adjoint
+  is, `limsup ‖θ_t - θ*‖^{1/t} ≤ λ_max`. Route: in the `i_{com}` inner product `DM` is self-adjoint
   with norm `λ_max < 1`. For `r > λ_max`, differentiability at `θ*` gives a ball `B` about `θ*` in
   that norm on which `‖M θ - θ*‖_* ≤ r ‖θ - θ*‖_*`; for `r < 1` this radial estimate maps `B`
   into itself, and induction gives `‖M^[t] θ₀ - θ*‖_* ≤ rᵗ ‖θ₀ - θ*‖_*` for `θ₀ ∈ B`. Take `V` the
@@ -1011,11 +1016,11 @@ Layers 1–5; Foundations 8.3–8.5.
 **Checks.**
 
 - Genetic linkage (Little–Rubin, Example 8.5, pp. 199–200), computed: at `θ̂ = 0.626821`,
-  `i_com = 435.318`, `i_obs = 377.517`, `i_mis = 57.801`, and the fraction of missing information
-  is `0.13278`; the EM error ratios `|θ_{t+1} - θ̂|/|θ_t - θ̂|` are `0.132779` from `t = 6` on.
-  Little–Rubin print `435.8 - 57.8 = 377.5`; the computation gives `435.3`.
-- `spectrum_subset_Ico_of_comp_eq`: with no missing data `i_mis = 0`, `DM = 0` and EM converges in
-  one step; the bound `λ < 1` fails only if `i_obs` is singular.
+  `i_{com} = 435.318`, `i_{obs} = 377.517`, `i_{mis} = 57.801`, and the fraction of missing
+  information is `0.13278`; the EM error ratios `|θ_{t+1} - θ̂|/|θ_t - θ̂|` are `0.132779` from
+  `t = 6` on. Little–Rubin print `435.8 - 57.8 = 377.5`; the computation gives `435.3`.
+- `spectrum_subset_Ico_of_comp_eq`: with no missing data `i_{mis} = 0`, `DM = 0` and EM converges in
+  one step; the bound `λ < 1` fails only if `i_{obs}` is singular.
 
 ### Dependencies
 

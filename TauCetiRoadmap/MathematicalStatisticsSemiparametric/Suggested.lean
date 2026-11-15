@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import TauCeti.Probability.Quantile
+public import TauCeti.Probability.Moments.SampleMean
 
 /-!
 # Semiparametric statistics and missing data: target signatures
@@ -40,16 +41,16 @@ def IsIndependentIdenticallyDistributed {Ω E ι : Type*} [MeasurableSpace Ω] [
     (μ : Measure Ω) (X : ι → Ω → E) (P : Measure E) : Prop :=
   (∀ i, Measurable (X i)) ∧ iIndepFun X μ ∧ ∀ i, μ.map (X i) = P
 
-/-- Local copy. Owner: `MathematicalStatisticsAsymptotic` (convergence in probability on varying
-spaces). Convergence in probability to a constant along a filter, on probability spaces that vary
-with the index; sets are measured by the outer measure. -/
+/-- Local copy. Owner: `MathematicalStatisticsAsymptotic` 1.1 (convergence in probability on
+varying spaces). Convergence in probability to a constant along a filter, on probability spaces
+that vary with the index; sets are measured by the outer measure. -/
 def TendstoInProbability {ι : Type*} {Ω : ι → Type*} [∀ i, MeasurableSpace (Ω i)]
     (μ : ∀ i, Measure (Ω i)) {E : Type*} [PseudoMetricSpace E] (X : ∀ i, Ω i → E)
     (l : Filter ι) (c : E) : Prop :=
   ∀ ε > 0, Tendsto (fun i ↦ μ i {ω | ε ≤ dist (X i ω) c}) l (𝓝 0)
 
-/-- Local copy. Owner: `MathematicalStatisticsAsymptotic` (boundedness in probability on varying
-spaces). -/
+/-- Local copy. Owner: `MathematicalStatisticsAsymptotic` 1.1 (boundedness in probability on
+varying spaces). -/
 def IsBoundedInProbabilityAlong {ι : Type*} {Ω : ι → Type*} [∀ i, MeasurableSpace (Ω i)]
     (μ : ∀ i, Measure (Ω i)) {E : Type*} [SeminormedAddCommGroup E] (X : ∀ i, Ω i → E)
     (l : Filter ι) : Prop :=
@@ -158,7 +159,8 @@ theorem HasPathScore.memLp_integral_eq_zero {ν : Measure X} [SigmaFinite ν]
 
 /-- **2.1** Independence of the dominating measure. -/
 theorem hasPathScore_iff_of_absolutelyContinuous {ν ν' : Measure X} [SigmaFinite ν]
-    [SigmaFinite ν'] {Q : ℝ → Measure X} {g : X → ℝ} (hQ : ∀ t, Q t ≪ ν)
+    [SigmaFinite ν'] {Q : ℝ → Measure X} [∀ t, IsProbabilityMeasure (Q t)] {g : X → ℝ}
+    (hQ : ∀ t, Q t ≪ ν)
     (hQ' : ∀ t, Q t ≪ ν') : HasPathScore ν Q g ↔ HasPathScore ν' Q g := sorry
 
 /-- **2.2** The bounded tilt `dP_t = (1 + t g) dP`, cut off where `1 + t g` could fail to be
@@ -627,6 +629,7 @@ theorem hasDerivAt_marMean_marPath (Q₀ : Measure (Bool × X × ℝ)) [IsProbab
     (π₀ m₀ : X → ℝ) (hmar : IsMissingAtRandom Q₀ π₀)
     (δ : ℝ) (hδ : 0 < δ) (hπ₀ : ∀ x, δ ≤ π₀ x) (hm₀ : Measurable m₀)
     (hY : MemLp (fun w : Bool × X × ℝ ↦ w.2.2) 2 Q₀)
+    (hm₀i : Integrable (fun w : Bool × X × ℝ ↦ m₀ w.2.1) Q₀)
     (hreg : ∀ A : Set X, MeasurableSet A →
       ∫ w in {w | w.2.1 ∈ A}, w.2.2 ∂Q₀ = ∫ w in {w | w.2.1 ∈ A}, m₀ w.2.1 ∂Q₀)
     (a : X × ℝ → ℝ) (ha : Measurable a) (Ca : ℝ) (hCa : ∀ z, |a z| ≤ Ca)
@@ -727,7 +730,7 @@ theorem louis_formula [MeasurableSpace E] [BorelSpace E] (f : E → Z → ℝ) (
       -fderiv ℝ (gradient fun θ'' ↦ emQ ρ f θ'' θ) θ
         - covarianceOperator ((missingLaw ρ f θ).map (completeScore f θ)) := sorry
 
-/-- **7.4** The derivative of the EM map at a stationary point: `i_com · DM = i_mis`. -/
+/-- **7.4** The derivative of the EM map at a stationary point: `i_{com} · DM = i_{mis}`. -/
 theorem comp_fderiv_emMap_eq [MeasurableSpace E] [BorelSpace E] (f : E → Z → ℝ) (U : Set E)
     (hf : EMRegular ρ f U) (M : E → E) (θs : E) (hθs : θs ∈ U) (hfix : M θs = θs)
     (hstep : ∀ᶠ θ' in 𝓝 θs, M θ' ∈ U ∧ ∀ θ ∈ U, emQ ρ f θ θ' ≤ emQ ρ f (M θ') θ')
@@ -735,8 +738,8 @@ theorem comp_fderiv_emMap_eq [MeasurableSpace E] [BorelSpace E] (f : E → Z →
     (-fderiv ℝ (gradient fun θ'' ↦ emQ ρ f θ'' θs) θs) ∘L DM =
       covarianceOperator ((missingLaw ρ f θs).map (completeScore f θs)) := sorry
 
-/-- **7.4** Fractions of missing information: if `i_com · DM = i_mis` with `i_mis` positive and
-`i_com - i_mis` positive definite, the eigenvalues of `DM` lie in `[0, 1)`. -/
+/-- **7.4** Fractions of missing information: if `i_{com} · DM = i_{mis}` with `i_{mis}` positive
+and `i_{com} - i_{mis}` positive definite, the eigenvalues of `DM` lie in `[0, 1)`. -/
 theorem spectrum_subset_Ico_of_comp_eq (icom imis DM : E →L[ℝ] E) (hcom : IsSelfAdjoint icom)
     (hmis : imis.IsPositive) (hobs : ∃ c > 0, ∀ v, c * ‖v‖ ^ 2 ≤ inner ℝ ((icom - imis) v) v)
     (h : icom ∘L DM = imis) : spectrum ℝ DM ⊆ Ico 0 1 := sorry
@@ -814,5 +817,72 @@ end Layer8
 #check @ProbabilityTheory.integral_condVar_add_variance_condExp
 #check @MeasureTheory.Measure.quantile
 #check @Submodule.norm_sq_eq_add_norm_sq_projection
+
+#check @MeasureTheory.MemLp.toLp
+#check @MeasureTheory.Lp.const
+#check @MeasureTheory.eLpNorm
+#check @ClosedSubmodule
+#check @Submodule.topologicalClosure
+#check @Submodule.orthogonal
+#check @Submodule.starProjection
+#check @Submodule.HasOrthogonalProjection
+#check @InnerProductSpace.toDual
+#check @ContinuousLinearMap.adjoint
+#check @ContinuousLinearMap.IsPositive
+#check @Ring.inverse
+#check @MeasureTheory.Lp.simpleFunc.isDenseEmbedding
+#check @BoundedContinuousFunction.toLp_denseRange
+#check @MeasureTheory.condExp
+#check @MeasureTheory.condExpL2
+#check @MeasureTheory.lpMeas
+#check @MeasureTheory.condExp_condExp_of_le
+#check @MeasureTheory.setIntegral_condExp
+#check @MeasureTheory.condExp_mul_of_stronglyMeasurable_left
+#check @ProbabilityTheory.condVar
+#check @ProbabilityTheory.condVar_ae_eq_condExp_sq_sub_sq_condExp
+#check @ProbabilityTheory.condDistrib
+#check @ProbabilityTheory.cond
+#check @ProbabilityTheory.CondIndepFun
+#check @MeasureTheory.Measure.withDensity
+#check @MeasureTheory.Measure.rnDeriv
+#check @MeasureTheory.Measure.map
+#check @MeasureTheory.Measure.pi
+#check @MeasureTheory.Measure.prod
+#check @MeasureTheory.Measure.dirac
+#check @MeasureTheory.Measure.bind
+#check @ProbabilityTheory.Kernel.comp
+#check @ProbabilityTheory.Kernel.prod
+#check @ProbabilityTheory.Kernel.id
+#check @ProbabilityTheory.IsMarkovKernel
+#check @StandardBorelSpace
+#check @Measurable.measurePreserving
+#check @ProbabilityTheory.iIndepFun
+#check @ProbabilityTheory.variance
+#check @ProbabilityTheory.covarianceBilin
+#check @ProbabilityTheory.multivariateGaussian
+#check @MeasureTheory.Measure.conv
+#check @MeasureTheory.TendstoInMeasure
+#check @MeasureTheory.TendstoInDistribution
+#check @InformationTheory.klDiv
+#check @MeasureTheory.llr
+#check @InformationTheory.toReal_klDiv
+#check @InformationTheory.integral_llr_add_sub_measure_univ_nonneg
+#check @HasDerivWithinAt
+#check @HasFDerivAt
+#check @gradient
+#check @HasGradientAt
+#check @ContDiffOn
+#check @hasFDerivAt_integral_of_dominated_of_fderiv_le
+#check @hasDerivAt_integral_of_dominated_loc_of_deriv_le
+#check @spectrum
+#check @spectralRadius
+#check @spectrum.pow_nnnorm_pow_one_div_tendsto_nhds_spectralRadius
+#check @Real.tanh
+#check @Matrix.PosDef
+#check @Matrix.PosSemidef
+#check @MeasureTheory.Measure.quantile_def
+#check @MeasureTheory.Measure.quantile_eq_of_le_cdf_iff
+#check @TauCeti.integral_norm_finiteMean_sub_sq
+#check @TauCeti.integral_finiteMean_sub_sq
 
 end TauCetiRoadmap.MathematicalStatisticsSemiparametric
