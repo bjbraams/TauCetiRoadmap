@@ -24,9 +24,10 @@ convex analysis and linear algebra; the probability bounds rest on a small toolk
 sub-Gaussian, chi-squared and net arguments (Layer 1) and on the matrix concentration owned by
 [RandomMatrices](../RandomMatrices/README.md).
 
-The material is the standard content of Wainwright, Giraud, Foucart–Rauhut, Bühlmann–van de Geer
-and Johnstone (see [References](#references)). Each headline carries a locator in a text listed
-under References.
+The material is the standard content of Wainwright, Giraud, Foucart–Rauhut, van de Geer and
+Johnstone (see [References](#references)). Headlines that restate a source result cite a
+theorem, definition, section or equation number with its printed page; corollaries and
+adaptations carry a proof route.
 
 `Suggested.lean` states, against the pinned Mathlib and Tau Ceti, the headlines below that carry
 a Lean name, each with every conclusion the README attaches to it, and the definitions those
@@ -1872,14 +1873,6 @@ Related libraries:
   `inf_ψ (P₀(ψ = 1) + P₁(ψ = 0)) = 1 - tvDist/2`, the Bretagnolle–Huber inequality, tensorization
   of the divergence and Fano-type bounds for Bayes risks; these sit under the lower-bound toolkit
   that Layer 5 consumes.
-- The Mathlib pull request [#39168](https://github.com/leanprover-community/mathlib4/pull/39168)
-  (subgradients of the absolute value and of the `ℓ¹` norm) is prior art for the optimality
-  conditions of 3.1. The open pull requests
-  [#44525](https://github.com/leanprover-community/mathlib4/pull/44525) (Schatten classes on Hilbert
-  spaces), [#41477](https://github.com/leanprover-community/mathlib4/pull/41477) (Hilbert–Schmidt
-  operators) and [#44994](https://github.com/leanprover-community/mathlib4/pull/44994) (the trace of
-  continuous linear maps) concern infinite-dimensional operator ideals; the finite-dimensional
-  nuclear norm of 1.4 and 7.1 is Tau Ceti's.
 
 ## Downstream consumers
 
