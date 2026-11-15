@@ -1,23 +1,34 @@
 module
 
 public import Mathlib
+public import TauCeti.Analysis.ODE.DysonSeries
+public import TauCeti.Analysis.ODE.Wronskian
+public import TauCeti.Analysis.Fourier.Decay
+public import TauCeti.Analysis.Fourier.Uniqueness
+public import TauCeti.Analysis.InnerProductSpace.Spectrum
+public import TauCeti.Analysis.Analytic.Inverse
+public import TauCeti.Analysis.Complex.Conformal.Rouche
+public import TauCeti.Analysis.Polynomial.Puiseux.Monic
+public import TauCeti.LinearAlgebra.Matrix.AbsoluteValue
+public import TauCeti.LinearAlgebra.Matrix.Minor
 
 /-!
 # Mathieu functions and Hill's equation: target signatures
 
-This file states the headline theorems of the roadmap against the pinned Mathlib, one or more per
-layer. The definitive document is `README.md`, which states every target; this file states a
-selection of them, and discharging it finishes neither a layer nor the roadmap.
+This file states, against the pinned Mathlib and Tau Ceti, the headlines of `README.md` that
+carry a Lean name, each with every conclusion the README attaches to it. It is not an exhaustive
+acceptance test: the other headlines of the README are targets of the same standing, stated in
+prose. Discharging this file finishes neither a layer nor the roadmap.
 
 The definitions below are roadmap-local copies of the definitions `README.md` pins; in Tau Ceti
 they live in the namespace `TauCeti`. They are stated with their intended bodies so that the
 conventions are checked by the compiler: the basic solutions by their initial values, the
 characteristic values as ordered real roots of the four boundary functions, the signs
 `ce_n(0) > 0`, `se_n′(0) > 0`, `me_ν(0) > 0`, and the modified functions `M^{(j)}_ν` by their
-Hankel behaviour at `+∞`. The Bessel functions of the second kind and the Hankel functions are
-local copies of the definitions of SpecialFunctionsBessel; `besselJLog` is the continued evaluation
-of README Conventions that the global expansions of README 7.4 use. Theorems are stated with
-`sorry`.
+Hankel behaviour at `+∞`. The Bessel functions `Y`, `H⁽¹⁾`, `H⁽²⁾`, `I`, `K` are local copies of
+the definitions of SpecialFunctionsBessel; `besselJLog` is the continued evaluation of README
+Conventions that the global expansions of README 8.4 use. Theorems are stated with `sorry`. The
+section numbers in docstrings are those of the README; equation numbers are DLMF's.
 -/
 
 @[expose] public section
@@ -29,7 +40,7 @@ namespace TauCetiRoadmap.SpecialFunctionsMathieu
 open Complex Filter Topology Set MeasureTheory intervalIntegral
 open scoped Real Classical
 
-/-! ## Shared conventions -/
+/-! ## Shared conventions (README Conventions) -/
 
 /-- The `m`-th smallest element of a set of reals, counted from `0`. Used only for sets that are
 closed, discrete, bounded below and infinite. -/
@@ -39,31 +50,45 @@ def nthLeast (S : Set ℝ) : ℕ → ℝ
 
 /-- Local copy of SpecialFunctionsBessel's `Complex.besselY`: DLMF 10.2.3 off the integers,
 10.2.4 at the integers. -/
-def besselY (ν z : ℂ) : ℂ :=
+def Complex.besselY (ν z : ℂ) : ℂ :=
   if ∃ n : ℤ, (n : ℂ) = ν then
     (deriv (fun μ => besselJ μ z) ν + Complex.cos (ν * π) * deriv (fun μ => besselJ μ z) (-ν)) /
       (π : ℂ)
   else (besselJ ν z * Complex.cos (ν * π) - besselJ (-ν) z) / Complex.sin (ν * π)
 
 /-- `H⁽¹⁾_ν = J_ν + i Y_ν` (DLMF 10.4.3). -/
-def hankelH1 (ν z : ℂ) : ℂ := besselJ ν z + I * besselY ν z
+def Complex.hankelH1 (ν z : ℂ) : ℂ := besselJ ν z + I * Complex.besselY ν z
 
 /-- `H⁽²⁾_ν = J_ν − i Y_ν` (DLMF 10.4.3). -/
-def hankelH2 (ν z : ℂ) : ℂ := besselJ ν z - I * besselY ν z
+def Complex.hankelH2 (ν z : ℂ) : ℂ := besselJ ν z - I * Complex.besselY ν z
+
+/-- Local copy of SpecialFunctionsBessel's `Complex.besselI`: the series DLMF 10.25.2, with
+Lean's `1 / Γ = 0` at the poles of `Γ`. -/
+def Complex.besselI (ν z : ℂ) : ℂ :=
+  (z / 2) ^ ν * ∑' k : ℕ, (z ^ 2 / 4) ^ k / (k.factorial * Complex.Gamma (ν + k + 1))
+
+/-- Local copy of SpecialFunctionsBessel's `Complex.besselK`: DLMF 10.27.4 off the integers, and
+its limit `((−1)ⁿ⁺¹/2)(∂_ν I_ν + ∂_ν I_ν|_{−ν})` at `ν = n ∈ ℤ`. -/
+def Complex.besselK (ν z : ℂ) : ℂ :=
+  if ∃ n : ℤ, (n : ℂ) = ν then
+    -Complex.cos (ν * π) / 2 *
+      (deriv (fun μ => Complex.besselI μ z) ν + deriv (fun μ => Complex.besselI μ z) (-ν))
+  else π / 2 * (Complex.besselI (-ν) z - Complex.besselI ν z) / Complex.sin (ν * π)
 
 /-- The continued evaluation `J_μ⟨L⟩` of README Conventions: `J_μ` at `e^L`, continued along the
 logarithm `L` of its argument. Mathlib's `besselJ μ x = (x/2)^μ · G(x²)` with `G` entire, and the
 factor `exp (μ (L − log e^L))` replaces the principal branch of `(x/2)^μ` by `exp (μ (L − log 2))`.
-It agrees with `besselJ μ (exp L)` when `|Im L| < π`. `Y`, `H`, `I`, `K` are continued in the same way
-in README. -/
+It agrees with `besselJ μ (exp L)` when `|Im L| < π`. `Y`, `H`, `I`, `K` are continued in the
+same way in README. -/
 def besselJLog (μ L : ℂ) : ℂ :=
   cexp (μ * (L - Complex.log (cexp L))) * besselJ μ (cexp L)
 
-/-- README Conventions: `L ↦ J_μ⟨L⟩` is entire, so the global identities of README 7.4 can use it. -/
+/-- README Conventions: `L ↦ J_μ⟨L⟩` is entire, so the global identities of README 8.4 can use
+it. -/
 theorem differentiable_besselJLog (μ : ℂ) : Differentiable ℂ (besselJLog μ) := by
   sorry
 
-/-! ## Layer 1: Hill's equation -/
+/-! ## Layer 1: periodic equations and their basic solutions -/
 
 /-- `w` solves Hill's equation `w″ + (λ + Q(x)) w = 0` (DLMF 28.29.1) on `ℝ`. -/
 def IsHillSolution (Q : ℝ → ℝ) (lam : ℂ) (w : ℝ → ℂ) : Prop :=
@@ -77,22 +102,6 @@ def hillWI (Q : ℝ → ℝ) (lam : ℂ) : ℝ → ℂ :=
 def hillWII (Q : ℝ → ℝ) (lam : ℂ) : ℝ → ℂ :=
   if h : ∃ w, IsHillSolution Q lam w ∧ w 0 = 0 ∧ deriv w 0 = 1 then h.choose else 0
 
-/-- The discriminant `Δ(λ) = w_I(π, λ) + w_II′(π, λ)` (DLMF 28.29.15). -/
-def hillDiscriminant (Q : ℝ → ℝ) (lam : ℂ) : ℂ :=
-  hillWI Q lam π + deriv (hillWII Q lam) π
-
-/-- The number of real roots `≤ t` of `f`, counted with multiplicity. -/
-def realRootCount (f : ℂ → ℂ) (t : ℝ) : ℕ :=
-  ∑ᶠ x ∈ {x : ℝ | x ≤ t}, analyticOrderNatAt f (x : ℂ)
-
-/-- `λ_n`: the `n`-th root of `Δ − 2`, with multiplicity, counted from `0` (DLMF 28.29.16). -/
-def hillPeriodicEigenvalue (Q : ℝ → ℝ) (n : ℕ) : ℝ :=
-  sInf {t : ℝ | n + 1 ≤ realRootCount (fun lam => hillDiscriminant Q lam - 2) t}
-
-/-- `μ_{n+1}`: the `n`-th root of `Δ + 2`, with multiplicity, counted from `0` (DLMF 28.29.17). -/
-def hillAntiperiodicEigenvalue (Q : ℝ → ℝ) (n : ℕ) : ℝ :=
-  sInf {t : ℝ | n + 1 ≤ realRootCount (fun lam => hillDiscriminant Q lam + 2) t}
-
 variable {Q : ℝ → ℝ}
 
 /-- README 1.1: the complex Wronskian of the basic solutions is `1`. -/
@@ -100,24 +109,6 @@ theorem hillWI_mul_deriv_hillWII_sub (hQ : Continuous Q) (hper : Function.Period
     (lam : ℂ) (x : ℝ) :
     hillWI Q lam x * deriv (hillWII Q lam) x - deriv (hillWI Q lam) x * hillWII Q lam x = 1 := by
   sorry
-
-/-- DLMF 28.29.7–28.29.9: a Floquet solution with multiplier `e^{iπν}` exists iff
-`2 cos πν = Δ(λ)`. -/
-theorem exists_hillFloquet_iff (hQ : Continuous Q) (hper : Function.Periodic Q π) (lam ν : ℂ) :
-    (∃ w, IsHillSolution Q lam w ∧ w ≠ 0 ∧ ∀ x, w (x + π) = cexp (π * I * ν) * w x) ↔
-      2 * Complex.cos (π * ν) = hillDiscriminant Q lam := by
-  sorry
-
-/-- DLMF 28.29.18: `λ₀ < μ₁ ≤ μ₂ < λ₁ ≤ λ₂ < μ₃ ≤ ⋯`, with `μ_{n+1}` written
-`hillAntiperiodicEigenvalue Q n`. -/
-theorem hill_interlacing (hQ : Continuous Q) (hper : Function.Periodic Q π) (m : ℕ) :
-    hillPeriodicEigenvalue Q (2 * m) < hillAntiperiodicEigenvalue Q (2 * m) ∧
-      hillAntiperiodicEigenvalue Q (2 * m) ≤ hillAntiperiodicEigenvalue Q (2 * m + 1) ∧
-      hillAntiperiodicEigenvalue Q (2 * m + 1) < hillPeriodicEigenvalue Q (2 * m + 1) ∧
-      hillPeriodicEigenvalue Q (2 * m + 1) ≤ hillPeriodicEigenvalue Q (2 * m + 2) := by
-  sorry
-
-/-! ## Layer 2: Mathieu's equation in the complex domain -/
 
 /-- `w` is an entire solution of Mathieu's equation `w″ + (a − 2q cos 2z) w = 0` (DLMF 28.2.1). -/
 def IsMathieuSolution (a q : ℂ) (w : ℂ → ℂ) : Prop :=
@@ -131,9 +122,39 @@ def mathieuWI (a q : ℂ) : ℂ → ℂ :=
 def mathieuWII (a q : ℂ) : ℂ → ℂ :=
   if h : ∃ w, IsMathieuSolution a q w ∧ w 0 = 0 ∧ deriv w 0 = 1 then h.choose else 0
 
-/-- README 2.1: `w_I` is entire in `(z, a, q)` jointly. -/
+/-- README 1.2: `w_I` is entire in `(z, a, q)` jointly. -/
 theorem analyticOnNhd_mathieuWI :
     AnalyticOnNhd ℂ (fun p : ℂ × ℂ × ℂ => mathieuWI p.2.1 p.2.2 p.1) univ := by
+  sorry
+
+/-- DLMF 28.2.16, second equality: `w_I(π; a, q) = w_I(π; a, −q)`. -/
+theorem mathieuWI_pi_neg (a q : ℂ) : mathieuWI a (-q) π = mathieuWI a q π := by
+  sorry
+
+/-- `w` is an entire solution of the modified equation `w″ − (a − 2q cosh 2z) w = 0`
+(DLMF 28.20.1). -/
+def IsModifiedMathieuSolution (a q : ℂ) (w : ℂ → ℂ) : Prop :=
+  Differentiable ℂ w ∧ ∀ z, deriv (deriv w) z - (a - 2 * q * Complex.cosh (2 * z)) * w z = 0
+
+/-- README 1.4: if `X` solves the modified equation and `Θ` Mathieu's equation, then
+`F(ξ + iη) = X(ξ) Θ(η)` satisfies `ΔF + 4q |sinh(ξ + iη)|² F = 0`. -/
+theorem laplacian_mul_mathieu {a q : ℂ} {X Θ : ℂ → ℂ} (hX : IsModifiedMathieuSolution a q X)
+    (hΘ : IsMathieuSolution a q Θ) (w : ℂ) :
+    Laplacian.laplacian (fun w : ℂ => X w.re * Θ w.im) w +
+      4 * q * ((‖Complex.sinh w‖ ^ 2 : ℝ) : ℂ) * (X w.re * Θ w.im) = 0 := by
+  sorry
+
+/-! ## Layer 2: Floquet theory, Hill's determinant and stability -/
+
+/-- The discriminant `Δ(λ) = w_I(π, λ) + w_II′(π, λ)` (DLMF 28.29.15). -/
+def hillDiscriminant (Q : ℝ → ℝ) (lam : ℂ) : ℂ :=
+  hillWI Q lam π + deriv (hillWII Q lam) π
+
+/-- DLMF 28.29.7–28.29.9: a Floquet solution with multiplier `e^{iπν}` exists iff
+`2 cos πν = Δ(λ)`. -/
+theorem exists_hillFloquet_iff (hQ : Continuous Q) (hper : Function.Periodic Q π) (lam ν : ℂ) :
+    (∃ w, IsHillSolution Q lam w ∧ w ≠ 0 ∧ ∀ x, w (x + π) = cexp (π * I * ν) * w x) ↔
+      2 * Complex.cos (π * ν) = hillDiscriminant Q lam := by
   sorry
 
 /-- DLMF 28.2.14–28.2.16: a Floquet solution for `ν` exists iff `cos πν = w_I(π; a, q)`. -/
@@ -142,8 +163,19 @@ theorem exists_mathieuFloquet_iff (a q ν : ℂ) :
       Complex.cos (π * ν) = mathieuWI a q π := by
   sorry
 
-/-- DLMF 28.2.16, second equality: `w_I(π; a, q) = w_I(π; a, −q)`. -/
-theorem mathieuWI_pi_neg (a q : ℂ) : mathieuWI a (-q) π = mathieuWI a q π := by
+/-- README 2.3: the truncated Hill determinant
+`det[δ_{mn} − q(δ_{m,n+1} + δ_{m,n−1})/(a − 4m²)]_{|m|, |n| ≤ N}`, row `i` carrying `m = i − N`. -/
+def mathieuHillDet (a q : ℂ) (N : ℕ) : ℂ :=
+  Matrix.det (Matrix.of fun i j : Fin (2 * N + 1) =>
+    (if i = j then 1 else 0) -
+      (if (i : ℕ) = j + 1 ∨ (j : ℕ) = i + 1 then
+        q / (a - 4 * (((i : ℤ) - N : ℤ) : ℂ) ^ 2) else 0))
+
+/-- README 2.3, Hill's formula: for `a ∉ {4m²}` the truncated determinants converge to `D(a, q)`,
+and `w_I(π; a, q) = 1 − D(a, q)(1 − cos π√a)`. -/
+theorem tendsto_mathieuHillDet {a q : ℂ} (ha : ∀ m : ℤ, a ≠ 4 * (m : ℂ) ^ 2) :
+    ∃ D : ℂ, Tendsto (mathieuHillDet a q) atTop (𝓝 D) ∧
+      mathieuWI a q π = 1 - D * (1 - Complex.cos (π * a ^ (1 / 2 : ℂ))) := by
   sorry
 
 /-- Ince's theorem (DLMF §28.5(i)): for `q ≠ 0`, two solutions of period `2π` are dependent. -/
@@ -153,7 +185,28 @@ theorem ince_theorem {a q : ℂ} (hq : q ≠ 0) {w₁ w₂ : ℂ → ℂ}
     ∃ c₁ c₂ : ℂ, (c₁, c₂) ≠ (0, 0) ∧ ∀ z, c₁ * w₁ z + c₂ * w₂ z = 0 := by
   sorry
 
-/-! ## Layer 3: characteristic values and periodic Mathieu functions -/
+/-! ## Layer 3: spectral theory on one period -/
+
+/-- The number of real roots `≤ t` of `f`, counted with multiplicity. -/
+def realRootCount (f : ℂ → ℂ) (t : ℝ) : ℕ :=
+  ∑ᶠ x ∈ {x : ℝ | x ≤ t}, analyticOrderNatAt f (x : ℂ)
+
+/-- `λ_n`: the `n`-th root of `Δ − 2`, with multiplicity, counted from `0` (DLMF 28.29.16). -/
+def hillPeriodicEigenvalue (Q : ℝ → ℝ) (n : ℕ) : ℝ :=
+  sInf {t : ℝ | n + 1 ≤ realRootCount (fun lam => hillDiscriminant Q lam - 2) t}
+
+/-- `μ_{n+1}`: the `n`-th root of `Δ + 2`, with multiplicity, counted from `0` (DLMF 28.29.17). -/
+def hillAntiperiodicEigenvalue (Q : ℝ → ℝ) (n : ℕ) : ℝ :=
+  sInf {t : ℝ | n + 1 ≤ realRootCount (fun lam => hillDiscriminant Q lam + 2) t}
+
+/-- DLMF 28.29.18: `λ₀ < μ₁ ≤ μ₂ < λ₁ ≤ λ₂ < μ₃ ≤ ⋯`, with `μ_{n+1}` written
+`hillAntiperiodicEigenvalue Q n`. -/
+theorem hill_interlacing (hQ : Continuous Q) (hper : Function.Periodic Q π) (m : ℕ) :
+    hillPeriodicEigenvalue Q (2 * m) < hillAntiperiodicEigenvalue Q (2 * m) ∧
+      hillAntiperiodicEigenvalue Q (2 * m) ≤ hillAntiperiodicEigenvalue Q (2 * m + 1) ∧
+      hillAntiperiodicEigenvalue Q (2 * m + 1) < hillPeriodicEigenvalue Q (2 * m + 1) ∧
+      hillPeriodicEigenvalue Q (2 * m + 1) ≤ hillPeriodicEigenvalue Q (2 * m + 2) := by
+  sorry
 
 /-- `a_n(q)` for real `q` (Table 28.2.1, 28.2.21): the `⌊n/2⌋`-th real root of `w_I′(π/2; ·, q)`
 for even `n`, of `w_I(π/2; ·, q)` for odd `n`. -/
@@ -166,6 +219,19 @@ def mathieuB (n : ℕ) (q : ℝ) : ℝ :=
   if n = 0 then 0
   else if Odd n then nthLeast {a : ℝ | deriv (mathieuWII a q) (π / 2) = 0} ((n - 1) / 2)
   else nthLeast {a : ℝ | mathieuWII a q (π / 2) = 0} ((n - 1) / 2)
+
+/-- DLMF 28.2.27: `a_{2n+1}(−q) = b_{2n+1}(q)`. -/
+theorem mathieuA_odd_neg (n : ℕ) (q : ℝ) : mathieuA (2 * n + 1) (-q) = mathieuB (2 * n + 1) q := by
+  sorry
+
+/-- `λ_ν(q)` for real `ν` and `q` (DLMF 28.12): for `ν ∉ ℤ` the `⌊|ν|⌋`-th real root of
+`w_I(π; ·, q) = cos πν`; `λ_m = a_m` for `m ≥ 0` and `λ_m = b_{−m}` for `m < 0` (28.12.3). -/
+def mathieuLambda (ν q : ℝ) : ℝ :=
+  if ∃ m : ℤ, (m : ℝ) = ν then
+    (if 0 ≤ ν then mathieuA ⌊ν⌋₊ q else mathieuB ⌊-ν⌋₊ q)
+  else nthLeast {a : ℝ | mathieuWI a q π = Real.cos (π * ν)} ⌊|ν|⌋₊
+
+/-! ## Layer 4: eigenfunctions and their Fourier series -/
 
 /-- `ce_n(0, q) = (π / ∫₀^{2π} w_I²)^{1/2} > 0`. -/
 def mathieuCeZero (n : ℕ) (q : ℝ) : ℝ :=
@@ -182,16 +248,6 @@ def mathieuCe (n : ℕ) (q : ℝ) (z : ℂ) : ℂ :=
 /-- `se_n(z, q) = se_n′(0, q) w_II(z; b_n(q), q)` (DLMF 28.2.39); `se_0 = 0`. -/
 def mathieuSe (n : ℕ) (q : ℝ) (z : ℂ) : ℂ :=
   if n = 0 then 0 else mathieuSeDerivZero n q * mathieuWII (mathieuB n q) q z
-
-/-- DLMF 28.2.25 for `q > 0`: `a_n < b_{n+1} < a_{n+1}`. README 4.2: proved after the expansions
-in `q`, which fix the sign of `a_n − b_n`. -/
-theorem mathieuA_lt_mathieuB_lt {q : ℝ} (hq : 0 < q) (n : ℕ) :
-    mathieuA n q < mathieuB (n + 1) q ∧ mathieuB (n + 1) q < mathieuA (n + 1) q := by
-  sorry
-
-/-- DLMF 28.2.27: `a_{2n+1}(−q) = b_{2n+1}(q)`. -/
-theorem mathieuA_odd_neg (n : ℕ) (q : ℝ) : mathieuA (2 * n + 1) (-q) = mathieuB (2 * n + 1) q := by
-  sorry
 
 /-- DLMF 28.2.30. -/
 theorem integral_mathieuCe_sq (n : ℕ) (q : ℝ) :
@@ -213,45 +269,20 @@ theorem ncard_zeros_mathieuCe_even (n : ℕ) (q : ℝ) :
     {x : ℝ | x ∈ Ioo 0 (π / 2) ∧ mathieuCe (2 * n) q x = 0}.ncard = n := by
   sorry
 
-/-! ## Layer 4: Fourier series, expansions in `q` and continuation in `q` -/
-
 /-- `A^n_k(q)`: the cosine coefficients of `ce_n(·, q)`, with `A^n_0` the mean (DLMF 28.4.1–2). -/
 def mathieuFourierA (n k : ℕ) (q : ℝ) : ℝ :=
   if k = 0 then (1 / (2 * π)) * ∫ x in (0 : ℝ)..2 * π, (mathieuCe n q x).re
   else (1 / π) * ∫ x in (0 : ℝ)..2 * π, (mathieuCe n q x).re * Real.cos (k * x)
+
+/-- `B^n_k(q)`: the sine coefficients of `se_n(·, q)` (DLMF 28.4.3–28.4.4). -/
+def mathieuFourierB (n k : ℕ) (q : ℝ) : ℝ :=
+  (1 / π) * ∫ x in (0 : ℝ)..2 * π, (mathieuSe n q x).re * Real.sin (k * x)
 
 /-- DLMF 28.4.1: `ce_{2n}(z, q) = ∑ₘ A^{2n}_{2m}(q) cos 2mz` for all complex `z`. -/
 theorem hasSum_mathieuCe_even (n : ℕ) (q : ℝ) (z : ℂ) :
     HasSum (fun m : ℕ => (mathieuFourierA (2 * n) (2 * m) q : ℂ) * Complex.cos (2 * m * z))
       (mathieuCe (2 * n) q z) := by
   sorry
-
-/-- DLMF 28.6.1 through `q⁴`: `a₀` is the restriction of a function holomorphic at `0` with
-Taylor coefficients `0, 0, −1/2, 0, 7/128`. -/
-theorem exists_analyticAt_mathieuA_zero :
-    ∃ F : ℂ → ℂ, AnalyticAt ℂ F 0 ∧ (∀ᶠ q : ℝ in 𝓝 0, F q = mathieuA 0 q) ∧
-      F 0 = 0 ∧ deriv F 0 = 0 ∧ iteratedDeriv 2 F 0 = -1 ∧ iteratedDeriv 3 F 0 = 0 ∧
-      iteratedDeriv 4 F 0 = 24 * (7 / 128) := by
-  sorry
-
-/-- The tail `q²/(k² − a − q²/((k+2)² − a − ⋯))` of the continued fractions of §28.6,
-truncated after `N` levels. -/
-def mathieuTail (a q : ℝ) : ℕ → ℕ → ℝ
-  | _, 0 => 0
-  | k, N + 1 => q ^ 2 / ((k : ℝ) ^ 2 - a - mathieuTail a q (k + 2) N)
-
-/-- DLMF 28.6.16 at `n = 0`, with the factor `2` that the printed formula lacks:
-`a₀ = −2q²/(4 − a₀ − q²/(16 − a₀ − ⋯))`. -/
-theorem tendsto_mathieuTail_mathieuA_zero (q : ℝ) :
-    Tendsto (fun N => -2 * mathieuTail (mathieuA 0 q) q 2 N) atTop (𝓝 (mathieuA 0 q)) := by
-  sorry
-
-/-- DLMF 28.7.2: `∑ₙ (a_{2n+1}(q) − (2n + 1)²) = q`. -/
-theorem hasSum_mathieuA_odd_sub_sq (q : ℝ) :
-    HasSum (fun n : ℕ => mathieuA (2 * n + 1) q - (2 * n + 1) ^ 2) q := by
-  sorry
-
-/-! ## Layer 5: second solutions -/
 
 /-- `t_n(q) = (−1)ⁿ w_II(π; a_n(q), q) / (π ce_n(0, q))`, nonzero for `q ≠ 0`. -/
 def mathieuFeT (n : ℕ) (q : ℝ) : ℝ :=
@@ -284,21 +315,21 @@ def mathieuGeS (n : ℕ) (q : ℝ) : ℝ :=
   else SignType.sign (mathieuGeT n q) *
     √(π / ∫ x in (0 : ℝ)..2 * π, ‖mathieuGeG n q x‖ ^ 2)
 
+/-- `fe_n(z, q) = C_n(q) (z ce_n(z, q) + f_n(z, q))` (DLMF 28.5.1). -/
+def mathieuFe (n : ℕ) (q : ℝ) (z : ℂ) : ℂ :=
+  mathieuFeC n q * (z * mathieuCe n q z + mathieuFeF n q z)
+
+/-- `ge_n(z, q) = S_n(q) (z se_n(z, q) + g_n(z, q))` (DLMF 28.5.2). -/
+def mathieuGe (n : ℕ) (q : ℝ) (z : ℂ) : ℂ :=
+  mathieuGeS n q * (z * mathieuSe n q z + mathieuGeG n q z)
+
 /-- DLMF 28.5.6, second relation, corrected: `C_{2m+1}(−q) = −S_{2m+1}(q)`. -/
 theorem mathieuFeC_odd_neg (m : ℕ) (q : ℝ) :
     mathieuFeC (2 * m + 1) (-q) = -mathieuGeS (2 * m + 1) q := by
   sorry
 
-/-! ## Layer 6: noninteger order -/
-
-/-- `λ_ν(q)` for real `ν` and `q` (DLMF 28.12): for `ν ∉ ℤ` the `⌊|ν|⌋`-th real root of
-`w_I(π; ·, q) = cos πν`; `λ_m = a_m` for `m ≥ 0` and `λ_m = b_{−m}` for `m < 0` (28.12.3). -/
-def mathieuLambda (ν q : ℝ) : ℝ :=
-  if ∃ m : ℤ, (m : ℝ) = ν then
-    (if 0 ≤ ν then mathieuA ⌊ν⌋₊ q else mathieuB ⌊-ν⌋₊ q)
-  else nthLeast {a : ℝ | mathieuWI a q π = Real.cos (π * ν)} ⌊|ν|⌋₊
-
-/-- The Floquet solution `w_I + i sin(πν)/w_II(π) · w_II` with `a = λ_ν(q)`, before normalization. -/
+/-- The Floquet solution `w_I + i sin(πν)/w_II(π) · w_II` with `a = λ_ν(q)`, before
+normalization. -/
 def mathieuMeRaw (ν q : ℝ) (z : ℂ) : ℂ :=
   mathieuWI (mathieuLambda ν q) q z +
     I * Real.sin (π * ν) / mathieuWII (mathieuLambda ν q) q π * mathieuWII (mathieuLambda ν q) q z
@@ -310,66 +341,23 @@ def mathieuMe (ν q : ℝ) (z : ℂ) : ℂ :=
     (if 0 ≤ ν then √2 * mathieuCe ⌊ν⌋₊ q z else -(√2 * I) * mathieuSe ⌊-ν⌋₊ q z)
   else √(π / ∫ x in (0 : ℝ)..π, ‖mathieuMeRaw ν q x‖ ^ 2) * mathieuMeRaw ν q z
 
+/-- `ce_ν(z, q) = ½(me_ν(z, q) + me_ν(−z, q))` (DLMF 28.12.12). -/
+def mathieuCeNu (ν q : ℝ) (z : ℂ) : ℂ := (mathieuMe ν q z + mathieuMe ν q (-z)) / 2
+
+/-- `se_ν(z, q) = −½ i (me_ν(z, q) − me_ν(−z, q))` (DLMF 28.12.13). -/
+def mathieuSeNu (ν q : ℝ) (z : ℂ) : ℂ := -(I / 2) * (mathieuMe ν q z - mathieuMe ν q (-z))
+
+/-- `c^ν_{2m}(q) = (1/π) ∫₀^π me_ν(x, q) e^{−i(ν+2m)x} dx`, the Fourier coefficients of
+README 4.5. -/
+def mathieuCoeff (ν : ℝ) (m : ℤ) (q : ℝ) : ℝ :=
+  (1 / π) * (∫ x in (0 : ℝ)..π, mathieuMe ν q x * cexp (-(I * (ν + 2 * m) * x))).re
+
 /-- DLMF 28.12.5. -/
 theorem integral_mathieuMe_mul_neg {ν : ℝ} (hν : ∀ m : ℤ, (m : ℝ) ≠ ν) (q : ℝ) :
     ∫ x in (0 : ℝ)..π, mathieuMe ν q x * mathieuMe ν q (-x) = π := by
   sorry
 
-/-- README 6.1: for `q > 0`, `λ_ν(q) → b₁(q)` as `ν → 1⁻` and `→ a₁(q)` as `ν → 1⁺`. -/
-theorem tendsto_mathieuLambda_one {q : ℝ} (hq : 0 < q) :
-    Tendsto (fun ν => mathieuLambda ν q) (𝓝[<] 1) (𝓝 (mathieuB 1 q)) ∧
-      Tendsto (fun ν => mathieuLambda ν q) (𝓝[>] 1) (𝓝 (mathieuA 1 q)) := by
-  sorry
-
-/-! ## Layer 7: modified Mathieu functions -/
-
-/-- `w` is an entire solution of the modified equation `w″ − (a − 2q cosh 2z) w = 0`
-(DLMF 28.20.1). -/
-def IsModifiedMathieuSolution (a q : ℂ) (w : ℂ → ℂ) : Prop :=
-  Differentiable ℂ w ∧ ∀ z, deriv (deriv w) z - (a - 2 * q * Complex.cosh (2 * z)) * w z = 0
-
-/-- The solution of the modified equation with `a = λ_ν(h²)` asymptotic to `H(2h cosh x)` along
-the real axis, for a Hankel function `H`. -/
-def modifiedMathieuHankel (H : ℂ → ℂ → ℂ) (ν h : ℝ) : ℂ → ℂ :=
-  if hw : ∃ w, IsModifiedMathieuSolution (mathieuLambda ν (h ^ 2)) (h ^ 2) w ∧
-      Tendsto (fun x : ℝ => w x / H ν (2 * h * Real.cosh x)) atTop (𝓝 1) then hw.choose else 0
-
-/-- `M^{(j)}_ν(z, h)`, `j = 1, …, 4` (DLMF 28.20.9–28.20.14), for real `ν` and `h > 0`. -/
-def modifiedMathieuM (j : ℕ) (ν h : ℝ) (z : ℂ) : ℂ :=
-  match j with
-  | 1 => (modifiedMathieuHankel hankelH1 ν h z + modifiedMathieuHankel hankelH2 ν h z) / 2
-  | 2 => (modifiedMathieuHankel hankelH1 ν h z - modifiedMathieuHankel hankelH2 ν h z) / (2 * I)
-  | 3 => modifiedMathieuHankel hankelH1 ν h z
-  | _ => modifiedMathieuHankel hankelH2 ν h z
-
-/-- README 7.2 (DLMF §28.20(iii) prints `ζ^{1/2}`): `|M^{(3)}_ν(x, h)| (cosh x)^{1/2}` tends to
-`(πh)^{−1/2}`, so the solutions of 28.20.2 behave like `ζ^{−1/2} e^{±2ihζ}`. -/
-theorem tendsto_norm_modifiedMathieuM_three (ν : ℝ) {h : ℝ} (hh : 0 < h) :
-    Tendsto (fun x : ℝ => ‖modifiedMathieuM 3 ν h x‖ * √(Real.cosh x)) atTop
-      (𝓝 (1 / √(π * h))) := by
-  sorry
-
-/-- DLMF 28.28.11 for integer order, with the factor `e^{inπ/2} = iⁿ` in place of DLMF's
-`e^{inπ}`, under 28.28.10. -/
-theorem integral_exp_mul_mathieuCe (n : ℕ) {h : ℝ} (hh : 0 < h) {z : ℂ}
-    (hz₁ : 0 < arg (h * (Complex.cosh z + 1))) (hz₂ : arg (h * (Complex.cosh z + 1)) < π)
-    (hz₃ : 0 < arg (h * (Complex.cosh z - 1))) (hz₄ : arg (h * (Complex.cosh z - 1)) < π) :
-    ∫ t in Ioi (0 : ℝ), cexp (2 * I * h * Complex.cosh z * Real.cosh t) * mathieuCe n (h ^ 2) (I * t) =
-      π * I / 2 * I ^ n * mathieuCe n (h ^ 2) 0 * modifiedMathieuM 3 n h z := by
-  sorry
-
-/-- README 7.4: for `ν ∉ ℤ`, `h > 0` and `0 < |cosh z| < 1`, the `j = 1` series 28.23.2 diverges,
-contrary to DLMF's "valid for all `z` when `j = 1`". Here `c` is the coefficient sequence
-`c^ν_{2n}(h²)` of README 6.3. -/
-theorem not_summable_besselJ_series {ν : ℝ} (hν : ∀ m : ℤ, (m : ℝ) ≠ ν) {h : ℝ} (hh : 0 < h)
-    (c : ℤ → ℝ)
-    (hc : ∀ n, c n = (1 / π) * (∫ x in (0 : ℝ)..π,
-      mathieuMe ν (h ^ 2) x * cexp (-(I * (ν + 2 * n) * x))).re)
-    {z : ℂ} (hz₀ : 0 < ‖Complex.cosh z‖) (hz₁ : ‖Complex.cosh z‖ < 1) :
-    ¬ Summable (fun n : ℤ => (-1) ^ n * (c n : ℂ) * besselJ (ν + 2 * n) (2 * h * Complex.cosh z)) := by
-  sorry
-
-/-! ## Layer 8: Ince's equation -/
+/-! ## Layer 5: Hill equations with two cosine terms -/
 
 /-- DLMF 28.31.2–28.31.3: `W = w exp(−ξ cos 2z / 4)` maps solutions of Ince's equation
 `w″ + ξ sin 2z w′ + (η − pξ cos 2z) w = 0` to solutions of the Whittaker–Hill equation
@@ -382,5 +370,148 @@ theorem whittakerHill_of_ince {ξ η p : ℂ} {w : ℂ → ℂ} (hw : Differenti
     deriv (deriv W) z + (η - ξ ^ 2 / 8 - (p + 1) * ξ * Complex.cos (2 * z) +
       ξ ^ 2 / 8 * Complex.cos (4 * z)) * W z = 0 := by
   sorry
+
+/-! ## Layer 7: dependence on `q` -/
+
+/-- DLMF 28.6.1 through `q⁴`: `a₀` is the restriction of a function holomorphic at `0` with
+Taylor coefficients `0, 0, −1/2, 0, 7/128`. -/
+theorem exists_analyticAt_mathieuA_zero :
+    ∃ F : ℂ → ℂ, AnalyticAt ℂ F 0 ∧ (∀ᶠ q : ℝ in 𝓝 0, F q = mathieuA 0 q) ∧
+      F 0 = 0 ∧ deriv F 0 = 0 ∧ iteratedDeriv 2 F 0 = -1 ∧ iteratedDeriv 3 F 0 = 0 ∧
+      iteratedDeriv 4 F 0 = 24 * (7 / 128) := by
+  sorry
+
+/-- DLMF 28.2.25 for `q > 0`: `a_n < b_{n+1} < a_{n+1}`. README 7.2: proved after the expansions
+in `q`, which fix the sign of `a_n − b_n`. -/
+theorem mathieuA_lt_mathieuB_lt {q : ℝ} (hq : 0 < q) (n : ℕ) :
+    mathieuA n q < mathieuB (n + 1) q ∧ mathieuB (n + 1) q < mathieuA (n + 1) q := by
+  sorry
+
+/-- README 7.2: for `q > 0`, `λ_ν(q) → b₁(q)` as `ν → 1⁻` and `→ a₁(q)` as `ν → 1⁺`. -/
+theorem tendsto_mathieuLambda_one {q : ℝ} (hq : 0 < q) :
+    Tendsto (fun ν => mathieuLambda ν q) (𝓝[<] 1) (𝓝 (mathieuB 1 q)) ∧
+      Tendsto (fun ν => mathieuLambda ν q) (𝓝[>] 1) (𝓝 (mathieuA 1 q)) := by
+  sorry
+
+/-- The tail `q²/(k² − a − q²/((k+2)² − a − ⋯))` of the continued fractions of §28.6,
+truncated after `N` levels. -/
+def mathieuTail (a q : ℝ) : ℕ → ℕ → ℝ
+  | _, 0 => 0
+  | k, N + 1 => q ^ 2 / ((k : ℝ) ^ 2 - a - mathieuTail a q (k + 2) N)
+
+/-- DLMF 28.6.16 at `n = 0`, with the factor `2` that the printed formula lacks:
+`a₀ = −2q²/(4 − a₀ − q²/(16 − a₀ − ⋯))`. -/
+theorem tendsto_mathieuTail_mathieuA_zero (q : ℝ) :
+    Tendsto (fun N => -2 * mathieuTail (mathieuA 0 q) q 2 N) atTop (𝓝 (mathieuA 0 q)) := by
+  sorry
+
+/-- DLMF 28.7.2: `∑ₙ (a_{2n+1}(q) − (2n + 1)²) = q`. -/
+theorem hasSum_mathieuA_odd_sub_sq (q : ℝ) :
+    HasSum (fun n : ℕ => mathieuA (2 * n + 1) q - (2 * n + 1) ^ 2) q := by
+  sorry
+
+/-! ## Layer 8: modified Mathieu functions -/
+
+/-- `Ce_n(z, q) = ce_n(iz, q)` (DLMF 28.20.3, integer order). -/
+def modifiedMathieuCe (n : ℕ) (q : ℝ) (z : ℂ) : ℂ := mathieuCe n q (I * z)
+
+/-- `Se_n(z, q) = −i se_n(iz, q)` (DLMF 28.20.4, integer order). -/
+def modifiedMathieuSe (n : ℕ) (q : ℝ) (z : ℂ) : ℂ := -I * mathieuSe n q (I * z)
+
+/-- `Me_ν(z, q) = me_ν(−iz, q)` (DLMF 28.20.5). -/
+def modifiedMathieuMe (ν q : ℝ) (z : ℂ) : ℂ := mathieuMe ν q (-(I * z))
+
+/-- `Fe_n(z, q) = −i fe_n(iz, q)` (DLMF 28.20.6). -/
+def modifiedMathieuFe (n : ℕ) (q : ℝ) (z : ℂ) : ℂ := -I * mathieuFe n q (I * z)
+
+/-- `Ge_n(z, q) = ge_n(iz, q)` (DLMF 28.20.7). -/
+def modifiedMathieuGe (n : ℕ) (q : ℝ) (z : ℂ) : ℂ := mathieuGe n q (I * z)
+
+/-- The solution of the modified equation with `a = λ_ν(h²)` asymptotic to `H(2h cosh x)` along
+the real axis, for a Hankel function `H`. -/
+def modifiedMathieuHankel (H : ℂ → ℂ → ℂ) (ν h : ℝ) : ℂ → ℂ :=
+  if hw : ∃ w, IsModifiedMathieuSolution (mathieuLambda ν (h ^ 2)) (h ^ 2) w ∧
+      Tendsto (fun x : ℝ => w x / H ν (2 * h * Real.cosh x)) atTop (𝓝 1) then hw.choose else 0
+
+/-- `M^{(j)}_ν(z, h)`, `j = 1, …, 4` (DLMF 28.20.9–28.20.14), for real `ν` and `h > 0`. -/
+def modifiedMathieuM (j : ℕ) (ν h : ℝ) (z : ℂ) : ℂ :=
+  match j with
+  | 1 => (modifiedMathieuHankel Complex.hankelH1 ν h z +
+      modifiedMathieuHankel Complex.hankelH2 ν h z) / 2
+  | 2 => (modifiedMathieuHankel Complex.hankelH1 ν h z -
+      modifiedMathieuHankel Complex.hankelH2 ν h z) / (2 * I)
+  | 3 => modifiedMathieuHankel Complex.hankelH1 ν h z
+  | _ => modifiedMathieuHankel Complex.hankelH2 ν h z
+
+/-- The radial function `Mc^{(j)}_n(z, h) = M^{(j)}_n(z, h)` (DLMF 28.20.15). -/
+def radialMathieuMc (j n : ℕ) (h : ℝ) (z : ℂ) : ℂ := modifiedMathieuM j n h z
+
+/-- The radial function `Ms^{(j)}_n(z, h) = (−1)ⁿ M^{(j)}_{−n}(z, h)` (DLMF 28.20.16). -/
+def radialMathieuMs (j n : ℕ) (h : ℝ) (z : ℂ) : ℂ := (-1) ^ n * modifiedMathieuM j (-n) h z
+
+/-- README 8.2 (DLMF §28.20(iii) prints `ζ^{1/2}`): `|M^{(3)}_ν(x, h)| (cosh x)^{1/2}` tends to
+`(πh)^{−1/2}`, so the solutions of 28.20.2 behave like `ζ^{−1/2} e^{±2ihζ}`. -/
+theorem tendsto_norm_modifiedMathieuM_three (ν : ℝ) {h : ℝ} (hh : 0 < h) :
+    Tendsto (fun x : ℝ => ‖modifiedMathieuM 3 ν h x‖ * √(Real.cosh x)) atTop
+      (𝓝 (1 / √(π * h))) := by
+  sorry
+
+/-- DLMF 28.28.11 for integer order, with the factor `e^{inπ/2} = iⁿ` in place of DLMF's
+`e^{inπ}`, under 28.28.10. -/
+theorem integral_exp_mul_mathieuCe (n : ℕ) {h : ℝ} (hh : 0 < h) {z : ℂ}
+    (hz₁ : 0 < arg (h * (Complex.cosh z + 1))) (hz₂ : arg (h * (Complex.cosh z + 1)) < π)
+    (hz₃ : 0 < arg (h * (Complex.cosh z - 1))) (hz₄ : arg (h * (Complex.cosh z - 1)) < π) :
+    ∫ t in Ioi (0 : ℝ),
+        cexp (2 * I * h * Complex.cosh z * Real.cosh t) * mathieuCe n (h ^ 2) (I * t) =
+      π * I / 2 * I ^ n * mathieuCe n (h ^ 2) 0 * modifiedMathieuM 3 n h z := by
+  sorry
+
+/-- README 8.4: for `ν ∉ ℤ`, `h > 0` and `0 < |cosh z| < 1`, the `j = 1` series 28.23.2 diverges,
+contrary to DLMF's "valid for all `z` when `j = 1`". Here `c` is the coefficient sequence
+`c^ν_{2n}(h²)` of README 4.5. -/
+theorem not_summable_besselJ_series {ν : ℝ} (hν : ∀ m : ℤ, (m : ℝ) ≠ ν) {h : ℝ} (hh : 0 < h)
+    (c : ℤ → ℝ)
+    (hc : ∀ n, c n = (1 / π) * (∫ x in (0 : ℝ)..π,
+      mathieuMe ν (h ^ 2) x * cexp (-(I * (ν + 2 * n) * x))).re)
+    {z : ℂ} (hz₀ : 0 < ‖Complex.cosh z‖) (hz₁ : ‖Complex.cosh z‖ < 1) :
+    ¬ Summable (fun n : ℤ =>
+      (-1) ^ n * (c n : ℂ) * besselJ (ν + 2 * n) (2 * h * Complex.cosh z)) := by
+  sorry
+
+/-! ## Mathlib and Tau Ceti declarations named in README.md -/
+
+#check @AddCircle
+#check @AnalyticOnNhd
+#check @Complex.besselJ
+#check @Complex.besselJ_neg_int
+#check @ODE_solution_unique
+#check @ODE_solution_unique_of_mem_Icc
+#check @gronwallBound
+#check @norm_le_gronwallBound_of_norm_deriv_right_le
+#check @HasFPowerSeriesOnBall
+#check @TendstoLocallyUniformlyOn.differentiableOn
+#check @Laplacian.laplacian
+#check @InnerProductSpace.laplacian_eq_iteratedFDeriv_complexPlane
+#check @Matrix.det
+#check @Matrix.of
+#check @fourierCoeff
+#check @fourierBasis
+#check @hasSum_fourier_series_of_summable
+#check @tsum_sq_fourierCoeff
+#check @IsCompactOperator
+#check @LinearMap.IsSymmetric
+#check @MeasureTheory.Lp
+#check @GenContFract
+#check @TauCeti.dysonSeries
+#check @TauCeti.dysonSeriesLeft
+#check @TauCeti.hasDerivAt_dysonSeriesLeft
+#check @TauCeti.wronskian_eq_of_hasDerivAt
+#check @TauCeti.norm_fourierCoeff_le_of_differentiableOn_strip
+#check @ContinuousLinearMap.exists_hilbertBasis_forall_hasEigenvector
+#check @Matrix.abv_det_le_prod_sum_abv
+#check @Matrix.principalMinor
+#check @AnalyticAt.exists_analyticAt_eventually_eq_zero_iff
+#check @TauCeti.rouche
+#check @TauCeti.Polynomial.exists_analyticOnNhd_prod_X_sub_C_powerSubstitution_ball
 
 end TauCetiRoadmap.SpecialFunctionsMathieu
