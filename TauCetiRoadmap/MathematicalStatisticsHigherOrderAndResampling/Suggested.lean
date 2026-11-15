@@ -4,6 +4,12 @@ public import Mathlib
 public import TauCeti.Probability.Process.EmpiricalMeasure
 public import TauCeti.MeasureTheory.Measure.ProductKernel
 public import TauCeti.Probability.Distributions.ChiSquared.Basic
+public import TauCeti.Probability.PopulationSampling.Finite
+public import TauCeti.Analysis.Bochner.CharFun.Inversion
+public import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.BoundedLipschitz
+public import TauCeti.Probability.Moments.Tilted
+public import TauCeti.Probability.Cdf
+public import TauCeti.Probability.Quantile
 
 /-!
 # Higher-order asymptotics and resampling: target signatures
@@ -64,26 +70,26 @@ of a finite sample, `#{i | x i ≤ t} / n`. -/
 def empiricalCdf {n : ℕ} (x : Fin n → ℝ) (t : ℝ) : ℝ :=
   ((Finset.univ.filter fun i ↦ x i ≤ t).card : ℝ) / n
 
-/-- Local copy of `MathematicalStatisticsAsymptotic`: the space `ℓ^∞(T)` of bounded real
+/-- Local copy of `MathematicalStatisticsAsymptotic` 2.3: the space `ℓ^∞(T)` of bounded real
 functions with the supremum norm. -/
 abbrev Linfty (T : Type*) := lp (fun _ : T ↦ ℝ) ∞
 
-/-- Local copy of `MathematicalStatisticsAsymptotic`: `ℓ^∞(T)` carries its Borel σ-algebra. -/
+/-- Local copy of `MathematicalStatisticsAsymptotic` 2.3: `ℓ^∞(T)` carries its Borel σ-algebra. -/
 instance (T : Type*) : MeasurableSpace (Linfty T) := borel _
 
 instance (T : Type*) : BorelSpace (Linfty T) := ⟨rfl⟩
 
-/-- Local copy of `MathematicalStatisticsAsymptotic`: a function `T → ℝ` as an element of
+/-- Local copy of `MathematicalStatisticsAsymptotic` 2.3: a function `T → ℝ` as an element of
 `ℓ^∞(T)`, itself when bounded and `0` otherwise. -/
 def liftLinfty {T : Type*} (g : T → ℝ) : Linfty T :=
   if h : Memℓp g ∞ then ⟨g, h⟩ else 0
 
-/-- Local copy of `MathematicalStatisticsAsymptotic`: the marginal of an element of `ℓ^∞(T)` at
+/-- Local copy of `MathematicalStatisticsAsymptotic` 2.3: the marginal of an element of `ℓ^∞(T)` at
 finitely many points. -/
 def marginal {T : Type*} {m : ℕ} (t : Fin m → T) (z : Linfty T) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 fun j ↦ (z : T → ℝ) (t j)
 
-/-- Local copy of `MathematicalStatisticsAsymptotic`: the `P`-Brownian bridge law on `ℓ^∞(T)` of
+/-- Local copy of `MathematicalStatisticsAsymptotic` 2.4: the `P`-Brownian bridge law on `ℓ^∞(T)` of
 an indexed class `f`, a tight Borel law with centred Gaussian marginals of covariance
 `P (f s f t) - P f s P f t`. -/
 def IsBrownianBridgeLaw {X T : Type*} [MeasurableSpace X] (P : Measure X) (f : T → X → ℝ)
@@ -92,16 +98,19 @@ def IsBrownianBridgeLaw {X T : Type*} [MeasurableSpace X] (P : Measure X) (f : T
     ∀ (m : ℕ) (t : Fin m → T), L.map (marginal t) = multivariateGaussian 0
       (Matrix.of fun a b ↦ ∫ x, f (t a) x * f (t b) x ∂P - (∫ x, f (t a) x ∂P) * ∫ x, f (t b) x ∂P)
 
-/-- Local copy of `MathematicalStatisticsAsymptotic`: the outer integral, the infimum of the
-integrals of the integrable measurable majorants. -/
+/-- Local copy of `MathematicalStatisticsAsymptotic` 2.1: the outer integral, the infimum of the
+integrals of the integrable measurable majorants. Without such a majorant, or with an unbounded
+infimum, the real `⨅` is the junk value `0`; this roadmap applies it only to bounded functions
+under finite measures, where neither happens. -/
 def outerIntegral {Ω₀ : Type*} [MeasurableSpace Ω₀] (μ : Measure Ω₀) (f : Ω₀ → ℝ) : ℝ :=
   ⨅ g : {g : Ω₀ → ℝ // Measurable g ∧ Integrable g μ ∧ f ≤ g}, ∫ ω, (g : Ω₀ → ℝ) ω ∂μ
 
-/-- Local copy of `MathematicalStatisticsAsymptotic`: the inner integral `-outerIntegral μ (-f)`. -/
+/-- Local copy of `MathematicalStatisticsAsymptotic` 2.1: the inner integral
+`-outerIntegral μ (-f)`. -/
 def innerIntegral {Ω₀ : Type*} [MeasurableSpace Ω₀] (μ : Measure Ω₀) (f : Ω₀ → ℝ) : ℝ :=
   -outerIntegral μ (-f)
 
-/-- Local copy of `MathematicalStatisticsAsymptotic`: weak convergence in the sense of
+/-- Local copy of `MathematicalStatisticsAsymptotic` 2.2: weak convergence in the sense of
 Hoffmann-Jørgensen of maps that need not be measurable to a Borel law `L`. -/
 def TendstoInOuterDistribution {ι : Type*} {Ωi : ι → Type*} [∀ i, MeasurableSpace (Ωi i)]
     {D : Type*} [TopologicalSpace D] [MeasurableSpace D] (Z : ∀ i, Ωi i → D) (l : Filter ι)
@@ -109,7 +118,7 @@ def TendstoInOuterDistribution {ι : Type*} {Ωi : ι → Type*} [∀ i, Measura
   ∀ f : BoundedContinuousFunction D ℝ,
     Tendsto (fun i ↦ outerIntegral (μ i) (fun ω ↦ f (Z i ω))) l (𝓝 (∫ x, f x ∂L))
 
-/-- Local copy of `MathematicalStatisticsAsymptotic`: Hadamard differentiability of `φ` at `θ`
+/-- Local copy of `MathematicalStatisticsAsymptotic` 4.1: Hadamard differentiability of `φ` at `θ`
 within `dom`, tangentially to `D₀`, with derivative `φ'`. -/
 def HasHadamardDerivWithinAt {D F : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
     [NormedAddCommGroup F] [NormedSpace ℝ F] (φ : D → F) (dom D₀ : Set D) (φ' : D →L[ℝ] F)
@@ -142,6 +151,14 @@ def boundedLipschitzDist [PseudoMetricSpace Y] [MeasurableSpace Y] (P Q : Measur
   ⨆ (f : Y → ℝ) (_ : LipschitzWith 1 f) (_ : ∀ y, ‖f y‖ ≤ 1),
     ENNReal.ofReal |∫ y, f y ∂P - ∫ y, f y ∂Q|
 
+/-- **1.2** Metrization: on a Polish space with its Borel σ-algebra, weak convergence of
+probability measures is convergence to `0` of the bounded Lipschitz distance. -/
+theorem tendsto_iff_boundedLipschitzDist [PseudoMetricSpace Y] [MeasurableSpace Y]
+    [PolishSpace Y] [BorelSpace Y] {ι : Type*} {l : Filter ι} (P : ι → ProbabilityMeasure Y)
+    (Q : ProbabilityMeasure Y) :
+    Tendsto P l (𝓝 Q) ↔
+      Tendsto (fun i ↦ boundedLipschitzDist (P i : Measure Y) (Q : Measure Y)) l (𝓝 0) := sorry
+
 /-- **1.3** Random laws `L n ω` converge to `ν` in law, in outer probability. -/
 def TendstoInLawInProbability [PseudoMetricSpace Y] [MeasurableSpace Y] (μ : Measure Ω)
     (L : ℕ → Ω → Measure Y) (ν : Measure Y) : Prop :=
@@ -154,12 +171,15 @@ def TendstoInLawAlmostSurely [PseudoMetricSpace Y] [MeasurableSpace Y] (μ : Mea
 
 /-- **1.3** For real random laws and a limit with continuous distribution function, conditional
 convergence in law in outer probability is convergence of the Kolmogorov distance to `0` in outer
-probability. -/
+probability, and conditional convergence in law outer almost surely is convergence of the
+Kolmogorov distance to `0` outer almost surely. -/
 theorem tendstoInLawInProbability_iff_kolmogorovDist (μ : Measure Ω) [IsProbabilityMeasure μ]
     (L : ℕ → Ω → Measure ℝ) (hL : ∀ n ω, IsProbabilityMeasure (L n ω)) (ν : Measure ℝ)
     [IsProbabilityMeasure ν] (hν : Continuous (cdf ν)) :
-    TendstoInLawInProbability μ L ν ↔
-      ∀ ε > 0, Tendsto (fun n ↦ μ {ω | ε < kolmogorovDist (L n ω) ν}) atTop (𝓝 0) := sorry
+    (TendstoInLawInProbability μ L ν ↔
+      ∀ ε > 0, Tendsto (fun n ↦ μ {ω | ε < kolmogorovDist (L n ω) ν}) atTop (𝓝 0)) ∧
+    (TendstoInLawAlmostSurely μ L ν ↔
+      ∀ᵐ ω ∂μ, Tendsto (fun n ↦ kolmogorovDist (L n ω) ν) atTop (𝓝 0)) := sorry
 
 end Layer1
 
@@ -229,6 +249,16 @@ theorem satisfiesCramerCondition_map_powers (P : Measure ℝ) [IsProbabilityMeas
       (P.map fun w ↦ (WithLp.toLp 2 fun j : Fin d ↦ w ^ (j.val + 1) : EuclideanSpace ℝ (Fin d))) :=
   sorry
 
+/-- **3.2** Atoms under Cramér's condition: in dimension `d ≥ 1` the largest atom of the mean of
+`n` independent draws from `P` is exponentially small in `n`. On the zero space Cramér's condition
+holds vacuously and the sample mean is a point mass, so `1 ≤ d` is needed. -/
+theorem exists_pos_iSup_measure_singleton_le {d : ℕ} (hd : 1 ≤ d)
+    (P : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure P]
+    (hcr : SatisfiesCramerCondition P) :
+    ∃ ε > 0, ∃ C : ℝ, ∀ n : ℕ,
+      ⨆ x : EuclideanSpace ℝ (Fin d),
+        (Measure.pi fun _ : Fin n ↦ P).real (sampleMean ⁻¹' {x}) ≤ C * Real.exp (-ε * n) := sorry
+
 end Layer3
 
 /-! ## Layer 4: Edgeworth expansions -/
@@ -271,6 +301,52 @@ theorem exists_uniform_edgeworth_expansion_lattice (μ : Measure Ω) [IsProbabil
               (⌊(x * Real.sqrt n - n * a) / h⌋ - (x * Real.sqrt n - n * a) / h + 1 / 2))| ≤
           e n := sorry
 
+/-- **4.4** The Edgeworth expansion of order `k - 2` of a standardized mean under Cramér's
+condition and a `k`th moment, `k ≥ 3`: uniform in `x`, and in the weighted form with the factor
+`(1 + |x|)^k`. Polynomials with this property are unique, so they are those of 4.1; the first is
+`p₁ = -(κ₃/6) (X² - 1)`. -/
+theorem exists_uniform_edgeworth_expansion_of_cramer (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (P : Measure ℝ) [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ)
+    (hiid : IsIndependentIdenticallyDistributed μ X P) (k : ℕ) (hk : 3 ≤ k) (hmom : MemLp id k P)
+    (h0 : ∫ x, x ∂P = 0) (h1 : ∫ x, x ^ 2 ∂P = 1) (hcr : SatisfiesCramerCondition P) :
+    ∃ p : ℕ → Polynomial ℝ,
+      (∀ r, 1 ≤ r → r ≤ k - 2 → (p r).natDegree ≤ 3 * r - 1 ∧
+        ∀ x, (p r).eval (-x) = (-1) ^ (r + 1) * (p r).eval x) ∧
+      p 1 = -Polynomial.C ((∫ x, x ^ 3 ∂P) / 6) * (Polynomial.X ^ 2 - 1) ∧
+      ∃ e : ℕ → ℝ, Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (((k : ℝ) - 2) / 2) * e n) atTop (𝓝 0) ∧
+        ∀ n : ℕ, 1 ≤ n → ∀ x : ℝ,
+          |μ.real {ω | Real.sqrt n * sampleMean (sample X n ω) ≤ x} -
+            edgeworthApproximation p (k - 2) n x| ≤ e n ∧
+          (1 + |x|) ^ k * |μ.real {ω | Real.sqrt n * sampleMean (sample X n ω) ≤ x} -
+            edgeworthApproximation p (k - 2) n x| ≤ e n := sorry
+
+/-- **4.4** The Edgeworth expansion of order `s - 2` in `EuclideanSpace ℝ (Fin d)` under Cramér's
+condition and an `s`th moment, `s ≥ 3`, uniform over the Borel sets `A` whose boundary has
+`N(0, V)`-small neighbourhoods, `N(0, V)((∂A)^ε) ≤ c ε^a`, and uniform over the measurable convex
+sets. The covariance `V` is nonsingular, `Q 0 = N(0, V)`, and the signed measures `Q r` with this
+property are unique, so they are those of 4.1 built from the cumulant tensors. -/
+theorem exists_edgeworth_expansion_of_cramer_euclidean (μ : Measure Ω) [IsProbabilityMeasure μ]
+    {d : ℕ} (P : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure P]
+    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (hiid : IsIndependentIdenticallyDistributed μ X P)
+    (s : ℕ) (hs : 3 ≤ s) (hmom : Integrable (fun x ↦ ‖x‖ ^ s) P) (h0 : ∫ x, x ∂P = 0)
+    (hcr : SatisfiesCramerCondition P) :
+    let V : Matrix (Fin d) (Fin d) ℝ := Matrix.of fun i j ↦ ∫ x, x i * x j ∂P
+    let S := fun (n : ℕ) (ω : Ω) ↦ Real.sqrt n • sampleMean (sample X n ω)
+    V.det ≠ 0 ∧
+    ∃ Q : ℕ → SignedMeasure (EuclideanSpace ℝ (Fin d)),
+      Q 0 = (multivariateGaussian 0 V).toSignedMeasure ∧
+      (∀ a c : ℝ, 0 < a → 0 < c → ∃ e : ℕ → ℝ,
+        Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (((s : ℝ) - 2) / 2) * e n) atTop (𝓝 0) ∧
+        ∀ n : ℕ, 1 ≤ n → ∀ A : Set (EuclideanSpace ℝ (Fin d)), MeasurableSet A →
+          (∀ ε > 0, multivariateGaussian 0 V (Metric.thickening ε (frontier A)) ≤
+            ENNReal.ofReal (c * ε ^ a)) →
+          |μ.real {ω | S n ω ∈ A} -
+            ∑ r ∈ Finset.range (s - 1), (n : ℝ) ^ (-(r : ℝ) / 2) * Q r A| ≤ e n) ∧
+      ∃ e : ℕ → ℝ, Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (((s : ℝ) - 2) / 2) * e n) atTop (𝓝 0) ∧
+        ∀ n : ℕ, 1 ≤ n → ∀ A : Set (EuclideanSpace ℝ (Fin d)), MeasurableSet A → Convex ℝ A →
+          |μ.real {ω | S n ω ∈ A} -
+            ∑ r ∈ Finset.range (s - 1), (n : ℝ) ^ (-(r : ℝ) / 2) * Q r A| ≤ e n := sorry
+
 /-- **4.5** The Edgeworth expansion of order `j` for a smooth function of a vector mean, under
 Cramér's condition. The scale `σ² = ∇A(m)ᵀ Σ ∇A(m)` is the variance of the linear statistic
 `DA(m)`. -/
@@ -291,6 +367,38 @@ theorem exists_edgeworth_expansion_smooth_function_of_means (μ : Measure Ω)
           |μ.real {ω | Real.sqrt n * A (sampleMean (sample X n ω)) / σ ≤ x} -
             edgeworthApproximation p j n x| ≤ e n := sorry
 
+/-- **4.5** The plug-in variance `∇g(x̄)ᵀ Σ̂ ∇g(x̄)`, divisor `n`: the sample variance of the
+linear statistic `Dg(x̄)`. -/
+def pluginVariance {d : ℕ} (g : EuclideanSpace ℝ (Fin d) → ℝ) {n : ℕ}
+    (x : Fin n → EuclideanSpace ℝ (Fin d)) : ℝ :=
+  (n : ℝ)⁻¹ * ∑ i, (fderiv ℝ g (sampleMean x) (x i - sampleMean x)) ^ 2
+
+/-- **4.5** The augmented vector `(x, (xⱼ xₖ)_{j ≤ k})`. -/
+def augmentedVector {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
+    EuclideanSpace ℝ (Fin d ⊕ {p : Fin d × Fin d // p.1 ≤ p.2}) :=
+  WithLp.toLp 2 (Sum.elim (fun j ↦ x j) fun p ↦ x p.1.1 * x p.1.2)
+
+/-- **4.5** The Edgeworth expansion of order `j` for a studentized smooth function of a vector
+mean, `√n A(x̄) / τ` with `τ² = pluginVariance A x`, under Cramér's condition for the augmented
+vector. `A` is `C^{j+3}` near the mean so that `A(z_X)/τ(z)` is `C^{j+2}`. A zero plug-in variance
+gives the junk value `0` of the quotient, on an event whose probability is absorbed in `e n`. -/
+theorem exists_edgeworth_expansion_studentized (μ : Measure Ω) [IsProbabilityMeasure μ] {d : ℕ}
+    (P : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure P]
+    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (hiid : IsIndependentIdenticallyDistributed μ X P)
+    (j : ℕ) (hj : 1 ≤ j) (hmom : Integrable (fun x ↦ ‖x‖ ^ (2 * (j + 2))) P)
+    (hcr : SatisfiesCramerCondition (P.map augmentedVector))
+    (A : EuclideanSpace ℝ (Fin d) → ℝ) (hAm : Measurable A)
+    (hA : ∃ U ∈ 𝓝 (∫ x, x ∂P), ContDiffOn ℝ (j + 3 : ℕ) A U) (hA0 : A (∫ x, x ∂P) = 0)
+    (hσ : 0 < Var[fun x ↦ fderiv ℝ A (∫ y, y ∂P) x; P]) :
+    ∃ q : ℕ → Polynomial ℝ,
+      (∀ r, 1 ≤ r → r ≤ j → (q r).natDegree ≤ 3 * r - 1 ∧
+        ∀ x, (q r).eval (-x) = (-1) ^ (r + 1) * (q r).eval x) ∧
+      ∃ e : ℕ → ℝ, Tendsto (fun n : ℕ ↦ (n : ℝ) ^ ((j : ℝ) / 2) * e n) atTop (𝓝 0) ∧
+        ∀ n : ℕ, 1 ≤ n → ∀ x : ℝ,
+          |μ.real {ω | Real.sqrt n * A (sampleMean (sample X n ω)) /
+              Real.sqrt (pluginVariance A (sample X n ω)) ≤ x} -
+            edgeworthApproximation q j n x| ≤ e n := sorry
+
 /-- **4.6** The local expansion of order four of the density of a normalized sum: if the
 characteristic function is in `L^ν`, then for `n ≥ ν` the law of `S_n/√n` has a bounded
 continuous density `q n`, and `q n x = φ_σ(x) (1 + κ₃ He₃(x/σ) / (6 σ³ √n)) + O(n⁻¹)` uniformly. -/
@@ -309,6 +417,30 @@ theorem exists_local_edgeworth_expansion_density (μ : Measure Ω) [IsProbabilit
         |q n x - σ⁻¹ * gaussianPDFReal 0 1 (x / σ) *
           (1 + κ₃ / (6 * σ ^ 3 * Real.sqrt n) * ((x / σ) ^ 3 - 3 * (x / σ)))| ≤ C / (n : ℝ) := sorry
 
+/-- **4.7** The Cornish–Fisher expansion: under the hypotheses of 4.5, the lower `α`-quantile of
+`√n A(X̄)/σ` is `zₐ + ∑_{r=1}^{j} n^{-r/2} p_{r1}(zₐ) + o(n^{-j/2})` uniformly in
+`α ∈ [ε, 1 - ε]`, with `p₁₁ = -p₁` for the polynomial `p₁` of the Edgeworth expansion. -/
+theorem cornishFisher_quantile (μ : Measure Ω) [IsProbabilityMeasure μ] {d : ℕ}
+    (P : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure P]
+    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (hiid : IsIndependentIdenticallyDistributed μ X P)
+    (j : ℕ) (hj : 1 ≤ j) (hmom : Integrable (fun x ↦ ‖x‖ ^ (j + 2)) P)
+    (hcr : SatisfiesCramerCondition P) (A : EuclideanSpace ℝ (Fin d) → ℝ) (hAm : Measurable A)
+    (hA : ∃ U ∈ 𝓝 (∫ x, x ∂P), ContDiffOn ℝ (j + 2 : ℕ) A U) (hA0 : A (∫ x, x ∂P) = 0)
+    (hσ : 0 < Var[fun x ↦ fderiv ℝ A (∫ y, y ∂P) x; P]) :
+    let σ := Real.sqrt (Var[fun x ↦ fderiv ℝ A (∫ y, y ∂P) x; P])
+    let T := fun (n : ℕ) (ω : Ω) ↦ Real.sqrt n * A (sampleMean (sample X n ω)) / σ
+    let z := fun α : ℝ ↦ (gaussianReal 0 1).quantile α
+    ∃ p pcf : ℕ → Polynomial ℝ, pcf 1 = -p 1 ∧
+      (∃ e : ℕ → ℝ, Tendsto (fun n : ℕ ↦ (n : ℝ) ^ ((j : ℝ) / 2) * e n) atTop (𝓝 0) ∧
+        ∀ n : ℕ, 1 ≤ n → ∀ x : ℝ,
+          |μ.real {ω | T n ω ≤ x} - edgeworthApproximation p j n x| ≤ e n) ∧
+      ∀ ε ∈ Ioo (0 : ℝ) (1 / 2), ∃ e : ℕ → ℝ,
+        Tendsto (fun n : ℕ ↦ (n : ℝ) ^ ((j : ℝ) / 2) * e n) atTop (𝓝 0) ∧
+        ∀ n : ℕ, 1 ≤ n → ∀ α ∈ Icc ε (1 - ε),
+          |(μ.map (T n)).quantile α -
+            (z α + ∑ r ∈ Finset.Icc 1 j, (n : ℝ) ^ (-(r : ℝ) / 2) * (pcf r).eval (z α))| ≤ e n :=
+  sorry
+
 end Layer4
 
 /-! ## Layer 5: the saddlepoint approximation -/
@@ -316,6 +448,20 @@ end Layer4
 section Layer5
 
 variable {Ω : Type*} [MeasurableSpace Ω]
+
+/-- **5.1** The tilting identity: the law of the mean of `n` draws from `P` is
+`y ↦ exp (n (K(s) - s y))` times the law of the mean of `n` draws from the tilted law
+`P_s = P.tilted (s * ·)`, `K = cgf id P`; hence so are their densities, almost everywhere. -/
+theorem map_sampleMean_eq_tilted (P : Measure ℝ) [IsProbabilityMeasure P] (s : ℝ)
+    (hs : s ∈ interior (integrableExpSet id P)) (n : ℕ) :
+    (Measure.pi fun _ : Fin n ↦ P).map sampleMean =
+        ((Measure.pi fun _ : Fin n ↦ P.tilted fun x ↦ s * x).map sampleMean).withDensity
+          (fun y ↦ ENNReal.ofReal (Real.exp (n * (cgf id P s - s * y)))) ∧
+      ∀ f fs : ℝ → ℝ≥0∞, Measurable f → Measurable fs →
+        (Measure.pi fun _ : Fin n ↦ P).map sampleMean = volume.withDensity f →
+        (Measure.pi fun _ : Fin n ↦ P.tilted fun x ↦ s * x).map sampleMean =
+          volume.withDensity fs →
+        f =ᵐ[volume] fun y ↦ ENNReal.ofReal (Real.exp (n * (cgf id P s - s * y))) * fs y := sorry
 
 /-- **5.2** The saddlepoint density `(n / (2π K''(s)))^{1/2} exp (n (K s - s x))`. -/
 def saddlepointDensity (K : ℝ → ℝ) (n : ℕ) (s x : ℝ) : ℝ :=
@@ -543,17 +689,6 @@ section Layer8
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-/-- **8.1** The plug-in variance `∇g(x̄)ᵀ Σ̂ ∇g(x̄)`, divisor `n`: the sample variance of the
-linear statistic `Dg(x̄)`. -/
-def pluginVariance {d : ℕ} (g : EuclideanSpace ℝ (Fin d) → ℝ) {n : ℕ}
-    (x : Fin n → EuclideanSpace ℝ (Fin d)) : ℝ :=
-  (n : ℝ)⁻¹ * ∑ i, (fderiv ℝ g (sampleMean x) (x i - sampleMean x)) ^ 2
-
-/-- **8.1** The augmented vector `(x, (xⱼ xₖ)_{j ≤ k})`. -/
-def augmentedVector {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
-    EuclideanSpace ℝ (Fin d ⊕ {p : Fin d × Fin d // p.1 ≤ p.2}) :=
-  WithLp.toLp 2 (Sum.elim (fun j ↦ x j) fun p ↦ x p.1.1 * x p.1.2)
-
 /-- **8.3–8.4** Second-order accuracy of the studentized bootstrap: the bootstrap law of
 `T* = √n (θ̂* - θ̂)/σ̂*` is within `O_P(n⁻¹)` of the law of `T = √n (θ̂ - θ)/σ̂` in Kolmogorov
 distance, and the one-sided percentile-`t` interval has coverage `1 - α + O(n⁻¹)`. -/
@@ -613,6 +748,18 @@ def CongruentEmbedding.toLinearMap {m n : ℕ} (e : CongruentEmbedding m n) :
   map_add' p p' := by ext j; simp [add_mul]
   map_smul' c p := by ext j; simp [mul_assoc]
 
+/-- **9.1** Invariance of the Fisher–Rao metric under congruent embeddings. -/
+theorem fisherRao_congruentEmbedding {m n : ℕ} (e : CongruentEmbedding m n) {p u v : Fin m → ℝ}
+    (hp : p ∈ openSimplex m) (hu : u ∈ simplexTangent m) (hv : v ∈ simplexTangent m) :
+    fisherRao (e.toLinearMap p) (e.toLinearMap u) (e.toLinearMap v) = fisherRao p u v := sorry
+
+/-- **9.1** Invariance of the Amari–Chentsov tensor under congruent embeddings. -/
+theorem amariChentsov_congruentEmbedding {m n : ℕ} (e : CongruentEmbedding m n)
+    {p u v w : Fin m → ℝ} (hp : p ∈ openSimplex m) (hu : u ∈ simplexTangent m)
+    (hv : v ∈ simplexTangent m) (hw : w ∈ simplexTangent m) :
+    amariChentsov (e.toLinearMap p) (e.toLinearMap u) (e.toLinearMap v) (e.toLinearMap w) =
+      amariChentsov p u v w := sorry
+
 /-- **9.2** Čencov's theorem: a family of bilinear forms on the tangent spaces of the simplices,
 continuous in the base point and invariant under all congruent embeddings, is a constant multiple
 of the Fisher–Rao metric. -/
@@ -652,5 +799,50 @@ theorem exists_eq_smul_amariChentsov_of_invariant
 
 end Layer9
 
+/-! ## Supplier names cited in the README -/
+
+#check @ProbabilityTheory.tendstoInDistribution_inv_sqrt_mul_sum_sub
+#check @ProbabilityTheory.strong_law_ae
+#check @tendstoInDistribution_iff_tendstoInDistribution_inner
+#check @Polynomial.hermite
+#check @MeasureTheory.tvDist
+#check @MeasureTheory.Measure.map
+#check @MeasureTheory.Measure.infinitePi
+#check @MeasureTheory.Measure.withDensity
+#check @ProbabilityTheory.Kernel.comap
+#check @ProbabilityTheory.Kernel.map
+#check @ProbabilityTheory.condDistrib_ae_eq_of_measure_eq_compProd
+#check @MeasureTheory.Measure.eq_of_cdf
+#check @ProbabilityTheory.charFun_gaussianReal
+#check @MeasureTheory.norm_charFun_le_one
+#check @MeasureTheory.continuous_charFun
+#check @MeasureTheory.contDiff_charFun
+#check @MeasureTheory.taylor_charFun_two
+#check @tendsto_integral_exp_inner_smul_cocompact
+#check @MeasureTheory.Measure.tilted
+#check @ProbabilityTheory.integral_tilted_mul_self
+#check @ProbabilityTheory.variance_tilted_mul
+#check @Real.tendsto_one_add_div_pow_exp
+#check @IsSigmaCompact.image
+#check @MeasureTheory.TendstoInMeasure
+#check @MeasureTheory.Measure.charFunDensity
+#check @MeasureTheory.Measure.continuous_charFunDensity
+#check @MeasureTheory.Measure.eq_withDensity_charFunDensity
+#check @TauCeti.Probability.empiricalMeasureOfFintype
+#check @TauCeti.Probability.measurable_empiricalMeasureOfFintype
+#check @TauCeti.Probability.empiricalMeasureOfFintype_eq_map_uniformOn
+#check @TauCeti.Probability.integral_empiricalMeasureOfFintype
+#check @TauCeti.MeasureTheory.iidBlockKernel
+#check @TauCeti.MeasureTheory.iidBlockKernel_apply
+#check @TauCeti.MeasureTheory.measurable_probabilityMeasure_pi_const_toMeasure
+#check @TauCeti.Probability.pi_empiricalMeasureOfFintype_eq_map_uniformOn
+#check @TauCeti.tendsto_probabilityMeasure_iff_iSup_abs_integral_sub_integral_boundedLipschitz
+#check @TauCeti.mgf_tilted_mul
+#check @TauCeti.cgf_tilted_mul
+#check @MeasureTheory.Measure.continuous_cdf_of_noAtoms
+#check @MeasureTheory.Measure.quantile
+#check @MeasureTheory.Measure.measurePreserving_quantile
+#check @TauCeti.Probability.chiSquaredMeasure
+#check @TauCeti.Probability.isProbabilityMeasure_chiSquaredMeasure
 
 end TauCetiRoadmap.MathematicalStatisticsHigherOrderAndResampling

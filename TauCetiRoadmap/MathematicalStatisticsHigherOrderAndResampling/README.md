@@ -94,8 +94,8 @@ Every result that is not listed in a layer belongs to the
 
 These are fixed for every target. A statement that departs from them is a different target.
 
-- **Namespace.** The implementation is in `TauCeti`, with Mathlib's `ProbabilityTheory` and
-  `MeasureTheory` opened throughout. `Suggested.lean` states the prototypes in the namespace
+- **Namespace.** The implementation is in the namespace TauCeti, with Mathlib's `ProbabilityTheory`
+  and `MeasureTheory` opened throughout. `Suggested.lean` states the prototypes in the namespace
   `TauCetiRoadmap.MathematicalStatisticsHigherOrderAndResampling`.
 - **Samples.** As in Foundations: a finite sample is `x : Fin n → E` with law
   `Measure.pi (fun _ : Fin n ↦ P)`, and a statistic of a sequence `X : ℕ → Ω → E` at sample size
@@ -155,12 +155,13 @@ These are fixed for every target. A statement that departs from them is a differ
 
 ### From Mathlib
 
-- **Measures and kernels:** `Measure.pi`, `Measure.infinitePi`, `Measure.map`, `Measure.withDensity`,
-  `Kernel`, `IsMarkovKernel`, `Kernel.comap`, `Kernel.map`, composition product `μ ⊗ₘ κ`,
-  `condDistrib` with `condDistrib_ae_eq_of_measure_eq_compProd`, `StandardBorelSpace`,
-  `uniformOn`.
+- **Measures and kernels:** `Measure.pi`, `Measure.infinitePi`, `Measure.map`,
+  `Measure.withDensity`, `Kernel`, `IsMarkovKernel`, `Kernel.comap`, `Kernel.map`, composition
+  product `μ ⊗ₘ κ`, `condDistrib` with `condDistrib_ae_eq_of_measure_eq_compProd`,
+  `StandardBorelSpace`, `uniformOn`, `SignedMeasure`, and `Metric.thickening` for the boundary
+  neighbourhoods of 4.4.
 - **Probability:** `iIndepFun`, `variance` (`Var[X; μ]`), `cdf` with
-  `MeasureTheory.Measure.ext_of_cdf`, `gaussianReal`, `gaussianPDFReal`, `charFun_gaussianReal`,
+  `MeasureTheory.Measure.eq_of_cdf`, `gaussianReal`, `gaussianPDFReal`, `charFun_gaussianReal`,
   `multivariateGaussian`, `ProbabilityTheory.strong_law_ae`,
   `tendstoInDistribution_inv_sqrt_mul_sum_sub`,
   `tendstoInDistribution_iff_tendstoInDistribution_inner`, `ProbabilityMeasure` and its
@@ -185,8 +186,9 @@ These are fixed for every target. A statement that departs from them is a differ
   `ProbabilityMeasure α → (Fin m → α)` sending `P` to `Pᵐ`, with `iidBlockKernel_apply` and
   `measurable_probabilityMeasure_pi_const_toMeasure`
   (`TauCeti/MeasureTheory/Measure/ProductKernel.lean`).
-- **Sampling with replacement:** `TauCeti.Probability.pi_empiricalMeasureOfFintype_eq_map_uniformOn`,
-  which writes `m` independent draws from an empirical law as a uniform index map
+- **Sampling with replacement:**
+  `TauCeti.Probability.pi_empiricalMeasureOfFintype_eq_map_uniformOn`, which writes `m` independent
+  draws from an empirical law as a uniform index map
   (`TauCeti/Probability/PopulationSampling/Finite.lean`).
 - **Fourier inversion:** `MeasureTheory.Measure.charFunDensity`, `continuous_charFunDensity` and
   `eq_withDensity_charFunDensity` (`TauCeti/Analysis/Bochner/CharFun/Inversion.lean`): a finite
@@ -221,26 +223,28 @@ These are fixed for every target. A statement that departs from them is a differ
 
 MathematicalStatisticsAsymptotic owns the empirical-process toolkit and the central limit
 theorems that Mathlib lacks. This roadmap consumes exactly:
-- **outer integrals and weak convergence:** `outerIntegral`, `innerIntegral`,
-  `TendstoInOuterDistribution`, and asymptotic measurability (outer minus inner integrals of
+- **outer integrals and weak convergence:** `outerIntegral` and `innerIntegral` (2.1),
+  `TendstoInOuterDistribution` and asymptotic measurability (outer minus inner integrals of
   bounded continuous functions tend to `0`), with the characterization of weak convergence to a
-  separable limit by the bounded Lipschitz supremum of outer expectations. The real-valued
+  separable limit by the bounded Lipschitz supremum of outer expectations (2.2). The real-valued
   `outerIntegral` is used here only on bounded functions, where an integrable measurable majorant
-  exists; the outer Markov inequality is taken in the `ℝ≥0∞`-valued form, `outerLIntegral` with
-  `measure_le_le_outerLIntegral_div`;
+  exists; the outer Markov inequality is taken in the `ℝ≥0∞`-valued form, the extended outer
+  expectation of a nonnegative function with its Markov inequality (2.1);
 - **`ℓ^∞(T)`:** `Linfty T = lp (fun _ : T ↦ ℝ) ∞` with its Borel σ-algebra, `liftLinfty` and
-  `marginal`;
-- **Brownian bridges:** `IsBrownianBridgeLaw P f L`, the uniqueness of tight laws on `ℓ^∞(T)`
-  with given marginals, and the classical Donsker theorem for the empirical distribution
-  function of the uniform law with its Brownian bridge limit, together with the asymptotic
-  equicontinuity of the uniform empirical process;
-- **Glivenko–Cantelli** for the empirical distribution function;
-- **Hadamard differentiability** `HasHadamardDerivWithinAt φ dom D₀ φ' θ` and the functional
-  delta method;
+  `marginal` (2.3);
+- **Brownian bridges:** `IsBrownianBridgeLaw P f L` and the uniqueness of tight laws on `ℓ^∞(T)`
+  with given marginals (2.3, 2.4), the classical Donsker theorem for the empirical distribution
+  function of the uniform law with its Brownian bridge limit (3.4), and the asymptotic
+  equicontinuity of the uniform empirical process (3.6);
+- **Glivenko–Cantelli** for the empirical distribution function (3.4);
+- **Hadamard differentiability** `HasHadamardDerivWithinAt φ dom D₀ φ' θ` (4.1) and the
+  functional delta method (4.2);
 - **central limit theorems:** the Lindeberg–Feller theorem for triangular arrays and the
-  multivariate central limit theorem in `EuclideanSpace ℝ (Fin d)`;
+  multivariate central limit theorem in `EuclideanSpace ℝ (Fin d)` (1.2);
 - **Gaussian quadratic forms:** the chi-squared law of `zᵀ Σ⁺ z` for `z ~ N(0, Σ)` with `Σ` of
-  rank `q`.
+  rank `q` (1.3).
+
+The section numbers in this list are those of MathematicalStatisticsAsymptotic.
 
 ## How to read the build
 
@@ -269,9 +273,11 @@ The layers are in build order: each layer needs only earlier layers and the supp
 
 ### 1.1 The Kolmogorov distance
 
-- `kolmogorovDist P Q = ⨆ t, |cdf P t - cdf Q t|`, for finite measures on `ℝ`. For probability
-  measures it lies in `[0, 1]`, is symmetric, satisfies the triangle inequality, and vanishes
-  iff `P = Q` (Mathlib `MeasureTheory.Measure.ext_of_cdf`).
+- `kolmogorovDist P Q = ⨆ t, |cdf P t - cdf Q t|`, for probability measures on `ℝ`; Mathlib's
+  `cdf` is the distribution function only for a probability measure, and every statement here
+  assumes one. The supremum is over values in `[0, 1]`, so it is a real supremum, not the junk
+  value of an unbounded one. It lies in `[0, 1]`, is symmetric, satisfies the triangle
+  inequality, and vanishes iff `P = Q` (Mathlib `MeasureTheory.Measure.eq_of_cdf`).
 - `kolmogorovDist P Q ≤ tvDist P Q / 2`, from the distribution-function bound of Foundations 9.2.
 - The supremum may be taken over rational `t`, by right continuity of `cdf`. Hence for a random
   law `ω ↦ L ω` with `ω ↦ cdf (L ω) t` measurable for every `t`, the distance
@@ -289,7 +295,7 @@ The layers are in build order: each layer needs only earlier layers and the supp
   convergence at continuity points. The converse uses a finite grid `t₀ < … < t_k` with
   `cdf Q (tⱼ₊₁) - cdf Q (tⱼ) < ε` and monotonicity between grid points.
 
-*Needs:* Foundations 9.2; Mathlib `cdf`, `MeasureTheory.Measure.ext_of_cdf`, the portmanteau
+*Needs:* Foundations 9.2; Mathlib `cdf`, `MeasureTheory.Measure.eq_of_cdf`, the portmanteau
 theorem for `ProbabilityMeasure` on `ℝ`.
 
 **Checks.**
@@ -298,24 +304,29 @@ theorem for `ProbabilityMeasure` on `ℝ`.
   right and the left; the jump bound with `a = 1` is attained.
 - `kolmogorovDist`: `δ_{1/n} → δ₀` weakly while `kolmogorovDist δ_{1/n} δ₀ = 1` for every `n`, so
   the continuity hypothesis in Pólya's theorem cannot be dropped.
+- `kolmogorovDist` (negative control): for the finite measures `2 • δ₀` and `2 • δ₁` the
+  supremum of `|2 · 1{t ≥ 0} - 2 · 1{t ≥ 1}|` is `2`, while `kolmogorovDist` is at most `1`,
+  since Mathlib's `cdf` takes values in `[0, 1]`; so the definition is not the distance of
+  distribution functions of measures that are not probability measures.
 - `kolmogorovDist`: for `P = N(0, 1)` and `Q = N(0, 4)` it equals `Φ(c) - Φ(c/2)` at the
   crossing point `c` of the densities `φ(t)` and `φ(t/2)/2`, `c² = (8/3) log 2`, which is
   `0.1613`; translation by `b` and scaling by `a > 0` leave it unchanged.
 
 ### 1.2 The bounded Lipschitz distance
 
-- `boundedLipschitzDist P Q = ⨆ (f) (_ : LipschitzWith 1 f) (_ : ∀ y, ‖f y‖ ≤ 1),
-  ENNReal.ofReal |∫ f dP - ∫ f dQ|`, for finite measures on a pseudometric space with a
-  measurable structure. Every test function is bounded and continuous, so for finite measures
+- `boundedLipschitzDist P Q`, for finite measures on a pseudometric space with a measurable
+  structure, is
+  `⨆ (f) (_ : LipschitzWith 1 f) (_ : ∀ y, ‖f y‖ ≤ 1), ENNReal.ofReal |∫ f dP - ∫ f dQ|`,
+  a supremum in `ℝ≥0∞`. Every test function is bounded and continuous, so for finite measures
   on a Borel space every integral in the supremum is finite.
 - For probability measures on a metric space with its Borel σ-algebra: it is at most `2`, at
   most `tvDist P Q`, symmetric, satisfies the triangle inequality, and vanishes iff `P = Q`
   (bounded Lipschitz functions approximate indicators of closed sets).
-- **Metrization** (`tendsto_iff_boundedLipschitzDist`): on a Polish space with its Borel
-  σ-algebra, `Pᵢ → P` in the `ProbabilityMeasure` topology iff `boundedLipschitzDist Pᵢ P → 0`.
-  This is Tau Ceti's `tendsto_probabilityMeasure_iff_iSup_abs_integral_sub_integral_boundedLipschitz`
-  with `R = 1`, restated for this definition (van der Vaart–Wellner, Thm 1.12.4, p. 72, for
-  separable limits on any metric space).
+- **Metrization** (`tendsto_iff_boundedLipschitzDist`): on a Polish space with its Borel σ-algebra,
+  `Pᵢ → P` in the `ProbabilityMeasure` topology iff `boundedLipschitzDist Pᵢ P → 0`. This is Tau
+  Ceti's `tendsto_probabilityMeasure_iff_iSup_abs_integral_sub_integral_boundedLipschitz` with
+  `R = 1`, restated for this definition (van der Vaart–Wellner, Thm 1.12.4, p. 72, for separable
+  limits on any metric space).
 - On `ℝ`, a uniform modulus: for every probability law `ν` and every `ε > 0` there is `δ > 0` such
   that `kolmogorovDist Q ν < δ` implies `boundedLipschitzDist Q ν < ε` for every probability law
   `Q`. Choose `M` with `ν (|x| > M) < ε/8`, integrate by parts on `[-M, M]`, and bound the tails
@@ -361,10 +372,10 @@ theorem for `ProbabilityMeasure` on `ℝ`.
   in both modes, with Kolmogorov distance `Φ(1/(2n)) - Φ(-1/(2n))`; the law `L n ω = δ_{1/n}`
   converges to `δ₀` in both modes, while its Kolmogorov distance to `δ₀` stays `1`, so the
   continuity hypothesis of the Kolmogorov form is needed.
-- `TendstoInLawAlmostSurely`: under Lebesgue measure on `[0, 1]`, the random law `L n ω = δ_{Zₙ(ω)}`,
-  for the typewriter sequence `Zₙ` of indicators of dyadic intervals sweeping `[0, 1]`, converges
-  to `δ₀` in outer probability, since `μ {Zₙ ≠ 0}` is the length of the `n`th interval, but at no
-  `ω`, since `Zₙ(ω) = 1` infinitely often.
+- `TendstoInLawAlmostSurely`: under Lebesgue measure on `[0, 1]`, the random law
+  `L n ω = δ_{Zₙ(ω)}`, for the typewriter sequence `Zₙ` of indicators of dyadic intervals sweeping
+  `[0, 1]`, converges to `δ₀` in outer probability, since `μ {Zₙ ≠ 0}` is the length of the `n`th
+  interval, but at no `ω`, since `Zₙ(ω) = 1` infinitely often.
 
 ### Dependencies
 
@@ -395,15 +406,12 @@ Mathlib, Foundations 9.2, and Tau Ceti's bounded Lipschitz characterization.
 `ℝ` with a first moment, and `g` an integrable real function with `∫ g = 1`, `x g` integrable and
 `|g| ≤ m`. Then for every `T > 0` and `x`,
 
-```
-|cdf P x - ∫_{-∞}^{x} g| ≤ π⁻¹ ∫_{-T}^{T} |charFun P t - fourierStieltjes g t| / |t| dt
-                           + 24 m / (π T).
-```
+`|cdf P x - ∫_{-∞}^{x} g| ≤ π⁻¹ ∫_{-T}^{T} |charFun P t - fourierStieltjes g t| / |t| dt + 24 m / (π T)`.
 
-When the integral diverges the right side is the junk value of a nonintegrable integrand, and
-the statement is read with the integrability of `|charFun P t - ĝ t| / |t|` on `[-T, T]` as a
-hypothesis; the first moments make the integrand bounded near `0`, since both transforms are
-differentiable with value `1` at `0`.
+The integral is finite, so it is not Lean's junk value `0` of a nonintegrable integrand: the first
+moments make both transforms Lipschitz with value `1` at `0`, so the integrand
+`|charFun P t - ĝ t| / |t|` is bounded on `[-T, T]` (with the value `0` at `t = 0`, from
+`x / 0 = 0`).
 
 Locators: Durrett, Lemma 3.4.19, p. 138, for `g` a probability density with `g ≤ m`;
 Bhattacharya–Ranga Rao, Lemma 12.2, p. 101, for a signed `G` of bounded variation, by the same
@@ -424,9 +432,7 @@ integrable, and recombine by linearity. The result is that `(P - G) * h_T` has t
 - **Berry–Esseen** (`abs_cdf_sum_sub_cdf_gaussian_le`): let `X₁, …, Xₙ` be independent centred
   real variables with finite third moments and `Bₙ = ∑ E Xᵢ² > 0`. Then for every `x`,
 
-  ```
-  |P(∑ Xᵢ / √Bₙ ≤ x) - Φ(x)| ≤ 2.75 · ∑ E|Xᵢ|³ / Bₙ^{3/2}.
-  ```
+  `|P(∑ Xᵢ / √Bₙ ≤ x) - Φ(x)| ≤ 2.75 · ∑ E|Xᵢ|³ / Bₙ^{3/2}`.
 
   (Bhattacharya–Ranga Rao, Thm 12.4, p. 104; Petrov, Thm V.3, p. 111, with an unspecified
   absolute constant.) Proof route: the smoothing inequality with `g = φ` and `T` proportional to
@@ -479,8 +485,10 @@ Mathlib, Tau Ceti's Fourier inversion, Foundations 8.5.
   `∃ c < 1, ∃ R, ∀ t, R ≤ ‖t‖ → ‖charFun P t‖ ≤ c`, which is
   `limsup_{‖t‖ → ∞} ‖charFun P t‖ < 1`.
 - Cramér's condition implies, in dimension one, that `P` is not lattice, since a lattice law has
-  `|φ| = 1` on an unbounded set. In any dimension it implies that `P` is not carried by an affine
-  hyperplane, so the covariance of a square-integrable `P` is nonsingular.
+  `|φ| = 1` on an unbounded set. On a space of dimension at least `1` it implies that `P` is not
+  carried by an affine hyperplane, so the covariance of a square-integrable `P` is nonsingular.
+  On the zero space every law satisfies Cramér's condition vacuously, since no `t` has
+  `‖t‖ ≥ R > 0`; the consequences below assume dimension at least `1`.
 - **Absolutely continuous component** (`satisfiesCramerCondition_of_withDensity_le`): on a finite-
   dimensional space, if `volume.withDensity f ≤ P` for a nonzero `volume.withDensity f`, then `P`
   satisfies Cramér's condition. With `α = ∫ f` the mass of the component,
@@ -496,13 +504,13 @@ Mathlib, Tau Ceti's Fourier inversion, Foundations 8.5.
   polynomial `∑ τⱼ wʲ` is nonconstant, so `S` splits into at most `d` intervals on each of which it
   and, for large `‖t‖`, `∑ (tⱼ/‖t‖) wʲ` are strictly monotone, with endpoints converging. A change
   of variables on each piece and the Riemann–Lebesgue lemma give the limit `0`.
-- **Atoms** (`exists_pos_iSup_measure_singleton_le`): if `P` on `ℝ^d` satisfies Cramér's condition,
-  then for some `ε > 0`, `sup_x P(X̄ₙ = x) = O(exp (-ε n))` (Hall, Thm 2.3, p. 57, proved on
-  pp. 67–68). Proof route: an atom of `X̄ₙ` gives atoms of each coordinate, and each coordinate
+- **Atoms** (`exists_pos_iSup_measure_singleton_le`): if `P` on `ℝ^d`, `d ≥ 1`, satisfies Cramér's
+  condition, then for some `ε > 0`, `sup_x P(X̄ₙ = x) = O(exp (-ε n))` (Hall, Thm 2.3, p. 57, proved
+  on pp. 67–68). Proof route: an atom of `X̄ₙ` gives atoms of each coordinate, and each coordinate
   satisfies Cramér's condition, so `d = 1`. Then `C₁ = sup_{|t| ≥ 1} |φ(t)| < 1` by Cramér's
-  condition and 3.1. Put `η = C₁^{n/2}` and add an independent `η² N` with `N` standard normal
-  to `n X̄ₙ`; Fourier inversion bounds the density of the sum by a constant `C₂` independent of
-  `n`, so an atom of `n X̄ₙ` has mass at most `2 C₂ η + P(|N| > η⁻¹) = O(η)`.
+  condition and 3.1. Put `η = C₁^{n/2}` and add an independent `η² N` with `N` standard normal to
+  `n X̄ₙ`; Fourier inversion bounds the density of the sum by a constant `C₂` independent of `n`, so
+  an atom of `n X̄ₙ` has mass at most `2 C₂ η + P(|N| > η⁻¹) = O(η)`.
 
 *Needs:* 3.1; Mathlib `tendsto_integral_exp_inner_smul_cocompact`, `charFun`.
 
@@ -514,6 +522,9 @@ Mathlib, Tau Ceti's Fourier inversion, Foundations 8.5.
 - `IsLatticeLaw`: `P = (δ₀ + δ₁ + δ_{√2})/3` is not lattice, since `1` and `√2` are
   incommensurable; it fails Cramér's condition, since for the infinitely many integers `q` with
   `|q √2 - p| < 1/q` (Dirichlet), `charFun P (2π q) = (2 + exp (2πi q √2))/3` tends to `1`.
+- `SatisfiesCramerCondition` (negative control): on `EuclideanSpace ℝ (Fin 0)` the point mass
+  `δ₀` satisfies it, with `c = 0` and `R = 1`, while the mean of `n` draws has an atom of mass `1`
+  for every `n`; so the atom bound needs `d ≥ 1`.
 - `SatisfiesCramerCondition`: `N(0, 1)` satisfies it with any `c ∈ (0, 1)`; the mixture
   `(δ₀ + N(0, 1))/2` satisfies it with every `c > 1/2`, as `|φ(t)| = (1 + exp (-t²/2))/2`; a point
   mass does not.
@@ -531,9 +542,7 @@ Mathlib.
 - **The polynomials of a standardized sum.** For a law with `E X = 0`, `E X² = 1` and cumulants
   `κ₃, …, κ_{j+2}`, define polynomials `r_r` by the formal expansion in `u`
 
-  ```
-  exp (∑_{k ≥ 3} κ_k (i t)^k u^{k-2} / k!) = 1 + ∑_{r ≥ 1} r_r(i t) u^r,
-  ```
+  `exp (∑_{k ≥ 3} κ_k (i t)^k u^{k-2} / k!) = 1 + ∑_{r ≥ 1} r_r(i t) u^r`,
 
   truncated at `k = j + 2` and `r = j`. `r_r` has degree at most `3r` and only powers of the
   parity of `r`. Define the CDF correction `p_r` by `p_r(x) φ(x) = r_r(-d/dx) Φ(x)` (Hall, (2.7),
@@ -546,19 +555,16 @@ Mathlib.
   not equalities: for a Gaussian law every `κ_k` with `k ≥ 3` vanishes and `p_r = 0`. The first
   two are
 
-  ```
-  p₁(x) = -(κ₃/6) (x² - 1),
-  p₂(x) = -x ((κ₄/24) (x² - 3) + (κ₃²/72) (x⁴ - 10 x² + 15))
-  ```
+  `p₁(x) = -(κ₃/6) (x² - 1)` and
+  `p₂(x) = -x ((κ₄/24) (x² - 3) + (κ₃²/72) (x⁴ - 10 x² + 15))`
 
   (Hall, (2.15)–(2.16), p. 45).
-- The derivative of the Edgeworth approximation is the signed density
-  `φ(x) (1 + ∑ n^{-r/2} P_r(x))` with `P_r = p_r' - x p_r`, so that `P_r φ = (p_r φ)' =
-  r_r(-d/dx) φ`; `P_r` has degree at most `3r` and for `r = 1` it is `(κ₃/6) He₃(x)`. Its total
-  mass is `1`, its `fourierStieltjes` transform is `exp (-t²/2) (1 + ∑ n^{-r/2} r_r(i t))`, and it
-  has every moment, so it is an admissible `g` in the smoothing inequality 2.2. These identities
-  (the derivative, the transform and the two displayed polynomials) are targets proved before
-  4.2.
+- The derivative of the Edgeworth approximation is the signed density `φ(x) (1 + ∑ n^{-r/2} P_r(x))`
+  with `P_r = p_r' - x p_r`, so that `P_r φ = (p_r φ)' = r_r(-d/dx) φ`; `P_r` has degree at most
+  `3r` and for `r = 1` it is `(κ₃/6) He₃(x)`. Its total mass is `1`, its `fourierStieltjes`
+  transform is `exp (-t²/2) (1 + ∑ n^{-r/2} r_r(i t))`, and it has every moment, so it is an
+  admissible `g` in the smoothing inequality 2.2. These identities (the derivative, the transform
+  and the two displayed polynomials) are targets proved before 4.2.
 
 *Needs:* 2.1; Mathlib `Polynomial.hermite`, `gaussianPDFReal`.
 
@@ -567,9 +573,7 @@ Mathlib.
 - **One-term expansion** (`exists_uniform_edgeworth_expansion_nonlattice`): let `X` be i.i.d. with
   law `P`, `E X = 0`, `E X² = 1`, `E |X|³ < ∞`, and `P` not lattice. Then
 
-  ```
-  sup_x |P(Sₙ ≤ x) - Φ(x) + (κ₃ / (6 √n)) (x² - 1) φ(x)| = o(n^{-1/2}),
-  ```
+  `sup_x |P(Sₙ ≤ x) - Φ(x) + (κ₃ / (6 √n)) (x² - 1) φ(x)| = o(n^{-1/2})`,
 
   stated in `Suggested.lean` as a bound `e n` with `√n e n → 0`. Locators: Bhattacharya–Ranga Rao,
   Thm 20.8, p. 218, for strongly nonlattice laws in `ℝ^k`, which for `k = 1` are the nonlattice
@@ -590,9 +594,7 @@ Mathlib.
 - **Lattice expansion** (`exists_uniform_edgeworth_expansion_lattice`): with the hypotheses of 4.2
   except that `P` is carried by `a + h ℤ` with maximal span `h`,
 
-  ```
-  sup_x |P(Sₙ ≤ x) - Φ(x) + (κ₃/(6√n)) (x² - 1) φ(x) - (h/√n) S((x √n - n a)/h) φ(x)| = o(n^{-1/2})
-  ```
+  `sup_x |P(Sₙ ≤ x) - Φ(x) + (κ₃/(6√n)) (x² - 1) φ(x) - (h/√n) S((x √n - n a)/h) φ(x)| = o(n^{-1/2})`
 
   with the sawtooth `S(y) = ⌊y⌋ - y + 1/2`. Locator: Petrov, Thm VI.6, p. 171, by the same
   argument: Petrov's distribution functions are left-continuous, and for Mathlib's
@@ -613,27 +615,28 @@ Mathlib.
   real, `E X = 0`, `E X² = 1`, `E |X|^k < ∞` for an integer `k ≥ 3`, and let `P` satisfy Cramér's
   condition. Then
 
-  ```
-  sup_x |P(Sₙ ≤ x) - edgeworthApproximation p (k - 2) n x| = o(n^{-(k-2)/2})
-  ```
+  `sup_x |P(Sₙ ≤ x) - edgeworthApproximation p (k - 2) n x| = o(n^{-(k-2)/2})`
 
   with the polynomials `p_r` of 4.1 (Petrov, Thm VI.4, p. 169). The weighted form, with the
-  factor `(1 + |x|)^k` inside the supremum, is Petrov, Thm VI.3, p. 169.
+  factor `(1 + |x|)^k` inside the supremum, holds as well (Petrov, Thm VI.3, p. 169).
+  Polynomials with the expansion property are unique, because the terms `n^{-r/2} p_r(x) φ(x)`
+  have distinct orders in `n`; so `Suggested.lean` states them existentially, of the degree and
+  parity of 4.1 and with `p₁ = -(κ₃/6) (X² - 1)`, and they are the `p_r` of 4.1.
 - **Several dimensions** (`exists_edgeworth_expansion_of_cramer_euclidean`): let `X` be i.i.d. in
   `EuclideanSpace ℝ (Fin d)` with mean `0`, covariance `V`, `E ‖X‖^s < ∞` for an integer
   `s ≥ 3`, satisfying Cramér's condition; `V` is then nonsingular (3.2). Let `Qₙ` be the law of
-  `Sₙ` and `Pᵣ` the signed measure with density `(the polynomial r_r of the multivariate
-  cumulants, in -∇) φ_V`, defined as in 4.1 with the cumulant tensors of `X`. Then for every
-  `a, c > 0`,
+  `Sₙ` and `Pᵣ` the signed measure with density `r_r(-∇) φ_V`, where `r_r` is the polynomial of
+  the multivariate cumulants defined as in 4.1 from the cumulant tensors of `X`, and `P₀` is
+  `N(0, V)`. Then for every `a, c > 0`,
 
-  ```
-  sup_A |Qₙ(A) - ∑_{r=0}^{s-2} n^{-r/2} Pᵣ(A)| = o(n^{-(s-2)/2}),
-  ```
+  `sup_A |Qₙ(A) - ∑_{r=0}^{s-2} n^{-r/2} Pᵣ(A)| = o(n^{-(s-2)/2})`,
 
   the supremum over Borel `A` with `N(0, V)((∂A)^ε) ≤ c ε^a` for all `ε > 0`, where `(∂A)^ε` is the
   `ε`-neighbourhood of the boundary (Bhattacharya–Ranga Rao, Cor 20.4, p. 215, with the
   polynomials of §7, p. 51). Convex sets satisfy the condition with `a = 1`, giving the
-  uniform expansion over convex sets ((20.49), p. 215).
+  uniform expansion over measurable convex sets ((20.49), p. 215). As in the one-dimensional
+  case the signed measures `Pᵣ` are determined by the expansion, and `Suggested.lean` states
+  them existentially with `P₀ = N(0, V)`.
 
 *Needs:* 2.2, 3.2, 4.1, and for the multivariate case the smoothing inequality over sets of
 small boundary, which is proved as in Bhattacharya–Ranga Rao, Thm 20.1, p. 208.
@@ -646,27 +649,32 @@ small boundary, which is proved as in Bhattacharya–Ranga Rao, Thm 20.1, p. 208
   `A(μ) = 0` and `σ² = Var[DA(μ) X] > 0`. Then there are polynomials `p₁, …, p_j`, `p_r` of degree
   at most `3r - 1` and even or odd as `r` is odd or even, with
 
-  ```
-  sup_x |P(√n A(X̄)/σ ≤ x) - edgeworthApproximation p j n x| = o(n^{-j/2})
-  ```
+  `sup_x |P(√n A(X̄)/σ ≤ x) - edgeworthApproximation p j n x| = o(n^{-j/2})`
 
   (Hall, Thm 2.2, p. 56). The coefficients of `p_r` are polynomials in the derivatives of `A` at
   `μ` of order at most `r + 1` and the moments of `X` of order at most `r + 2`; for `j = 1`,
 
-  ```
-  p₁(x) = -(A₁ σ⁻¹ + (1/6) A₂ σ⁻³ (x² - 1))
-  ```
+  `p₁(x) = -(A₁ σ⁻¹ + (1/6) A₂ σ⁻³ (x² - 1))`
 
   with `A₁`, `A₂` the constants of Hall, (2.36), p. 56. Proof route: the delta-method
   expansion of `√n A(X̄)` to order `j + 1` reduces it to a polynomial in `√n (X̄ - μ)` plus a
   remainder of order `o(n^{-j/2})` outside an event of that probability; the polynomial's
   distribution function is expanded by integrating the multivariate expansion of 4.4 over the
   sets `{z | poly(z) ≤ x}`, whose boundaries are small.
-- **Studentized statistics** (`exists_edgeworth_expansion_studentized`): with `Z` the augmented
-  vector `(X, (X_k X_l)_{k ≤ l})` and `τ(z)` the plug-in standard deviation of `DA` computed from
-  the means of `Z`, the same holds for `√n A(X̄)/τ(Z̄)` in place of `√n A(X̄)/σ`, with polynomials
-  `q_r` and `E ‖X‖^{2(j+2)} < ∞`, under Cramér's condition for `Z`. It is the first statement
-  applied to `Z` and the function `B(z) = A(z_X)/τ(z)`, whose linearization has variance `1`.
+- **The augmented vector and the plug-in variance.** `augmentedVector x = (x, (x_k x_l)_{k ≤ l})`,
+  indexed by `Fin d ⊕ {p : Fin d × Fin d // p.1 ≤ p.2}` so that each product appears once, and
+  for a sample `x : Fin n → EuclideanSpace ℝ (Fin d)`,
+  `pluginVariance A x = n⁻¹ ∑ᵢ (DA(x̄)(xᵢ - x̄))²`, the sample variance with divisor `n` of the
+  linear statistic `DA(x̄)`. It is a smooth function `τ(z)²` of the mean `z` of the augmented
+  sample near the mean of `augmentedVector X`.
+- **Studentized statistics** (`exists_edgeworth_expansion_studentized`): with
+  `Z = augmentedVector X` and `τ(Z̄)² = pluginVariance A (sample X n)`, the same holds for
+  `√n A(X̄)/τ(Z̄)` in place of `√n A(X̄)/σ`, with polynomials `q_r`, when `E ‖X‖^{2(j+2)} < ∞`, `Z`
+  satisfies Cramér's condition, and `A` is `C^{j+3}` on a neighbourhood of `μ`. It is the first
+  statement applied to `Z` and the function `B(z) = A(z_X)/τ(z)`, which is `C^{j+2}` because `τ`
+  involves `DA`, and whose linearization has variance `1`. Division by `τ(Z̄) = 0` gives Lean's
+  `x / 0 = 0`; that event has probability `o(n^{-j/2})`, so the junk value does not affect the
+  expansion.
 - **The `t` statistic**: for `A(x) = x - μ` in dimension one, with `γ = E (X - μ)³/σ³`,
   `p₁(x) = -γ (x² - 1)/6` and `q₁(x) = γ (2x² + 1)/6`, where `τ²` is the sample variance with
   divisor `n` (Hall, §2.6, pp. 71–72).
@@ -679,9 +687,7 @@ small boundary, which is proved as in Bhattacharya–Ranga Rao, Thm 20.1, p. 208
   `E X = 0`, `0 < σ² = E X²`, `E X⁴ < ∞`, and `|charFun P|^ν` integrable for some integer `ν ≥ 1`.
   Then for `n ≥ ν` the law of `Sₙ` has a bounded continuous density `qₙ`, and
 
-  ```
-  sup_x |qₙ(x) - σ⁻¹ φ(x/σ) (1 + κ₃ He₃(x/σ) / (6 σ³ √n))| = O(n⁻¹).
-  ```
+  `sup_x |qₙ(x) - σ⁻¹ φ(x/σ) (1 + κ₃ He₃(x/σ) / (6 σ³ √n))| = O(n⁻¹)`.
 
   (Bhattacharya–Ranga Rao, Thm 19.2, p. 192, the case `s = 4`, `k = 1`.) Proof route: `charFun`
   of `Sₙ` is `charFun P (t/√n)ⁿ`, integrable for `n ≥ ν` since `|charFun P| ≤ 1`, so Tau Ceti's
@@ -699,25 +705,26 @@ small boundary, which is proved as in Bhattacharya–Ranga Rao, Thm 20.1, p. 208
 - **Cornish–Fisher** (`cornishFisher_quantile`): under the hypotheses of the first statement of
   4.5 with `j = 1`, the lower `α`-quantile `wₐ = inf {x | α ≤ P(√n A(X̄)/σ ≤ x)}` satisfies
 
-  ```
-  wₐ = zₐ - n^{-1/2} p₁(zₐ) + o(n^{-1/2})
-  ```
+  `wₐ = zₐ - n^{-1/2} p₁(zₐ) + o(n^{-1/2})`
 
   uniformly in `α ∈ [ε, 1 - ε]` for each `ε ∈ (0, 1/2)` (Hall, Thm 2.4, p. 70). For general `j`
   the expansion has `j` terms with polynomials `p_{r1}` determined by `p₁, …, p_r` through the
-  formal identity (2.49), p. 69, and `p₁₁ = -p₁`. Proof route: invert the uniform expansion,
-  using `φ(zₐ) ≥ φ(z_ε) > 0` on the range of `α`.
+  formal identity (2.49), p. 69, and `p₁₁ = -p₁`, with remainder `o(n^{-j/2})` uniformly in
+  `α ∈ [ε, 1 - ε]`. `Suggested.lean` states this general form, with `wₐ` the `quantile` of the
+  law of `√n A(X̄)/σ`, `zₐ` that of `gaussianReal 0 1`, and the `p_{r1}` existential beside the
+  Edgeworth polynomials of 4.5. Proof route: invert the uniform expansion, using
+  `φ(zₐ) ≥ φ(z_ε) > 0` on the range of `α`.
 
 *Needs:* 4.5; Tau Ceti `Measure.quantile`.
 
 ### Examples
 
-- For `X = E - 1` with `E` exponential of mean `1`, `κ₃ = 2` and `κ₄ = 6`. The exact law of `Sₙ` is a
-  shifted gamma law. Then `√n sup_x |P(Sₙ ≤ x) - Φ(x) - n^{-1/2} p₁(x) φ(x)|` is `0.0252`,
-  `0.0068`, `0.0020`, `0.0006` for `n = 10, 10², 10³, 10⁴`. Also `√n sup_x |P(Sₙ ≤ x) - Φ(x)|`
-  is `0.1330` at `n = 10⁴`, against the sharp constant `2/(6 √(2π)) = 0.13298` of 4.2. With two
-  terms, `n^{3/2} sup_x |…|` is `0.079`, `0.061`, `0.056` for `n = 10, 10², 10³`, which confirms
-  `p₂` of 4.1.
+- For `X = E - 1` with `E` exponential of mean `1`, `κ₃ = 2` and `κ₄ = 6`. The exact law of `Sₙ` is
+  a shifted gamma law. Then `√n sup_x |P(Sₙ ≤ x) - Φ(x) - n^{-1/2} p₁(x) φ(x)|` is `0.0252`,
+  `0.0068`, `0.0020`, `0.0006` for `n = 10, 10², 10³, 10⁴`. Also `√n sup_x |P(Sₙ ≤ x) - Φ(x)|` is
+  `0.1330` at `n = 10⁴`, against the sharp constant `2/(6 √(2π)) = 0.13298` of 4.2. With two terms,
+  `n^{3/2} sup_x |…|` is `0.079`, `0.061`, `0.056` for `n = 10, 10², 10³`, which confirms `p₂` of
+  4.1.
 - Lattice case: for the Rademacher law (`a = -1`, `h = 2`, `κ₃ = 0`), `√n` times the supremum
   error of the expansion in 4.3 is `0.0122`, `0.0061`, `0.0030`, `0.0015` for
   `n = 100, 400, 1600, 6400`. For the centred and standardized Bernoulli law with `p = 0.3` it is
@@ -765,9 +772,7 @@ Layers 2 and 3, Foundations 8.4–8.5, Tau Ceti's Fourier inversion and quantile
   characteristic function of `P_s` is in `L^ν` for an integer `ν ≥ 1`. Then for `n > ν` the law of
   `X̄ₙ` has a continuous density `fₙ`, bounded when `|charFun P|^ν` is integrable, and
 
-  ```
-  fₙ(x) = saddlepointDensity K n s x · (1 + O(n⁻¹)).
-  ```
+  `fₙ(x) = saddlepointDensity K n s x · (1 + O(n⁻¹))`.
 
   The statement is pointwise in `x`. (Severini, Thm 14.4, p. 449, for the `o(n^{-1/2})` form;
   the `O(n⁻¹)` form follows from Bhattacharya–Ranga Rao, Thm 19.2, p. 192, with `s = 4`.)
@@ -830,8 +835,8 @@ Layer 4, Mathlib's tilting and cumulants, Tau Ceti `cgf_tilted_mul`.
 **Checks.**
 
 - `bootstrapKernel`: for `n = 1` it is `δ_{fun _ ↦ x 0}` for every `m`.
-- `bootstrapLaw`: for `x = (0, 1)` and `R x y = √2 (ȳ - x̄)`, it gives `-1/√2`, `0`, `1/√2` the masses
-  `1/4`, `1/2`, `1/4`; its variance is `1/4`, the sample variance of `x` with divisor `n`.
+- `bootstrapLaw`: for `x = (0, 1)` and `R x y = √2 (ȳ - x̄)`, it gives `-1/√2`, `0`, `1/√2` the
+  masses `1/4`, `1/2`, `1/4`; its variance is `1/4`, the sample variance of `x` with divisor `n`.
 - `bootstrapKernel`: for `x = (0, 1)`, the resample maximum equals `1` with probability `3/4`.
 
 ### 6.2 The bootstrap of the mean
@@ -906,8 +911,8 @@ Proof route:
   hence measurable and separable, and it lies in `D₀` because `D₀` is closed under addition. The
   functional delta method (MathematicalStatisticsAsymptotic) applied at `θ` to `Tₙ` and to `T*ₙ`
   gives `rₙ (φ(T*ₙ) - φ(Tₙ)) - φ'(rₙ (T*ₙ - Tₙ)) → 0` in outer probability on the joint space.
-  For bounded Lipschitz `h`, the outer Markov inequality `measure_le_le_outerLIntegral_div`
-  (MathematicalStatisticsAsymptotic), applied to the nonnegative bounded function
+  For bounded Lipschitz `h`, the outer Markov inequality for the extended outer expectation
+  (MathematicalStatisticsAsymptotic 2.1), applied to the nonnegative bounded function
   `min (1, ‖rₙ (φ(T*ₙ) - φ(Tₙ)) - φ'(rₙ (T*ₙ - Tₙ))‖)`, transfers this to the bootstrap laws:
   `|∫ h dL*ₙ - ∫ h ∘ φ' dLₙ'| → 0` in outer probability, where `L'ₙ` is the bootstrap law of
   `rₙ (T*ₙ - Tₙ)`. Finally `h ∘ φ'` is bounded Lipschitz up to the constant `‖φ'‖`.
@@ -929,10 +934,10 @@ Proof route:
   continuous and positive off `0`; then `P(d(Z) > ε) > 0` is independent of `n` for small `ε`
   (Shao–Tu, Example 3.6, p. 119).
 
-*Needs:* 1.2, 1.3, 6.1, 6.2; MathematicalStatisticsAsymptotic (`HasHadamardDerivWithinAt`, the
-functional delta method, `outerIntegral`, `innerIntegral`, `outerLIntegral`,
-`measure_le_le_outerLIntegral_div`, `TendstoInOuterDistribution`); Mathlib `Submodule`,
-`IsSigmaCompact`, `IsSigmaCompact.image`.
+*Needs:* 1.2, 1.3, 6.1, 6.2; MathematicalStatisticsAsymptotic 2.1 (`outerIntegral`,
+`innerIntegral`, the extended outer expectation and its Markov inequality), 2.2
+(`TendstoInOuterDistribution`), 4.1 (`HasHadamardDerivWithinAt`) and 4.2 (the functional delta
+method); Mathlib `Submodule`, `IsSigmaCompact`, `IsSigmaCompact.image`.
 
 ### 6.5 The sample maximum
 
@@ -984,9 +989,8 @@ method), Tau Ceti's empirical measures, product kernels and quantiles.
 - `deleteOneMean x i = (n - 1)⁻¹ ∑_{j ≠ i} x j`, the mean with the `i`th observation deleted, and
   for a statistic `g (x̄)` the delete-one jackknife variance
 
-  ```
-  jackknifeVariance g x = ((n - 1)/n) ∑ᵢ (g(x̄₍ᵢ₎) - n⁻¹ ∑ⱼ g(x̄₍ⱼ₎))²,   x̄₍ᵢ₎ = deleteOneMean x i.
-  ```
+  `jackknifeVariance g x = ((n - 1)/n) ∑ᵢ (g(x̄₍ᵢ₎) - n⁻¹ ∑ⱼ g(x̄₍ⱼ₎))²`, with
+  `x̄₍ᵢ₎ = deleteOneMean x i`.
 
   At `n = 1` the delete-one mean is `0⁻¹ · 0 = 0` and the variance is `0`.
 - **Strong consistency** (`tendsto_mul_jackknifeVariance`): let `X` be i.i.d. in
@@ -1050,14 +1054,14 @@ method), Tau Ceti's empirical measures, product kernels and quantiles.
     with probability tending to `1`: `inf_θ P(θᵀ (X - μ) > 0) > 0` over unit vectors `θ` (Owen,
     Lemma 11.1, p. 217); for each `θ` some `δ > 0` has `P(θᵀ (X - μ) > δ ‖X - μ‖) > 0`, and that
     event forces `θ'ᵀ (X - μ) > 0` for every unit `θ'` within `δ` of `θ`; finitely many such caps
-    cover the sphere, and each is hit by some `Xᵢ` with probability tending to `1`, so no
-    closed half-space through `μ` contains the sample (Owen, p. 219, argues through a
-    Glivenko–Cantelli theorem for half-spaces instead). For `μ` interior to the hull, the maximizer is
+    cover the sphere, and each is hit by some `Xᵢ` with probability tending to `1`, so no closed
+    half-space through `μ` contains the sample (Owen, p. 219, argues through a Glivenko–Cantelli
+    theorem for half-spaces instead). For `μ` interior to the hull, the maximizer is
     `wᵢ = (n (1 + λᵀ (Xᵢ - μ)))⁻¹`, with the Lagrange multiplier `λ` solving
     `∑ᵢ (Xᵢ - μ)/(1 + λᵀ (Xᵢ - μ)) = 0`; `maxᵢ ‖Xᵢ‖ = o(n^{1/2})` almost surely and
     `λ = O_P(n^{-1/2})`; `-2 log R = n (X̄ - μ)ᵀ Ŝ⁻¹ (X̄ - μ) + o_P(1)`, with `Ŝ` the sample
-    second-moment matrix about `μ`; the multivariate central limit theorem and the chi-squared
-    law of a Gaussian quadratic form (MathematicalStatisticsAsymptotic), with Slutsky's lemma
+    second-moment matrix about `μ`; the multivariate central limit theorem and the chi-squared law
+    of a Gaussian quadratic form (MathematicalStatisticsAsymptotic), with Slutsky's lemma
     (Foundations 8.4), finish;
   - **reduction of the singular case** (`q < d`): `Xᵢ - μ ∈ range V` almost surely, since
     `E ⟪u, X - μ⟫² = uᵀ V u = 0` for `u ⊥ range V`. Choose a linear isometry
@@ -1097,15 +1101,13 @@ Layer 1, Foundations 8.1–8.5, MathematicalStatisticsAsymptotic, Tau Ceti `chiS
 Throughout this layer:
 - `X` is i.i.d. in `EuclideanSpace ℝ (Fin d)` with law `P` and mean `μ`, and `E ‖X‖^k < ∞` for
   every `k`;
-- the augmented vector `augmentedVector X = (X, (X_k X_l)_{k ≤ l})`, indexed by
-  `Fin d ⊕ {p : Fin d × Fin d // p.1 ≤ p.2}` so that each product appears once, satisfies
-  Cramér's condition;
+- the augmented vector `augmentedVector X` of 4.5 satisfies Cramér's condition;
 - `g` is measurable and `C^∞` on a neighbourhood of `μ`, `θ = g(μ)`, and
   `σ² = Var[Dg(μ) X] > 0`;
-- `θ̂ = g(X̄)` and `σ̂² = pluginVariance g (sample X n) = n⁻¹ ∑ᵢ (Dg(X̄)(Xᵢ - X̄))²`, divisor `n`;
-  for a resample `y`, `θ̂* = g(ȳ)` and `σ̂*² = pluginVariance g y`, recomputed in every resample;
-- `S = √n (θ̂ - θ)/σ`, `T = √n (θ̂ - θ)/σ̂`, and their bootstrap versions `S* = √n (θ̂* - θ̂)/σ̂` and
-  `T* = √n (θ̂* - θ̂)/σ̂*`. Division by `σ̂ = 0` gives `0`, which happens with probability
+- `θ̂ = g(X̄)` and `σ̂² = pluginVariance g (sample X n)` (4.5); for a resample `y`, `θ̂* = g(ȳ)` and
+  `σ̂*² = pluginVariance g y`, recomputed in every resample;
+- `S = √n (θ̂ - θ)/σ`, `T = √n (θ̂ - θ)/σ̂`, and their bootstrap versions `S* = √n (θ̂* - θ̂)/σ̂`
+  and `T* = √n (θ̂* - θ̂)/σ̂*`. Division by `σ̂ = 0` gives `0`, which happens with probability
   `O(n^{-λ})` for every `λ`.
 
 `σ̂²` is a smooth function of the mean of the augmented vector, so 4.5 applies to `S` with
@@ -1115,22 +1117,19 @@ polynomials `p_r` and to `T` with polynomials `q_r`.
 
 ### 8.2 The bootstrap Edgeworth expansion
 
-- **Bootstrap expansion** (`exists_bootstrap_edgeworth_expansion`): for every `j ≥ 1` and `λ > 0`
-  there is `C` such that, with `q̂_r` the polynomial `q_r` with the moments of `P` replaced by those
-  of the empirical law,
+- **Bootstrap expansion**: for every `j ≥ 1` and `λ > 0` there is `C` such that, with `q̂_r` the
+  polynomial `q_r` with the moments of `P` replaced by those of the empirical law,
 
-  ```
-  sup_x |P*(T* ≤ x) - Φ(x) - ∑_{r=1}^{j} n^{-r/2} q̂_r(x) φ(x)| ≤ C n^{-(j+1)/2}
-  ```
+  `sup_x |P*(T* ≤ x) - Φ(x) - ∑_{r=1}^{j} n^{-r/2} q̂_r(x) φ(x)| ≤ C n^{-(j+1)/2}`
 
   on an event of probability at least `1 - C n^{-λ}`; likewise for `S*` with `p̂_r` (Hall, Thm 5.1,
   p. 239, where the moment order and the number of derivatives depend on `j` and `λ`; under the
-  hypotheses of 8.1 they hold for every `j` and `λ`). The coefficients of `q̂_r` are smooth functions
-  of sample moments, so `q̂_r - q_r = O_P(n^{-1/2})` coefficientwise. Proof route: 4.5 applied to
-  the empirical law, with every constant made explicit in the moments and the Cramér constant;
-  outside an event of probability `O(n^{-λ})` the empirical moments are close to the population
-  moments and the empirical characteristic function of the augmented vector satisfies Cramér's
-  bound on the range `|t| ≤ n^{c}` that the smoothing inequality uses.
+  hypotheses of 8.1 they hold for every `j` and `λ`). The coefficients of `q̂_r` are smooth
+  functions of sample moments, so `q̂_r - q_r = O_P(n^{-1/2})` coefficientwise. Proof route: 4.5
+  applied to the empirical law, with every constant made explicit in the moments and the Cramér
+  constant; outside an event of probability `O(n^{-λ})` the empirical moments are close to the
+  population moments and the empirical characteristic function of the augmented vector satisfies
+  Cramér's bound on the range `|t| ≤ n^{c}` that the smoothing inequality uses.
 - **Bootstrap Cornish–Fisher**: the `α`-quantile `v̂ₐ` of the bootstrap law of `T*` satisfies
   `v̂ₐ = zₐ - n^{-1/2} q̂₁(zₐ) + O(n⁻¹)` uniformly in `α ∈ [ε, 1 - ε]` on such an event (Hall,
   Thm 5.2, p. 241).
@@ -1256,8 +1255,8 @@ Thm 11.1, p. 159, by the same argument.
 **Checks.**
 
 - `fisherRao`: at `p = (1/2, 1/2)` with `u = (1, -1)` it is `4`; under the congruent embedding with
-  `block = (0, 1, 1)` and `q = (1, 1/2, 1/2)`, `p ↦ (1/2, 1/4, 1/4)` and `u ↦ (1, -1/2, -1/2)`, and the
-  value is `2 + 1 + 1 = 4`.
+  `block = (0, 1, 1)` and `q = (1, 1/2, 1/2)`, `p ↦ (1/2, 1/4, 1/4)` and `u ↦ (1, -1/2, -1/2)`, and
+  the value is `2 + 1 + 1 = 4`.
 - The Euclidean form `∑ uᵢ vᵢ` is not invariant: it is `2` for `u = (1, -1)` and `1.5` for its
   image above.
 - `amariChentsov`: at the centre of `S₃` with `u = v = w = (2, -1, -1)` it is `9 (8 - 1 - 1) = 54`;
@@ -1295,7 +1294,7 @@ under this roadmap.
 
 Parts of Layers 1, 3–6, 8 and 9 are stated in `CKSD/Asymptotics/` of
 [lean-CKSD](https://github.com/bjbraams/lean-CKSD), the Core Knowledge of Statistics and Data
-Science project, from its synopsis items 49–61 of `SYNOPSIS102.md`. The bootstrap of the mean
+Science project, from items 49–61 of its file SYNOPSIS102.md. The bootstrap of the mean
 (6.2, item 51) is proved there, through the strong law, Lévy's continuity theorem and Pólya's
 theorem, and so is the invariance of the Fisher–Rao metric in 9.1. The one-term expansion
 (item 49), the expansion for smooth functions of means (item 50), the bootstrap of the empirical
@@ -1317,13 +1316,13 @@ The map, which is not prescriptive, lists files of `CKSD/Asymptotics/`:
 
 | Layer | lean-CKSD files |
 |---|---|
-| 1 | Basic (`kolmogorovDistance`), Bootstrap (`IsBoundedLipschitzOne`) |
-| 3 | Expansions (`SatisfiesCramerCondition`) |
-| 4 | HigherOrder (`exists_uniform_edgeworth_expansion`), Expansions (`exists_edgeworth_expansion_smooth_function_of_means`), Statistics (`edgeworthApproximation`) |
-| 5 | Expansions (`saddlepoint_approximation_sampleAverage_density`), Statistics (`saddlepointDensity`) |
-| 6 | Statistics (`bootstrapLaw`), HigherOrder (`tendstoInMeasure_bootstrap_mean_kolmogorovDistance`), Bootstrap (`bootstrapEmpiricalProcess`, `tendstoInProbability_bootstrapBoundedLipschitzDistance`) |
-| 8 | Bootstrap (`studentized_bootstrap_mean_second_order_accuracy`), Statistics (`studentizedStatistic`) |
-| 9 | Framework (`fisherRaoMetric`, `amariChentsovTensor`, `CongruentSimplexEmbedding`, `fisherRaoMetric_congruent_embedding`) |
+| 1 | Basic (the Kolmogorov distance), Bootstrap (the bounded Lipschitz test functions) |
+| 3 | Expansions (Cramér's condition) |
+| 4 | HigherOrder (the one-term expansion), Expansions (smooth functions of means), Statistics (the Edgeworth approximation) |
+| 5 | Expansions (the saddlepoint approximation), Statistics (the saddlepoint density) |
+| 6 | Statistics (the bootstrap law), HigherOrder (the bootstrap of the mean), Bootstrap (the bootstrap empirical process and its bounded Lipschitz distance) |
+| 8 | Bootstrap (second-order accuracy for the mean), Statistics (the studentized statistic) |
+| 9 | Framework (the Fisher–Rao metric, the Amari–Chentsov tensor, congruent embeddings and the invariance of the Fisher–Rao metric) |
 
 Related libraries:
 - [Statlib](https://github.com/stat-lib/statlib) has no material on expansions, resampling or
