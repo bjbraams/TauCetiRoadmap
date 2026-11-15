@@ -2583,17 +2583,17 @@ under this roadmap.
 ## Prior formalization
 
 Layers 1–8 are formalized in part in `CKSD/Nonparametric/` of
-[lean-CKSD](https://github.com/bjbraams/lean-CKSD), the Core Knowledge of Statistics and Data
-Science project, where they are items 1–32, 39, 40, 45 and 46 of its file SYNOPSIS103.md. Many
-headlines are proved there, among them the two-point, Fano and Assouad bounds, the Hamming packing,
-the Gaussian divergences, the moments of linear rank statistics, the distribution-freeness of the
-goodness-of-fit statistics, the soft-threshold bounds, the characterization of isotonic regression,
-and the Grenander estimator as maximum likelihood estimator. Several targets here are more general
-than the proved source results, which they enlarge rather than integrate: the pointwise Hölder
-density lower bound is proved there for `0 < β ≤ 1` and measurable deterministic estimators (file
-HolderDensityMinimax), while 5.9 asks for every `β > 0` and all randomized estimators; the `L¹`
-consistency there is in expectation, in dimension one, for bounded compactly supported kernels (file
-KernelDensityL1), while 5.3 asks for almost sure consistency for integrable kernels on `ℝ^d`.
+[lean-CKSD](https://github.com/bjbraams/lean-CKSD) (Apache 2.0), the Core Knowledge of Statistics
+and Data Science project, where they are items 1–32, 39, 40, 45 and 46 of its file SYNOPSIS103.md.
+Many headlines are proved there, among them the two-point, Fano and Assouad bounds, the Hamming
+packing, the Gaussian divergences, the moments of linear rank statistics, the distribution-freeness
+of the goodness-of-fit statistics, the soft-threshold bounds, the characterization of isotonic
+regression, and the Grenander estimator as maximum likelihood estimator. Several targets here are
+more general than the proved source results, which they enlarge rather than integrate: the pointwise
+Hölder density lower bound is proved there for `0 < β ≤ 1` and measurable deterministic estimators
+(file HolderDensityMinimax), while 5.9 asks for every `β > 0` and all randomized estimators; the
+`L¹` consistency there is in expectation, in dimension one, for bounded compactly supported kernels
+(file KernelDensityL1), while 5.3 asks for almost sure consistency for integrable kernels on `ℝ^d`.
 Admitted there, and not discharged by the proved material: the asymptotic minimaxity of Pinsker's
 estimator (file Models), universal Nadaraya–Watson consistency (file SmoothingRates), the isotonic
 upper risk bound (file ShapeAndSelection), the Grenander cube-root limit, and the log-concave
@@ -2613,13 +2613,13 @@ The map, which is not prescriptive, lists files of `CKSD/Nonparametric/`:
 | 8 | EmpiricalCovariance (finite-dimensional leading component) | 29–32 |
 
 Related libraries:
-- [Statlib](https://github.com/stat-lib/statlib) develops divergences on Mathlib's kernel
-  vocabulary: a squared Hellinger distance (with the halved normalization, so that its value is
-  half of 1.1's) with its bound by half the total variation, the Bretagnolle–Huber inequality,
+- [Statlib](https://github.com/stat-lib/statlib) (Apache 2.0) develops divergences on Mathlib's
+  kernel vocabulary: a squared Hellinger distance (with the halved normalization, so that its value
+  is half of 1.1's) with its bound by half the total variation, the Bretagnolle–Huber inequality,
   the tensorization of the Kullback–Leibler divergence over finite products and powers, mutual
-  information with a Fano-type bound on the binary Bayes risk, the binary testing identity, and
-  a product bound on the total variation. Layers 1 and 2 follow the same route and may port
-  these proofs.
+  information with a Fano-type bound on the binary Bayes risk, the binary testing identity, and a
+  product bound on the total variation. Layers 1 and 2 follow the same route and may port these
+  proofs with attribution; the roadmap copies no Statlib code.
 - The open Mathlib pull request
   [#27579](https://github.com/leanprover-community/mathlib4/pull/27579) (risk of an estimator,
   DeGroot statistical information and total variation) develops the same decision-theoretic
