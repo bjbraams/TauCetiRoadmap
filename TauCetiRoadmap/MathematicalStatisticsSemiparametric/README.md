@@ -26,10 +26,14 @@ conditional expectations:
 
 The material is van der Vaart's Chapter 25, Bickel–Klaassen–Ritov–Wellner and Kosorok's Chapter
 18 for the information theory, and Little–Rubin for missing data, EM and multiple imputation (see
-[References](#references)). Each headline carries a locator in a text listed under References.
+[References](#references)). Headlines that restate a source result carry a theorem, definition,
+section or equation locator with its printed page in a text listed under References; corollaries
+and adaptations are derived in the proof routes.
 
-`Suggested.lean` states the headlines of Layers 1–8 against the pinned Mathlib and Tau Ceti, with
-the definitions those statements need.
+`Suggested.lean` states, against the pinned Mathlib and Tau Ceti, the headlines below that carry
+a Lean name, each with every conclusion the README attaches to it, and the definitions those
+statements need. It is not an exhaustive acceptance test: the other headlines (bold or not) are
+targets of the same standing, stated in prose with their locators or proof routes.
 
 Suggested home: `TauCeti/Statistics/Semiparametric/` for Layers 1–5 and
 `TauCeti/Statistics/MissingData/` for Layers 6–8.
@@ -73,11 +77,11 @@ The roadmap is complete when Tau Ceti proves all of the following.
 The numbers are those of the layers below, and `k.n` names subsection `n` of Layer `k`.
 
 **Not owned here.** The following are used, not built:
-- convergence in probability and in law on varying probability spaces, boundedness in
-  probability along a filter, Le Cam's first and third lemmas, differentiability in quadratic
-  mean of parametric models and of location families with its local asymptotic normality, the
-  asymptotic representation theorem, the convolution and local asymptotic minimax theorems for
-  Gaussian shift limits with Anderson's lemma, and the multivariate central limit theorem: these
+- convergence in probability and in law on varying probability spaces, Le Cam's first and third
+  lemmas, differentiability in quadratic mean of parametric models, local asymptotic normality of
+  experiments, the asymptotic representation theorem, the convolution and local asymptotic
+  minimax theorems for locally asymptotically normal experiments, and the multivariate central
+  limit theorem: these
   belong to MathematicalStatisticsAsymptotic, and the exact list is under
   [Exact supplier contracts](#from-mathematicalstatisticsasymptotic);
 - i.i.d. families, the weak law of large numbers, Slutsky's lemma, the `o_P` algebra and
@@ -180,14 +184,14 @@ These are fixed for every target. A statement that departs from them is a differ
   `Measure.pi`, `Measure.prod`, `Measure.dirac`, `Measure.bind` (`κ ∘ₘ ν`), `Kernel.comp`
   (`∘ₖ`), `Kernel.prod` (`×ₖ`), `Kernel.id`, `IsMarkovKernel`, `StandardBorelSpace`,
   `Measurable.measurePreserving`.
-- **Probability:** `iIndepFun`, `variance`, `covarianceBilin` and `covarianceOperator`
-  (`Mathlib/Probability/Moments/CovarianceBilin.lean`), `multivariateGaussian`, `Measure.conv`,
-  `TendstoInMeasure`, `TendstoInDistribution`
+- **Probability:** `iIndepFun`, `IndepFun`, `gaussianReal`, `variance`, `covarianceBilin` and
+  `covarianceOperator` (`Mathlib/Probability/Moments/CovarianceBilin.lean`),
+  `multivariateGaussian`, `Measure.conv`, `TendstoInMeasure`, `TendstoInDistribution`
   (`Mathlib/MeasureTheory/Function/ConvergenceInDistribution.lean`).
 - **Divergence:** `klDiv`, `llr`, `toReal_klDiv` and `integral_llr_add_sub_measure_univ_nonneg`
   (`Mathlib/InformationTheory/KullbackLeibler/Basic.lean`).
-- **Calculus and spectra:** `HasDerivWithinAt`, `HasFDerivAt`, `gradient` and `HasGradientAt`,
-  `ContDiffOn`, `hasFDerivAt_integral_of_dominated_of_fderiv_le`,
+- **Calculus and spectra:** `IsMaxOn`, `HasDerivWithinAt`, `HasFDerivAt`, `gradient` and
+  `HasGradientAt`, `ContDiffOn`, `hasFDerivAt_integral_of_dominated_of_fderiv_le`,
   `hasDerivAt_integral_of_dominated_loc_of_deriv_le`, `spectrum`, `spectralRadius` and Gelfand's
   formula `spectrum.pow_nnnorm_pow_one_div_tendsto_nhds_spectralRadius`
   (`Mathlib/Analysis/Normed/Algebra/GelfandFormula.lean`), `Real.tanh`, `Matrix.PosDef`,
@@ -216,24 +220,30 @@ These are fixed for every target. A statement that departs from them is a differ
 ### From MathematicalStatisticsAsymptotic
 
 MathematicalStatisticsAsymptotic supplies exactly the following, and nothing else is used:
-- **Conventions** (1.1): `TendstoInProbability` and `IsBoundedInProbabilityAlong` on varying
-  probability spaces along a filter. `Suggested.lean` carries local copies.
+- **Conventions** (1.1): `TendstoInProbability` on varying probability spaces along a filter.
+  `Suggested.lean` carries a local copy.
 - **Contiguity** (7.1): Le Cam's first lemma (contiguity from the limit laws of the likelihood
   ratios), applied to log-likelihood ratios converging in law to `N(-σ²/2, σ²)`, whose
-  exponential has mean `1`.
+  exponential has mean `1`, and mutual contiguity of `Qₙ,ₕ` and `Qₙ,₀` under local asymptotic
+  normality at each fixed `h` (used in 2.3 and 5.3).
 - **Le Cam's third lemma** (7.2), Gaussian form: joint convergence of `(Sₙ, log dQₙ/dPₙ)` to a
   Gaussian `(S, Λ)` with `Λ ~ N(-σ²/2, σ²)` under `Pₙ` gives `Sₙ → S + Cov(S, Λ)` under `Qₙ`.
-- **Quadratic-mean differentiability** (7.3): differentiability in quadratic mean of parametric
-  densities within a set of parameters, with the criterion of van der Vaart, Lemma 7.6, p. 95, and
-  its consequence for location families `η(x - θ)` with `η` absolutely continuous of finite Fisher
-  information (van der Vaart, Example 7.8, p. 96).
+- **Quadratic-mean differentiability and local asymptotic normality** (7.3): differentiability
+  in quadratic mean of parametric densities within a set of parameters, used for the parametric
+  paths of 2.1, and the fixed-`h` definition of a locally asymptotically normal sequence of
+  experiments, used for the finite-dimensional subexperiments of 4.3. Location families are not
+  taken from 7.3, which states only the case of a positive, continuously differentiable density
+  (van der Vaart, Lemma 7.6, p. 95, and Example 7.8, p. 96); the location paths of an absolutely
+  continuous density of finite Fisher information are owned here (2.1).
 - **The asymptotic representation theorem** (7.4) for sequences of experiments `(Qₙ,h : h ∈ ℝᵐ)`
   that are locally asymptotically normal at each fixed `h`, with the limit `N(h, I⁻¹)` (van der
-  Vaart, Theorem 7.10, p. 98, whose proof uses each `h` separately), and the two limit-experiment
-  propositions of 7.5: the null law of an equivariant-in-law randomized estimator of `Ah` contains
-  `N(0, A I⁻¹ Aᵀ)` as a convolution factor (van der Vaart, Proposition 8.4, p. 113), and the maximum
-  risk of a randomized estimator of `Ah` under a bowl-shaped loss is at least the risk of `AX`
-  (Proposition 8.6, p. 113), with Anderson's lemma (Lemma 8.5, p. 113).
+  Vaart, Theorem 7.10, p. 98), used in 4.4.
+- **The convolution theorem** (7.5) under fixed-`h` local asymptotic normality: the limit law of a
+  regular estimator sequence of `Ah` is `N(0, A I⁻¹ Aᵀ) * M` (van der Vaart, Theorem 8.8, p. 115),
+  used in 4.3.
+- **The local asymptotic minimax theorem** (7.6) under fixed-`h` local asymptotic normality, for a
+  lower semicontinuous bowl-shaped loss and every measurable estimator sequence, with no tightness
+  hypothesis (van der Vaart, Theorem 8.11, p. 118), used in 4.3.
 - **The multivariate central limit theorem** (1.2) for i.i.d. vectors in `EuclideanSpace ℝ (Fin k)`.
 
 ## How to read the build
@@ -243,8 +253,9 @@ norm of a projection computed there. Layer 2 turns paths of measures into elemen
 proves the one analytic fact that all later asymptotics rest on, local asymptotic normality along
 a single path. Layer 3 identifies influence functions as the elements of `L²` whose inner
 products with scores give the pathwise derivative; the efficient one is the projection onto the
-tangent space. Layer 4 reduces the semiparametric lower bounds to the Gaussian shift limit
-experiments of MathematicalStatisticsAsymptotic, by choosing finitely many orthonormal scores in a
+tangent space. Layer 4 reduces the semiparametric lower bounds to the convolution and local
+asymptotic minimax theorems of MathematicalStatisticsAsymptotic for locally asymptotically normal
+experiments, by choosing finitely many orthonormal scores in a
 linear tangent set and letting them fill the tangent space. Layer 5 constructs estimators that
 attain the bounds; its only probabilistic tool beyond the weak law is conditional Chebyshev on
 an independent fold, which is what sample splitting buys. Layers 6–8 are missing data. Layer 6
@@ -264,59 +275,97 @@ need nothing from Layers 2–6 and may be built first.
 - Bounded measurable mean-zero functions are dense in `L²₀(P)`; on a topological space with a
   finite Borel measure that is inner regular for closed sets (Mathlib's hypotheses of
   `BoundedContinuousFunction.toLp_denseRange`), bounded continuous mean-zero functions are dense.
+  Route: project a dense family in `L²(P)` by `f ↦ f - ∫ f dP`, which is continuous and keeps
+  boundedness and continuity.
 
 These are the Hilbert-space facts of van der Vaart, §25.2, pp. 360–362.
 
 *Needs:* Mathlib `Lp.const`, `Submodule.orthogonal`, `Lp.simpleFunc.isDenseEmbedding`,
 `BoundedContinuousFunction.toLp_denseRange`.
 
+**Checks.**
+
+- `meanZeroL2`: on `X = {0, 1}` with `P = (1/2, 1/2)` it is the line through `(1, -1)`; the
+  projection of `f = (1, 0)` is `(1/2, -1/2)`, of squared norm `1/4 = Var_P f`.
+- `meanZeroL2` uses the inner product of `P`, not the counting inner product: for
+  `P = (3/4, 1/4)`, `(1, -3)` has mean `3/4 - 3/4 = 0` and lies in `meanZeroL2 P`, while
+  `(1, -1)`, orthogonal to the constants for counting measure, has mean `1/2` and does not.
+- `meanZeroL2`: for a Dirac mass `P = δ₀`, `L²(P)` is one-dimensional and `meanZeroL2 P = ⊥`.
+
 ### 1.2 Tangent spaces
 
-- `tangentSpace P T` (Conventions). It is monotone in `T`, equals `T` when `T` is a closed
-  submodule, and `tangentSpace P T ≤ meanZeroL2 P` when `T ⊆ meanZeroL2 P`.
+- `tangentSpace P T` (Conventions).
+- `tangentSpace P T` is monotone in `T`, equals `T` when `T` is a closed submodule, and
+  `tangentSpace P T ≤ meanZeroL2 P` when `T ⊆ meanZeroL2 P`, since `meanZeroL2 P` is closed.
 - `tangentSpace P (T ∪ T')` is the closure of `tangentSpace P T + tangentSpace P T'`; if the two
-  are orthogonal it is their sum, and the projections add.
+  are orthogonal it is their sum, and the projections add (van der Vaart, §25.2, p. 361).
 
 *Needs:* 1.1; Mathlib `ClosedSubmodule`, `Submodule.topologicalClosure`.
+
+**Checks.**
+
+- `tangentSpace P ∅ = ⊥`: the closure of the span of the empty set is `{0}`.
+- `tangentSpace`: on `X = {0, 1, 2}` with the uniform law, `T = {(1, -1, 0)}` gives the line
+  through `(1, -1, 0)`, and `T = {(1, -1, 0), (1, -2, 1)}` gives all of `L²₀`, which is
+  two-dimensional.
+- `tangentSpace` is the closed span, not the closed cone: for `T = {(1, -1, 0)}` it contains
+  `(-1, 1, 0)`, which no nonnegative multiple of the given score reaches.
+- `tangentSpace` takes a closure: for the uniform law on `[0, 1]` and `T` the bounded measurable
+  mean-zero functions, `span T = T` is not closed, since `x^{-1/4} - 4/3` is in `L²₀`
+  (`∫₀¹ x^{-1/4} dx = 4/3`, `∫₀¹ x^{-1/2} dx = 2`) and unbounded; `tangentSpace P T = L²₀(P)` by
+  1.1.
 
 ### 1.3 Efficient scores and information
 
 - `efficientScore P N ℓ = ℓ - Π_N ℓ`, with `Π_N` the projection onto `tangentSpace P N`: the
-  residual of `ℓ` after projection onto the nuisance tangent space. It is orthogonal to `N`, and
-  `efficientScore P N ℓ = ℓ` iff `ℓ ⊥ N`.
+  residual of `ℓ` after projection onto the nuisance tangent space.
+- `efficientScore P N ℓ` is orthogonal to `N`, and it equals `ℓ` iff `ℓ ⊥ N`.
 - `informationMatrix P ℓ` and `efficientInformationMatrix P N ℓ`, the Gram matrices of `ℓ` and of
-  the efficient scores.
+  the efficient scores (van der Vaart, §25.4, p. 369).
 - `posSemidef_informationMatrix_sub_efficient`: `I - Ĩ` is positive semidefinite, and `Ĩ = I`
   iff every coordinate of `ℓ` is orthogonal to `N`. This is the algebraic form of the
-  adaptation criterion (van der Vaart, §25.4, p. 369).
+  adaptation criterion (van der Vaart, §25.4, pp. 369–370). Route: `I - Ĩ` is the Gram matrix of
+  the projections `Π_N ℓᵢ`.
 - `posSemidef_efficientInformationMatrix_sub_of_subset`: `N ⊆ N'` gives `Ĩ_N - Ĩ_{N'}` positive
-  semidefinite.
+  semidefinite. Route: `ℓ̃_N = ℓ̃_{N'} + (Π_{N'} - Π_N) ℓ` with the two terms orthogonal.
 - `Ĩ` is positive definite iff the efficient scores are linearly independent in `L²`.
 
 *Needs:* 1.2; Mathlib `Submodule.starProjection`, `Submodule.norm_sq_eq_add_norm_sq_projection`,
 `Matrix.PosSemidef`.
 
-**Checks.**
+**Checks.** On `X = {0, 1, 2}` with the uniform law, `ℓ₁ = (1, 0, -1)` and `ℓ₂ = (1, -1, 0)`:
 
-- `efficientScore`: on `X = {0, 1, 2}` with the uniform law, `ℓ = (1, 0, -1)` and
-  `N = {(1, -1, 0)}`: `⟪ℓ, n⟫ = 1/3`, `‖n‖² = 2/3`, so `Π_N ℓ = (1/2, -1/2, 0)`,
-  `ℓ̃ = (1/2, 1/2, -1)`, `Ĩ = 1/2` and `I = 2/3`; `I - Ĩ = 1/6 = ⟪ℓ, n⟫²/‖n‖²`.
-- `efficientScore`: with `N = {(1, -2, 1)}` instead, `⟪ℓ, n⟫ = 0`, so `ℓ̃ = ℓ` and `Ĩ = I`: an
+- `efficientScore`: with `N = {(1, -1, 0)}`, `⟪ℓ₁, n⟫ = 1/3`, `‖n‖² = 2/3`, so
+  `Π_N ℓ₁ = (1/2, -1/2, 0)`, `ℓ̃₁ = (1/2, 1/2, -1)`, `Ĩ = 1/2` and `I = 2/3`;
+  `I - Ĩ = 1/6 = ⟪ℓ₁, n⟫²/‖n‖²`.
+- `efficientScore`: with `N = {(1, -2, 1)}` instead, `⟪ℓ₁, n⟫ = 0`, so `ℓ̃₁ = ℓ₁` and `Ĩ = I`: an
   adaptive direction.
+- `efficientScore` projects onto the span, with the factor `1/‖n‖²`: the unnormalized residual
+  `ℓ₁ - ⟪ℓ₁, n⟫ n = (2/3, 1/3, -1)` for `N = {(1, -1, 0)}` has inner product `1/9 ≠ 0` with `n`.
 - `posSemidef_efficientInformationMatrix_sub_of_subset`: with `N' = {(1, -1, 0), (1, -2, 1)}`,
-  which spans `L²₀`, `ℓ̃ = 0` and `Ĩ = 0 ≤ 1/2`.
+  which spans `L²₀`, `ℓ̃₁ = 0` and `Ĩ = 0 ≤ 1/2`.
+- `informationMatrix` of `(ℓ₁, ℓ₂)` is `[[2/3, 1/3], [1/3, 2/3]]`, with determinant `1/3 > 0`.
+- `informationMatrix` is the Gram matrix `E[ℓᵢ ℓⱼ]`, not a covariance: for the constant `ℓ = (1)`
+  it is `1`, while the variance of a constant is `0`.
+- `efficientInformationMatrix` of `(ℓ₁, ℓ₂)` with `N = {(1, -1, 0)}` is `[[1/2, 0], [0, 0]]`,
+  since `ℓ̃₂ = 0`: singular, and the efficient scores are linearly dependent.
+- `efficientInformationMatrix` with `N = ∅` is `informationMatrix`, since `tangentSpace P ∅ = ⊥`.
 
 ### 1.4 The conditional expectation operator and score operators
 
 - `pullbackL2 η m hm : Lp ℝ 2 (η.map m) →L[ℝ] Lp ℝ 2 η`, composition with a measurable map,
   an isometry by Mathlib's `Lp.compMeasurePreservingₗᵢ`.
 - `condExpOperator η m hm := (pullbackL2 η m hm)†`, and `pullbackL2_condExpOperator_ae_eq`:
-  composed with `m` it is `η[b | σ(m)]` a.e. It maps `L²₀(η)` onto `L²₀(η.map m)`, is a
-  contraction, and is onto `L²(η.map m)` (its composition with the pullback is the identity).
+  composed with `m` it is `η[b | σ(m)]` a.e. (van der Vaart, §25.5, p. 375, where the score
+  operator of `m(Y)` is this conditional expectation and its adjoint is the pullback).
+- `condExpOperator η m hm` maps `L²₀(η)` onto `L²₀(η.map m)`, is a contraction, and is onto
+  `L²(η.map m)`: its composition with the pullback is the identity, since the pullback is an
+  isometry.
 - `starProjection_closure_range_eq`: for a continuous linear `A : H → L²(P)` from a real Hilbert
   space with `A† A` invertible, the projection onto `tangentSpace P (range A)` is
-  `A (A† A)⁻¹ A†` (van der Vaart, §25.2, p. 362). Under invertibility the range of `A` is closed.
-- `range (A†)ᗮ = ker A` and `(range A)ᗮ = ker A†`.
+  `A (A† A)⁻¹ A†` (van der Vaart, §25.2, p. 362).
+- Under the same invertibility the range of `A` is closed, and in general
+  `range (A†)ᗮ = ker A` and `(range A)ᗮ = ker A†` (van der Vaart, §25.2, pp. 361–362).
 
 The adjoint form avoids a separate construction of conditional expectation on the image space:
 `condExpOperator` reads `η[b | σ(m)]` on the sample space of `m`, which is what the
@@ -325,11 +374,19 @@ information-loss lemma 2.2 needs.
 *Needs:* 1.1; Mathlib `Lp.compMeasurePreservingₗᵢ`, `ContinuousLinearMap.adjoint`, `condExp`,
 `condExpL2`, `setIntegral_condExp`.
 
-**Checks.**
+**Checks.** `Y = {0, 1, 2}` uniform and `m y = 1{y ≥ 1}`, so that the image law gives mass `1/3`
+to `0` and `2/3` to `1`:
 
-- `condExpOperator`: `Y = {0, 1, 2}` uniform, `m y = 1{y ≥ 1}` and `b = (0, 1, 3)`: the image law
-  gives mass `1/3` to `0` and `2/3` to `1`, and `condExpOperator b = (0 at 0, 2 at 1)`; its pullback
-  is `(0, 2, 2)`, which is `η[b | σ(m)]`.
+- `pullbackL2` sends `(u at 0, v at 1)` to `(u, v, v)`, and both have squared norm
+  `u²/3 + 2v²/3`.
+- `pullbackL2` for `m = id` is the identity of `Lp ℝ 2 η`, since `η.map id = η`.
+- `pullbackL2` is not onto: `b = (0, 1, 3)` is not constant on `{1, 2}`, and
+  `pullbackL2 (condExpOperator b) = (0, 2, 2) ≠ b`.
+- `condExpOperator`: for `b = (0, 1, 3)`, `condExpOperator b = (0 at 0, 2 at 1)`; its pullback
+  `(0, 2, 2)` is `η[b | σ(m)]`.
+- `condExpOperator` averages over the fibre: the value at `1` is
+  `(1 · 1/3 + 3 · 1/3)/(2/3) = 2`; without the division by the image mass it would be `4/3`.
+- `condExpOperator` is a contraction: `‖b‖² = 10/3` and `‖condExpOperator b‖² = (2/3) · 4 = 8/3`.
 - `starProjection_closure_range_eq`: `H = ℝ`, `A a = a s` with `s ≠ 0`: `A† A = ‖s‖²` and the
   formula is the rank-one projection `f ↦ ⟪s, f⟫ s / ‖s‖²`.
 
@@ -348,20 +405,34 @@ Mathlib only.
   from `∫ (√q_t - √q_0)(√q_t + √q_0) dν = 0`, dividing by `t`.
 - `hasPathScore_iff_of_absolutelyContinuous`: if every `Q t` is absolutely continuous with
   respect to both `ν` and `ν'`, the path scores relative to `ν` and `ν'` coincide. Route: pass
-  to `ν + ν'` and use the chain rule for Radon–Nikodym derivatives.
-- Uniqueness: two path scores of one path agree `P`-a.e.
-- **Parametric paths.** If `p : EuclideanSpace ℝ (Fin k) → X → ℝ` is differentiable in quadratic
-  mean at `θ` within `s` with score `ℓ̇` relative to `ν` (MathematicalStatisticsAsymptotic 7.3) and
-  `θ + t a ∈ s` for `0 ≤ t < ε`, then `t ↦ ν.withDensity (p (θ + t a))` has path score `⟪a, ℓ̇⟫`
-  relative to `ν`.
-- **Location paths.** If `η` is a probability density, absolutely continuous with finite Fisher
-  information `I_η = ∫ η'²/η`, then `t ↦ locationLaw η (θ + t)` has path score
-  `-(η'/η)(x - θ)` relative to Lebesgue measure, with `η'/η := 0` where `η = 0`. This is the
-  consumed location-family QMD of MathematicalStatisticsAsymptotic 7.3 (van der Vaart, Example 7.8,
-  p. 96) read through the previous item.
+  to `ν + ν'`; the density with respect to `ν + ν'` is `q_t · dν/d(ν + ν')`, so the two remainder
+  norms are equal.
+- Uniqueness: two path scores of one path agree `P`-a.e. Route: the difference of the two
+  remainders is `(t/2)(g - g') √q_0`, of norm `o(t)`.
+- **Parametric paths.** If densities `p : EuclideanSpace ℝ (Fin k) → X → ℝ` with respect to `ν`
+  are differentiable in quadratic mean at `θ` within `s` with score `ℓ̇`
+  (MathematicalStatisticsAsymptotic 7.3) and `θ + t a ∈ s` for `0 ≤ t < ε`, then
+  `t ↦ ν.withDensity (p (θ + t a))` has path score `⟪a, ℓ̇⟫` relative to `ν` (van der Vaart,
+  Example 25.15, pp. 363–364). Route: the remainder at `t` is the quadratic-mean remainder at
+  `η = θ + t a`, which is `o(t ‖a‖)` in `L²(ν)`.
+- **Location paths.** `hasPathScore_location`: let `η` be a probability density on `ℝ` that is
+  absolutely continuous, `η x = η 0 + ∫₀ˣ η'` with `η'` locally integrable, and of finite Fisher
+  information `I_η = ∫ η'²/η`. Then for every `θ` the path `t ↦ η(x - θ - t) dx` has score
+  `-(η'/η)(x - θ)` relative to Lebesgue measure, with `η'/η := 0` where `η = 0`
+  (Bickel–Klaassen–Ritov–Wellner, Appendix A.5, Corollary 1 (Corollary A.5.1), parts C and D,
+  p. 460; §2.1, Example 2, p. 15). No positivity or continuity of `η'` is assumed, so the
+  Laplace density is covered, which the continuously differentiable case of
+  MathematicalStatisticsAsymptotic 7.3 (van der Vaart, Example 7.8, p. 96) is not. Route
+  (Bickel–Klaassen–Ritov–Wellner, Corollary A.5.1, part A, and Hájek–Šidák's direct proof cited
+  there): `η' = 0` a.e. on `{η = 0}`, since there `η` attains its minimum; `s = √η` is absolutely
+  continuous with `s' = η'/(2√η)`, as the limit of `√(η + ε)` by dominated convergence with the
+  bound `|η'|/(2√η) ∈ L²`; then
+  `(s(· - t) - s)/t + s' = -∫₀¹ (s'(· - u t) - s') du`, whose `L²` norm is at most
+  `sup_{0 ≤ u ≤ 1} ‖s'(· - u t) - s'‖₂ → 0` by continuity of translation in `L²(ℝ)`, and
+  `-(t/2)(η'/η) √η = -t s'`.
 
 *Needs:* Layer 1; Mathlib `Measure.rnDeriv`, `eLpNorm`; MathematicalStatisticsAsymptotic 7.3
-(quadratic-mean differentiability and location QMD).
+(quadratic-mean differentiability, for parametric paths).
 
 **Checks.**
 
@@ -370,26 +441,37 @@ Mathlib only.
 - `HasPathScore`: the path `Q t = Uniform[0, 1 + t]` has no score: on `[0, 1]` the difference
   `√q_t - √q_0` is `(1 + t)^{-1/2} - 1 ≈ -t/2`, and on `(1, 1 + t]` it is `(1 + t)^{-1/2} ≈ 1`,
   so the remainder has `L²` norm of order `√t` and `t⁻¹` times it diverges for every `g`.
+- `HasPathScore` is one-sided: `Q t = N(|t|, 1)` has score `g x = x`; a two-sided definition
+  would reject it, the left derivative giving `-x`.
 - `HasPathScore.memLp_integral_eq_zero`: for `N(t, 1)`, `∫ x dN(0, 1) = 0` and
   `∫ x² dN(0, 1) = 1 < ∞`.
+- `hasPathScore_location`: the Laplace density `e^{-|x|}/2` is absolutely continuous with
+  `η' = -sign(x) η` and `I_η = ∫ η = 1`, though not differentiable at `0`; the score of the
+  location path is `sign(x - θ)`.
+- `hasPathScore_location`: the uniform density on `[-1, 1]` is not absolutely continuous on `ℝ`
+  (it jumps at `±1`), and its location path has no score, by the computation for
+  `Uniform[0, 1 + t]` above.
 
 ### 2.2 Constructions of paths
 
 - `tiltPath P g C t`: the bounded tilt `dP_t = (1 + t g) dP` for `|t| C < 1`, and `P` otherwise.
   `hasPathScore_tiltPath`: for measurable `g` with `|g| ≤ C` and `∫ g dP = 0`, every `tiltPath`
   is a probability measure and the path has score `g` relative to `P` (van der Vaart, Example
-  25.15, pp. 363–364).
-- `exists_hasPathScore_of_mem_meanZeroL2`: every `g ∈ L²₀(P)` is the score of a path
-  `dP_t = c(t) k(t g) dP` with `k(x) = 2 / (1 + e^{-2x})` and `c(t)` the normalizing constant
-  (van der Vaart, Example 25.16, p. 364). Route: `0 < k < 2`, `k(0) = k'(0) = 1`, and `k'/k`
-  takes values in `(0, 2)`, so the remainder is dominated by a multiple of `g² dP`, and
-  dominated convergence applies.
+  25.16, p. 364). Route: `√(1 + t g) - 1 - t g/2` is bounded by a multiple of `t² C²`.
+- `exists_hasPathScore_of_mem_meanZeroL2`: every `g ∈ L²₀(P)` is the score, relative to `P`, of
+  a path of probability measures through `P`, each absolutely continuous with respect to `P`
+  (van der Vaart, Example 25.16, p. 364). Route: the path `dP_t = c(t) k(t g) dP` with
+  `k(x) = 2 / (1 + e^{-2x})` and `c(t)` the normalizing constant; `0 < k < 2`,
+  `k(0) = k'(0) = 1`, and `k'/k` takes values in `(0, 2)`, so the remainder is dominated by a
+  multiple of `g² dP`, and dominated convergence applies.
 - `hasPathScore_map`: if `Q` is a path on `Y` through `η` with score `b`, and `m : Y → X` is
   measurable, then `t ↦ (Q t).map m` has score `condExpOperator η m hm b`, relative to any
   σ-finite `ν'` dominating the image laws (van der Vaart, Lemma 25.34, p. 375). This is the
   information-loss lemma behind every missing-data tangent space.
 - Paths in a product: if `t ↦ Q₁ t` and `t ↦ Q₂ t` have scores `g₁`, `g₂`, then
-  `t ↦ (Q₁ t).prod (Q₂ t)` has score `g₁ ⊗ 1 + 1 ⊗ g₂`.
+  `t ↦ (Q₁ t).prod (Q₂ t)` has score `g₁ ⊗ 1 + 1 ⊗ g₂`. Route:
+  `√(q₁ₜ q₂ₜ) - √(q₁ q₂) = (√q₁ₜ - √q₁) √q₂ₜ + √q₁ (√q₂ₜ - √q₂)`, and the `L²` norm of a product
+  of functions of separate coordinates is the product of the norms.
 
 *Needs:* 2.1, 1.4; Mathlib `Measure.withDensity`,
 `hasDerivAt_integral_of_dominated_loc_of_deriv_le`.
@@ -399,6 +481,10 @@ Mathlib only.
 - `tiltPath`: `P` uniform on `[0, 1]`, `g x = 2x - 1`, `C = 1`: for `|t| < 1` the density
   `1 + t(2x - 1)` is positive and integrates to `1`; at `t = 1` the cut-off returns `P`, although
   `2x` is still a density; the score is unaffected, since only small `t` matter.
+- `tiltPath`: without the cut-off, `t = -3` in the same example gives `1 - 3(2x - 1) = 4 - 6x`,
+  negative for `x > 2/3`; `ENNReal.ofReal` clips it to a measure of mass
+  `∫₀^{2/3} (4 - 6x) dx = 4/3` (python), not a probability measure.
+- `tiltPath P 0 C t = P` for every `t` and `C`, the density being `1`.
 - `exists_hasPathScore_of_mem_meanZeroL2`: `k(0) = 1`, `k'(x) = 4e^{-2x}/(1 + e^{-2x})²` gives
   `k'(0) = 1`, and `k'/k = 2e^{-2x}/(1 + e^{-2x}) ∈ (0, 2)`.
 - `hasPathScore_map`: for `Q t = N(t, 1) ⊗ N(0, 1)` on `ℝ²` and `m (y₁, y₂) = y₁ + y₂`, the image
@@ -426,6 +512,14 @@ first and third lemmas) and 1.2 (multivariate central limit theorem).
 
 **Checks.**
 
+- `PathFamily`: the bounded tilts `tiltPath P g C`, with `g` ranging over bounded measurable
+  mean-zero functions, form a path family in the model of all probability measures, with
+  `ν = P` and scores `g` (2.2).
+- `PathFamily`: the single path `N(t, 1)` in the normal location model, with `ν` Lebesgue measure
+  and score `x`.
+- `PathFamily` asks for membership in the model only for small `t ≥ 0`: `N(t, 1)` is a path of
+  the model `{N(θ, 1) : θ ≥ 0}` through `N(0, 1)`, although `N(t, 1)` leaves the model for
+  `t < 0`; the reversed path `N(-t, 1)` is not.
 - `tendstoInProbabilityZero_logLikelihoodRatio_path`: for `N(t, 1)` the log-likelihood ratio at
   `t = 1/√n` is `n^{-1/2} Σ xᵢ - 1/2` exactly, with `‖g‖² = 1`: the remainder is `0`.
 - Joint convergence: for `N(t, 1)` and `φ x = x`, `n^{-1/2} Σ xᵢ ~ N(1, 1)` exactly under
@@ -439,17 +533,21 @@ Layer 1; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic as listed.
 
 ### 3.1 Influence functions and the canonical gradient
 
-- `HasPathwiseDerivative F value ψ'` (Conventions).
-- `IsInfluenceFunction F ψ' φ`: `ψ' (score i) = (⟪φ j, score i⟫)ⱼ` for every path; then this
-  identity holds on all of `tangentSpace P (range score)`, by continuity.
+- `HasPathwiseDerivative F value ψ'` (Conventions; van der Vaart, §25.3, p. 363).
+- `IsInfluenceFunction F ψ' φ`: `ψ' (score i) = (⟪φ j, score i⟫)ⱼ` for every path.
+- If `φ` is an influence function, the identity `ψ' h = (⟪φ j, h⟫)ⱼ` holds on all of
+  `tangentSpace P (range score)`, by linearity and continuity.
 - `efficientInfluence F ψ' j`: the Riesz representer of the `j`-th coordinate of `ψ'`,
   projected onto the tangent space. `efficientCovariance F ψ'` is its Gram matrix.
 - `isInfluenceFunction_iff_starProjection`: `φ` is an influence function iff each `φ j` projects
-  onto `efficientInfluence F ψ' j`. In particular the efficient influence function is the unique
-  influence function in the tangent space (the canonical gradient), and it is an influence
-  function.
+  onto `efficientInfluence F ψ' j` (van der Vaart, §25.3, p. 363). Route: with `r_j` the Riesz
+  representer, `φ` is an influence function iff `φ j - r_j` is orthogonal to every score.
+- Consequently the efficient influence function is an influence function, and it is the unique
+  influence function in the tangent space (the canonical gradient).
 - `norm_sq_eq_efficientInfluence_add`: for every influence function,
-  `‖φ j‖² = ‖φ̃ j‖² + ‖φ j - φ̃ j‖²`, and `Pφφᵀ - Pφ̃φ̃ᵀ` is positive semidefinite.
+  `‖φ j‖² = ‖φ̃ j‖² + ‖φ j - φ̃ j‖²`; and `posSemidef_gram_sub_efficientCovariance`:
+  `Pφφᵀ - Pφ̃φ̃ᵀ` is positive semidefinite, being the Gram matrix of `φ - φ̃`, which is orthogonal
+  to the tangent space.
 - `isLUB_cramerRao_efficientInfluence`: for `k = 1` and a tangent set with a nonzero score,
   `‖φ̃‖²` is the least upper bound of `⟪φ̃, g⟫²/‖g‖²` over nonzero `g` in the tangent space, the
   Cramér–Rao bounds of the one-dimensional submodels (van der Vaart, Lemma 25.19, p. 365). Without
@@ -457,42 +555,64 @@ Layer 1; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic as listed.
 
 *Needs:* Layers 1–2; Mathlib `InnerProductSpace.toDual`.
 
-**Checks.**
+**Checks.** Two families serve: the bounded tilts of a two-point law `P = (1 - p, p)` on
+`{0, 1}`, whose tangent space is all of `L²₀`, spanned by `x - p`, with the mean `ψ(P) = p`; and
+the single path `N(t, 1)` with score `x` and `value t = t`.
 
-- `isInfluenceFunction_iff_starProjection`: for the bounded tilts of a two-point law
-  `P = (1 - p, p)` on `{0, 1}`, the tangent space is all of `L²₀`, spanned by `x - p`, and the
-  mean `ψ(P) = p` has `ψ'(g) = ⟪x, g⟫`; `x` and `x - p` are influence functions, and only
-  `x - p` is in the tangent space.
-- `norm_sq_eq_efficientInfluence_add`: in that example `‖x‖² = p` and `‖x - p‖² = p(1 - p)`, and
-  `p = p(1 - p) + p²`, the last term being `‖p‖²`.
+- `HasPathwiseDerivative`: the mean along the tilt by `g` is `p + t ⟪x, g⟫`, so
+  `ψ' g = ⟪x, g⟫` is a pathwise derivative.
+- `HasPathwiseDerivative`: along `N(t, 1)`, `value t = t` has derivative `1 = ⟪x, x⟫`, so
+  `ψ' h = ⟪x, h⟫` is a pathwise derivative.
+- `HasPathwiseDerivative` is one-sided: along `N(|t|, 1)` with score `x`, `value t = |t|` has
+  right derivative `1 = ⟪x, x⟫` and qualifies, although it has no two-sided derivative at `0`.
+- `IsInfluenceFunction`: in the two-point family, `x` and `x - p` are influence functions of
+  `ψ' g = ⟪x, g⟫`, and only `x - p` is in the tangent space.
+- `IsInfluenceFunction`: for `N(t, 1)`, `x + c` is an influence function for every constant `c`
+  (`⟪x + c, x⟫ = 1`), while `2x` is not (`⟪2x, x⟫ = 2 ≠ 1`).
+- `efficientInfluence`: `x - p` in the two-point family, and `x` for `N(t, 1)`.
+- `efficientInfluence` depends on `ψ'` only through the tangent space: for `N(t, 1)` with
+  `ψ' h = ⟪x + x², h⟫`, the Riesz representer is `x + x²`, an influence function of variance
+  `E(X + X²)² = 4` (python), and its projection onto the span of `x` is `x`, since
+  `⟪x + x², x⟫ = 1`.
+- `efficientCovariance`: `p(1 - p)` in the two-point family, and `1` for `N(t, 1)`; the
+  unprojected representer `x + x²` would give `4`.
+- `norm_sq_eq_efficientInfluence_add`: in the two-point family `‖x‖² = p` and
+  `‖x - p‖² = p(1 - p)`, and `p = p(1 - p) + p²`, the last term being `‖p‖²`.
 
 ### 3.2 Two calculus rules
 
 - **Chain rule.** If `ψ'` is a pathwise derivative of `value` and `h : ℝᵏ → ℝᵐ` is
   differentiable at the common value `θ = value i 0` with derivative `Dh`, then `Dh ∘ ψ'` is a
-  pathwise derivative of `h ∘ value`, with efficient influence function `Dh φ̃`.
+  pathwise derivative of `h ∘ value`, with efficient influence function `Dh φ̃`
+  (Bickel–Klaassen–Ritov–Wellner, §3.3, Corollary 2, p. 63, for continuously differentiable `h`).
+  Route: the chain rule for one-sided derivatives along each path, and linearity of the
+  projection.
 - **Score operators.** For a model parametrized by a Hilbert space direction `b ∈ H` with score
   operator `A : H →L L²(P)`, a parameter with derivative `b ↦ ⟪χ, b⟫_H` is pathwise
   differentiable relative to `range A` iff `χ ∈ range A†`, and then the efficient influence
   function is the `ψ̃` with `A† ψ̃ = χ` in `closure (range A)`; if `χ = A† A b₀` then `ψ̃ = A b₀`
   (van der Vaart, Theorem 25.31, p. 373). With `A† A` invertible this is
-  `ψ̃ = A (A† A)⁻¹ χ`, by 1.4.
+  `ψ̃ = A (A† A)⁻¹ χ`, by 1.4. Route: a continuous `ψ'` on `L²(P)` is `⟪r, ·⟫`, and
+  `⟪r, A b⟫ = ⟪A† r, b⟫`; uniqueness holds because `closure (range A) ∩ ker A† = 0`.
 
 *Needs:* 3.1, 1.4.
 
 ### 3.3 The mean, the quantile and the median model
 
-- `hasDerivAt_integral_tiltPath`: for bounded measurable `f`, the mean `P f` along bounded tilts
-  has derivative `⟪f - P f, g⟫`, so the canonical gradient in the nonparametric model is
-  `f - P f` (van der Vaart, Example 25.24, p. 368). For `f ∈ L²(P)` the same holds along all
-  bounded tilts, since `∫ f (1 + t g) dP = P f + t ⟪f, g⟫`.
+- `hasDerivAt_integral_tiltPath`: for `f ∈ L²(P)` and a bounded measurable mean-zero `g`, the
+  mean `∫ f dP_t` along the tilt by `g` has derivative `⟪f - P f, g⟫` at `0` (van der Vaart,
+  Example 25.24, p. 368). Route: `∫ f (1 + t g) dP = P f + t ⟪f, g⟫` for `|t| C < 1`, and
+  `⟪P f, g⟫ = 0`.
+- Consequently the canonical gradient of `P ↦ P f` in the nonparametric model, relative to the
+  bounded tilts, is `f - P f`: the bounded mean-zero functions are dense in `L²₀(P)` (1.1).
 - `hasDerivAt_quantile_tiltPath`: if `P` has a density `f` continuous and positive at
   `q = P.quantile p`, `0 < p < 1`, then along bounded tilts the quantile has derivative
-  `∫ (p - 1{x ≤ q}) g dP / f(q)`; the canonical gradient is `(p - 1{x ≤ q})/f(q)`, with variance
-  `p(1 - p)/f(q)²`. Route: the tilted distribution function is
+  `∫ (p - 1{x ≤ q}) g dP / f(q)`. Route: the tilted distribution function is
   `F_t(x) = F(x) + t ∫_{-∞}^x g dP`, strictly increasing near `q` because `f ≥ f(q)/2` near `q`
   and `1 + t g ≥ 1 - |t| C`, so `F_t(q_t) = p` determines `q_t` (Tau Ceti
   `quantile_eq_of_le_cdf_iff`), and `(q_t - q) f(q) (1 + o(1)) = -t ∫_{-∞}^{q_t} g dP`.
+- Consequently the canonical gradient of the quantile relative to the bounded tilts is
+  `(p - 1{x ≤ q})/f(q)`, with variance `p(1 - p)/f(q)²`.
 - **The median model.** In the model of laws on `ℝ` with a density that is continuous on an open
   neighbourhood of its median `m` and positive at `m`, the median is pathwise differentiable
   relative to the bounded continuous tilts, with efficient influence function
@@ -517,7 +637,7 @@ Layer 1; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic as listed.
   location information `1` of the normal family, as it must be, since the median model contains
   the normal location model.
 - `hasDerivAt_integral_tiltPath`: for `f x = x²` under `N(0, 1)` the bound is
-  `Var(X²) = 2`.
+  `Var(X²) = 2`; `f` is unbounded, and only `f ∈ L²(P)` is used.
 
 ### 3.4 Semiparametric models: the efficient influence function of `θ`
 
@@ -525,39 +645,46 @@ Layer 1; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic as listed.
   `gᵢ ∈ N` and move the parameter to `θ + t aᵢ`, let the scores span the same closed subspace as
   `ℓ̇₁, …, ℓ̇ₖ` and `N`, and let `Ĩ` be positive definite. Then the parameter is pathwise
   differentiable, with efficient influence function `Ĩ⁻¹ ℓ̃` (van der Vaart, Lemma 25.25,
-  p. 369). Route: `Π_{N^⊥}` of a score is `Σ aᵢⱼ ℓ̃ⱼ`, and positive definiteness of `Ĩ`
-  recovers `aᵢ` from it; the derivative `h ↦ Ĩ⁻¹ ⟪ℓ̃, h⟫` is continuous.
+  p. 369). Route: `⟪ℓ̃ⱼ, aᵢᵀ ℓ̇ + gᵢ⟫ = (Ĩ aᵢ)ⱼ`, since `ℓ̃ⱼ ⊥ N` and `⟪ℓ̃ⱼ, ℓ̇ₗ⟫ = Ĩⱼₗ`, so
+  `h ↦ Ĩ⁻¹ ⟪ℓ̃, h⟫` is a continuous pathwise derivative; its Riesz representer `Ĩ⁻¹ ℓ̃` already
+  lies in the tangent space.
 - **Symmetric location** (van der Vaart, Example 25.27, p. 370): in the model `η(x - θ)` with
-  `η` symmetric, absolutely continuous, of finite Fisher information, the nuisance scores are
-  even functions of `x - θ` and the location score `-(η'/η)(x - θ)` is odd, so they are
-  orthogonal: the efficient score is the ordinary score and `Ĩ = I_η`. Route: reflection
-  `x ↦ 2θ - x` preserves `locationLaw η θ`, so even and odd functions are orthogonal; the
-  nuisance paths are bounded even tilts.
-- **Partially linear regression.** Let `(D, X, Y)` with `D ∈ ℝᵈ` satisfy
-  `Y = Dᵀβ + g(X) + ε`, `E[ε | D, X] = 0`, and let `ε` have, given `(D, X)`, a conditional
-  density `h(e | D, X)` absolutely continuous in `e` with `ρ = -∂ₑ log h` and
-  `E[‖D‖² ρ²] < ∞`, `E ρ² < ∞`, and homoscedastic `E[ε² | D, X] = σ² ∈ (0, ∞)`. In the model that
-  imposes only the conditional mean restriction, the nuisance scores are
-  `{a(D, X) : E a = 0}`, `{b : E[b | D, X] = 0, E[ε b | D, X] = 0}` and `{k(X) ρ}` (changes of the
-  law of `(D, X)`, of the conditional law of `ε`, and of `g`), and the score for `β` is `D ρ`.
-  Then the efficient score is `ℓ̃ = ε V/σ²` with `V = D - E[D | X]`, `Ĩ = Q/σ²` with
-  `Q = E[V Vᵀ]`, and for `Q` positive definite the efficient influence function is `Q⁻¹ V ε` with
-  covariance `σ² Q⁻¹` (Bickel–Klaassen–Ritov–Wellner, Example 5, pp. 107–108, partial splines;
-  van der Vaart, §25.11.3, p. 415). Route, exact: `D ρ = V ρ + E[D | X] ρ` with the second term a
-  `k(X) ρ` score; `ρ = ε/σ² + r` with `E[r | D, X] = 0` and `E[ε r | D, X] = 1 - 1 = 0`, using
-  `E[ε ρ | D, X] = 1` (integration by parts) and homoscedasticity, so `V r` is a `b` score; and
-  `ε V/σ²` is orthogonal to all three sets, the last because `E[V | X] = 0`. The paths are bounded
-  tilts for `a` and `b` (a tilt by `b` keeps `E[ε | D, X] = 0` because `E[ε b | D, X] = 0`) and
-  conditional location shifts of `ε` by `t k(X)` and `t aᵀD`, whose QMD is the location-family QMD
-  of 2.1 applied conditionally on `(D, X)` and integrated by dominated convergence, with
-  `E[‖D‖² ρ²] < ∞` the dominating bound.
+  `η` symmetric, absolutely continuous, of finite Fisher information, the location path has
+  score `-(η'/η)(x - θ)` (`hasPathScore_location`, 2.1), which is odd in `x - θ`, and the
+  nuisance scores are even functions of `x - θ`, so they are orthogonal: the efficient score is
+  the ordinary score and `Ĩ = I_η`. Route: reflection `x ↦ 2θ - x` preserves `locationLaw η θ`,
+  so even and odd functions are orthogonal. The nuisance paths are the tilts of `η` by bounded
+  even `g` that are continuously differentiable with bounded derivative: `(1 + t g) η` is again
+  symmetric and absolutely continuous, with Fisher information at most
+  `2 ∫ (1 + t g) η'²/η + 2 t² ∫ g'² η/(1 + t g) < ∞`, so the path stays in the model; a tilt by
+  a discontinuous `g` would leave it.
+- **Partially linear regression.** Let `(D, X, Y)` with `D ∈ ℝᵈ`, `E ‖D‖² < ∞`, satisfy
+  `Y = Dᵀβ + g(X) + ε` with `ε ~ N(0, σ²)`, `σ² > 0`, independent of `(D, X)`, and `g` ranging
+  over the measurable functions with `E g(X)² < ∞`. The nuisance scores are the mean-zero
+  `a(D, X)` (changes of the law of `(D, X)`), `k(X) ε/σ²` (changes of `g`), and, when `σ²` is
+  unknown, `ε² - σ²`; the score for `β` is `D ε/σ²`. Then the efficient score is
+  `ℓ̃ = ε V/σ²` with `V = D - E[D | X]`, `Ĩ = Q/σ²` with `Q = E[V Vᵀ]`, and for `Q` positive
+  definite the efficient influence function is `Q⁻¹ V ε`, with covariance `σ² Q⁻¹`
+  (Bickel–Klaassen–Ritov–Wellner, §4.3, Example 5, pp. 107–108, with the efficient score (18),
+  p. 110, for known `σ` and known law of `(D, X)`; van der Vaart, §25.11.3, pp. 415 and 418, for
+  `σ = 1`). Route, exact: `D ε/σ² = ε V/σ² + E[D | X] ε/σ²`, and the second term is in the closure
+  of the scores `k(X) ε/σ²`, since `E ‖E[D | X]‖² ≤ E ‖D‖²`; `ε V/σ²` is orthogonal to `a(D, X)`
+  because `E[ε | D, X] = 0`, to `k(X) ε` because `E[ε² V k(X)] = σ² E[k(X) E[V | X]] = 0`, and to
+  `ε² - σ²` because `E[ε³] = E[ε] = 0`; by independence `E[ε² V Vᵀ]/σ⁴ = Q/σ²`. The same
+  efficient score results when `σ²` or the law of `(D, X)` is known, since the corresponding
+  nuisance scores are orthogonal to it. The paths are bounded tilts of the law of `(D, X)`, the
+  shift `σ² ↦ σ² (1 + t)`, and the shifts `g + t k` with bounded `k` and `β + t a`, whose path
+  scores come from `hasPathScore_location` (2.1) for the normal density applied conditionally on
+  `(D, X)`, integrated by dominated convergence with the Hellinger bound
+  `∫ (√φ(e - u) - √φ(e))² de = 2 (1 - e^{-u²/(8σ²)}) ≤ u²/(4σ²)` for the `N(0, σ²)` density `φ`
+  and `E ‖D‖² < ∞`.
 
-*Needs:* 3.1, 1.3, 2.2.
+*Needs:* 3.1, 1.3, 2.1–2.2.
 
 **Checks.**
 
 - Symmetric location: for the logistic density `η = e^{-x}/(1 + e^{-x})²`, `η'/η = 1 - 2F` with
-  `F` the logistic distribution function, and `I_η = 1/3` (numerically `0.333333`); for `N(0, 1)`,
+  `F` the logistic distribution function, and `I_η = 1/3` (`0.333333`, python); for `N(0, 1)`,
   `I_η = 1`.
 - Partially linear: with `D = X + U`, `X, U` independent `N(0, 1)`, `V = U`, `Q = 1`, and
   `Ĩ = 1/σ²`, while the information with `g` known is `E[D²]/σ² = 2/σ²`: the price of the unknown
@@ -567,9 +694,11 @@ Layer 1; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic as listed.
 ### 3.5 Least favourable submodels
 
 - `efficientInformation_le_norm_sq_add`: among the scores `ℓ + g` with `g` in the nuisance
-  tangent space, `‖ℓ + g‖²` is minimal exactly at `g = -Π_N ℓ`, where it equals `Ĩ` (the
-  one-dimensional case; the matrix case is the same in the Loewner order). A submodel with score
-  `ℓ̃` is least favourable (van der Vaart, §25.4, p. 369).
+  tangent space, `‖ℓ + g‖² ≥ ‖ℓ̃‖² = Ĩ`, with equality exactly when `ℓ + g = ℓ̃`, that is,
+  `g = -Π_N ℓ` (the one-dimensional case). A submodel with score `ℓ̃` is least favourable (van
+  der Vaart, §25.3, p. 362, for the notion, and §25.5.1, p. 374, for the least favourable
+  direction). Route: `ℓ + g = ℓ̃ + (Π_N ℓ + g)` with the two terms orthogonal.
+- The matrix case holds in the Loewner order, by the same orthogonal decomposition.
 
 *Needs:* 1.3.
 
@@ -583,23 +712,40 @@ Layers 1–2; Tau Ceti quantiles.
 
 - `IsRegularAlong F value T L`: for every path, `√n (Tₙ - value i 0)` converges in law to `L`
   under `P^n`, and `√n (Tₙ - value i (1/√n))` converges in law to `L` under
-  `(path i (1/√n))^n`. The limit law is the same for every path and agrees with the null limit,
-  as in Hájek's local regularity, where the parameter sequences `θₙ` with `√n |θₙ - θ|` bounded
-  include `θₙ = θ` (Bickel–Klaassen–Ritov–Wellner, §2.2, Definition 7, p. 21). Without the null
-  clause the definition is too weak: for the single path `N(t, 1)`, `value t = t` and `Tₙ = 0`,
-  the alternatives alone give the limit `δ_{-1}`; `Tₙ` is asymptotically linear in `φ = 0`, but
-  `ψ'(g) = 1 ≠ 0 = ⟪φ, g⟫`, so `φ` is not an influence function. The null limit `δ_0` rules
-  this out.
+  `(path i (1/√n))^n` (van der Vaart, §25.3, p. 365). The limit law is the same for every path
+  and agrees with the null limit, as in Hájek's local regularity, where the parameter sequences
+  `θₙ` with `√n |θₙ - θ|` bounded include `θₙ = θ` (Bickel–Klaassen–Ritov–Wellner, §2.2,
+  Definition 7, p. 21).
 - `IsAsymptoticallyLinear P T θ φ` (Conventions).
 
 *Needs:* Layer 2; Mathlib `TendstoInDistribution`.
+
+**Checks.**
+
+- `IsRegularAlong`: the sample mean in the normal location model, along the path `N(t, 1)` with
+  `value t = t`, is regular with limit `N(0, 1)`: `√n (x̄ - 1/√n) ~ N(0, 1)` exactly under
+  `N(1/√n, 1)^n`.
+- `IsRegularAlong`: Hodges' estimator `Tₙ = X̄ 1{|X̄| ≥ n^{-1/4}}` at `θ = 0` is not regular:
+  under `N(h/√n, 1)^n`, `|X̄| < n^{-1/4}` with probability tending to one, so
+  `√n (Tₙ - h/√n) → -h`, a limit depending on `h`, while the null limit is `δ_0`.
+- `IsRegularAlong` needs its null clause: for the single path `N(t, 1)`, `value t = t` and
+  `Tₙ = 0`, the alternatives alone give the limit `δ_{-1}` and would be regular; `Tₙ` is
+  asymptotically linear in `φ = 0`, but `ψ'(g) = 1 ≠ 0 = ⟪φ, g⟫`, so `φ` is not an influence
+  function. The null limit `δ_0` excludes it.
+- `IsAsymptoticallyLinear`: `Tₙ = x̄` under a law with mean `θ` and finite variance is
+  asymptotically linear in `x - θ`, with remainder `0`; `Tₙ = x̄ + 1/n` is as well, with
+  remainder `n^{-1/2}`.
+- `IsAsymptoticallyLinear`: `Tₙ = x̄ + n^{-1/2}` is not asymptotically linear in `x - θ`: the
+  remainder is `1` for every `n ≥ 1`.
+- `IsAsymptoticallyLinear`: Hodges' estimator at `θ = 0` is asymptotically linear in `φ = 0`,
+  since `√n Tₙ = 0` with probability tending to one; it is not regular, so 4.2 does not apply.
 
 ### 4.2 Regular asymptotically linear estimators
 
 - `isInfluenceFunction_of_isRegularAlong`: if `T` is regular along `F`, asymptotically linear at
   `P` in `φ ∈ L²₀(P)ᵏ`, and the parameter has pathwise derivative `ψ'`, then `φ` is an influence
-  function of `ψ'` (Bickel–Klaassen–Ritov–Wellner, §3.3, Proposition 1, p. 65). Route: under
-  `P^n` the central limit theorem gives `√n (Tₙ - θ) → N(0, Pφφᵀ)`, so the null clause of
+  function of `ψ'` (Bickel–Klaassen–Ritov–Wellner, §3.3, Proposition 1, part A, p. 65). Route:
+  under `P^n` the central limit theorem gives `√n (Tₙ - θ) → N(0, Pφφᵀ)`, so the null clause of
   regularity makes `L = N(0, Pφφᵀ)`; by 2.3, `√n (Tₙ - θ) → N(⟪φ, g⟫, Pφφᵀ)` under the path, and
   `√n (value (1/√n) - θ) → ψ'(g)`, so the alternative clause makes `N(⟪φ, g⟫ - ψ'(g), Pφφᵀ) = L`,
   and a probability measure on `ℝᵏ` equal to a translate of itself by `a` has `a = 0`.
@@ -615,30 +761,38 @@ Layers 1–2; Tau Ceti quantiles.
   score), the parameter be pathwise differentiable with common value at `t = 0`, and `T`
   regular with limit `L`. Then
   `L = N(0, Pφ̃φ̃ᵀ) * M` for a probability measure `M` (van der Vaart, Theorem 25.20, p. 366;
-  Bickel–Klaassen–Ritov–Wellner, §3.3, Theorem 2, p. 63; Kosorok, Theorem 18.3).
+  Bickel–Klaassen–Ritov–Wellner, §3.3, Theorem 2, p. 63; Kosorok, Theorem 18.3, p. 338).
 - `lintegral_gaussian_le_iSup_liminf`: under the same tangent-set hypothesis, for a loss `ℓ ≥ 0`
-  that is symmetric with closed convex sublevel sets and an estimator sequence with
-  `√n (Tₙ - θ)` bounded in probability under `P^n`,
+  that is symmetric with closed convex sublevel sets and every measurable estimator sequence,
+  with no tightness hypothesis,
   `∫⁻ ℓ dN(0, Pφ̃φ̃ᵀ) ≤ sup_I liminf_n max_{i ∈ I} E_{path i (1/√n)} ℓ(√n (Tₙ - value i (1/√n)))`,
-  the supremum over finite sets of paths (van der Vaart, Theorem 25.21, p. 366).
+  the supremum over finite sets of paths (van der Vaart, Theorem 25.21, p. 366, whose subconvex
+  losses are these).
 - Route for both (van der Vaart, proof on p. 366): fix an orthonormal family `g₁, …, g_m` in the
   tangent set, choose a path for each `hᵀg`, `h ∈ ℝᵐ`; by 2.3 the experiments
   `(path_{hᵀg}(1/√n)^n : h ∈ ℝᵐ)` are locally asymptotically normal at each fixed `h` with
-  information the identity; the representation theorem, Proposition 8.4 and Proposition 8.6 of
-  MathematicalStatisticsAsymptotic (7.4, 7.5) give the bounds with `A Aᵀ` in place of `Pφ̃φ̃ᵀ`,
-  `A = (⟪φ̃ⱼ, g_l⟫)`; since `φ̃` lies in the tangent space, `A Aᵀ → Pφ̃φ̃ᵀ` along an increasing
-  orthonormal family, and a Gaussian factor `N(0, Σ₁)` with `Σ₁ ≤ Σ₂` splits off `N(0, Σ₂)`.
+  information the identity and central sequence `n^{-1/2} Σ g(xᵢ)`, relative to the path chosen
+  for `h = 0`, and `√n (value_{hᵀg}(1/√n) - θ) → A h` with `A = (⟪φ̃ⱼ, g_l⟫)`. The convolution
+  theorem and the local asymptotic minimax theorem of MathematicalStatisticsAsymptotic (7.5,
+  van der Vaart, Theorem 8.8; 7.6, van der Vaart, Theorem 8.11, which needs no tightness) give
+  the two bounds with `A Aᵀ` in place of `Pφ̃φ̃ᵀ`. Since `φ̃` lies in the tangent space,
+  `A Aᵀ → Pφ̃φ̃ᵀ` along an increasing orthonormal family. For the convolution, the factors `M_A`
+  have characteristic functions `φ_L(u) e^{uᵀ A Aᵀ u/2} → φ_L(u) e^{uᵀ Pφ̃φ̃ᵀ u/2}`, continuous at
+  `0`, so Lévy's continuity theorem gives `M`. For the minimax bound,
+  `N(0, A Aᵀ) → N(0, Pφ̃φ̃ᵀ)` weakly and `ℓ` is lower semicontinuous and nonnegative, so the
+  portmanteau theorem gives `∫ ℓ dN(0, Pφ̃φ̃ᵀ) ≤ liminf ∫ ℓ dN(0, A Aᵀ)`.
 
-*Needs:* 4.1, 3.1, 2.3; MathematicalStatisticsAsymptotic 7.4 (representation theorem) and 7.5
-(Propositions 8.4 and 8.6, Anderson's lemma); Mathlib `Measure.conv`, `multivariateGaussian`.
+*Needs:* 4.1, 3.1, 2.3; MathematicalStatisticsAsymptotic 7.3 (local asymptotic normality),
+7.5 (convolution theorem) and 7.6 (local asymptotic minimax theorem); Mathlib `Measure.conv`,
+`multivariateGaussian`.
 
 **Checks.**
 
 - `exists_conv_of_isRegularAlong`: the sample median under `N(θ, 1)` is regular with limit
   `N(0, π/2) = N(0, 1) * N(0, π/2 - 1)`.
-- `IsRegularAlong`: Hodges' estimator `Tₙ = X̄ 1{|X̄| ≥ n^{-1/4}}` at `θ = 0` is not regular:
-  under `N(h/√n, 1)^n`, `|X̄| < n^{-1/4}` with probability tending to one, so
-  `√n (Tₙ - h/√n) → -h`, a limit depending on `h`, while the null limit is `δ_0`.
+- `lintegral_gaussian_le_iSup_liminf` without tightness: in the normal location model the
+  estimator `Tₙ = n` is not `√n`-tight; for squared error its local risks diverge, and the bound
+  holds.
 
 ### 4.4 Efficiency
 
@@ -646,33 +800,40 @@ Layers 1–2; Tau Ceti quantiles.
   with limit `N(0, Pφ̃φ̃ᵀ)` iff it is asymptotically linear in `φ̃` (van der Vaart, (25.22) and
   Lemma 25.23, p. 367; Kosorok, Theorem 18.7, p. 339). "If" is 2.3 with Le Cam's third lemma.
   "Only if" follows van der Vaart's proof: the oracle `Sₙ = θ + n⁻¹ Σ φ̃(xᵢ)` is efficient, the
-  matching randomized estimators `S`, `T` in the limit experiment have equal projections onto
-  the observation, and their covariances force `S = T`.
+  matching randomized estimators `S`, `T` in the limit experiment (the representation theorem,
+  MathematicalStatisticsAsymptotic 7.4) have equal projections onto the observation, and their
+  covariances force `S = T`.
 
-*Needs:* 4.3, 2.3.
+*Needs:* 4.3, 2.3; MathematicalStatisticsAsymptotic 7.2 and 7.4.
 
 ### 4.5 The semiparametric convolution bound
 
 - `exists_conv_semiparametric`: in the setting of 3.4 with a linear tangent set, the limit law of
-  every estimator sequence of `θ` regular along the paths is `N(0, Ĩ⁻¹) * M`; and a sequence is
-  regular with limit `N(0, Ĩ⁻¹)` iff
-  `√n (Tₙ - θ) = n^{-1/2} Σ Ĩ⁻¹ ℓ̃(xᵢ) + o_P(1)`. This is 4.3 and 4.4 with 3.4, since
-  `P (Ĩ⁻¹ ℓ̃)(Ĩ⁻¹ ℓ̃)ᵀ = Ĩ⁻¹`. For `N = ∅` it is the parametric convolution theorem along lines.
+  every estimator sequence of `θ` regular along the paths is `N(0, Ĩ⁻¹) * M` for a probability
+  measure `M`. This is 4.3 with 3.4, since `P (Ĩ⁻¹ ℓ̃)(Ĩ⁻¹ ℓ̃)ᵀ = Ĩ⁻¹ Ĩ Ĩ⁻¹ = Ĩ⁻¹`.
+- `isRegularAlong_gaussian_iff_semiparametric`: in the same setting, a measurable sequence is
+  regular with limit `N(0, Ĩ⁻¹)` iff `√n (Tₙ - θ) = n^{-1/2} Σ Ĩ⁻¹ ℓ̃(xᵢ) + o_P(1)`. This is 4.4
+  with 3.4.
+- For `N = ∅` these are the parametric convolution theorem and the characterization of efficient
+  estimators along lines.
 
 *Needs:* 4.3–4.4, 3.4.
 
 ### Dependencies
 
-Layers 2–3; MathematicalStatisticsAsymptotic 7.4–7.5 (limit experiments).
+Layers 2–3; MathematicalStatisticsAsymptotic 7.2–7.6 (local asymptotic normality and limit
+experiments).
 
 ## Layer 5: sample splitting and efficient estimation
 
 ### 5.1 Sample splitting and the cross-fitting lemma
 
 - `SampleSplit n K`: a labelling `fold : Fin n → Fin K`; `SampleSplit.training s k` is the subtype
-  of indices outside fold `k`. A split is data independent; restricting a sample `x : Fin n → O`
-  to `s.training k` is a measurable map, and under `Measure.pi` the training sample of fold `k` is
-  independent of the observations in fold `k`.
+  of indices outside fold `k`. A split is data independent.
+- `indepFun_restrict_training`: restricting a sample `x : Fin n → O` to `s.training k` is a
+  measurable map, and under `Measure.pi` the training sample of fold `k` is independent of the
+  observations in fold `k`. Route: the two restrictions use disjoint sets of coordinates
+  (Mathlib `iIndepFun` of the coordinates under `Measure.pi`).
 - `crossFittedAverage s fit φ o = n⁻¹ Σᵢ φ (fit (fold i) (o restricted to training (fold i))) (oᵢ)`,
   with `fit k` a nuisance estimator on the training sample of fold `k` and `φ h` an estimating
   function at nuisance `h`.
@@ -693,9 +854,18 @@ Layers 2–3; MathematicalStatisticsAsymptotic 7.4–7.5 (limit experiments).
 
 - `SampleSplit`: `n = 5`, `K = 2`, folds `(0, 0, 0, 1, 1)`: the training sets have `2` and `3`
   elements.
-- `crossFittedAverage_asymptotically_linear`: with a single fold, `K = 1`, the training sample is
-  empty, `fit` is a constant nuisance, and the lemma reduces to the hypotheses: bias
-  `o(n^{-1/2})` and an `L²` limit.
+- `SampleSplit` (negative control): in the same split `s.training 0` is `{3, 4}`, the indices
+  outside fold `0`, not the fold itself `{0, 1, 2}`.
+- `SampleSplit`: with `K = 1` every index is in fold `0` and `s.training 0` is empty.
+- `crossFittedAverage`: `n = 2`, folds `(0, 1)`, `fit k p` the single training value and
+  `φ h o = o - h`: the average is `((o₀ - o₁) + (o₁ - o₀))/2 = 0`.
+- `crossFittedAverage` (negative control): same split, `o = (0, 2)` and `φ h o = (o - h)²`: each
+  observation is scored against the other, and the average is `4`, while the in-sample plug-in
+  with `h = ō = 1` gives `1`.
+- `crossFittedAverage`: with `K = 1` the training sample is empty, `fit` is a constant nuisance
+  `h`, and the average is the ordinary mean `n⁻¹ Σ φ h (oᵢ)`; for `n = 0` it is `0`.
+- `crossFittedAverage_asymptotically_linear`: with a single fold, `K = 1`, the lemma reduces to
+  its hypotheses: bias `o(n^{-1/2})` and an `L²` limit for a deterministic nuisance.
 
 ### 5.2 The one-step theorem with data splitting
 
@@ -704,20 +874,24 @@ Let `{P_{θ,G} : θ ∈ Θ ⊆ ℝᵏ open, G ∈ 𝒢}` be a model and `ψ(x; �
 sequence `θₙ` with `√n |θₙ - θ|` bounded:
 - (contiguity) `P^n_{θₙ,G}` and `P^n_{θ,G}` are mutually contiguous;
 - (smoothness)
-  `√n (θₙ - θ) + n^{-1/2} Σ [ψ(Xᵢ; θₙ, G) - ψ(Xᵢ; θ, G)] → 0` in `P^n_{θₙ,G}`-probability;
+  `√n (θₙ - θ) + n^{-1/2} Σ [ψ(Xᵢ; θₙ, G) - ψ(Xᵢ; θ, G)] → 0` in `P^n_{θ,G}`-probability;
 - (preliminary estimator) a `√n`-consistent estimator `θ̃ₙ` exists;
-- (influence function estimator) estimators `ψ̂ₘ(·; θ; X₁, …, Xₘ)` exist with
-  `√m ∫ ψ̂ₘ(x; θₘ) dP_{θₘ,G}(x) → 0` and `∫ ‖ψ̂ₘ(·; θₘ) - ψ(·; θₘ, G)‖² dP_{θₘ,G} → 0` in
-  `P^m_{θₘ,G}`-probability.
+- (influence function estimator) estimators `ψ̂ₘ(·; θ; X₁, …, Xₘ)`, jointly measurable in
+  `(x, θ, X₁, …, Xₘ)`, exist with `√m ∫ ψ̂ₘ(x; θₘ) dP_{θₘ,G}(x) → 0` and
+  `∫ ‖ψ̂ₘ(·; θₘ) - ψ(·; θₘ, G)‖² dP_{θₘ,G} → 0` in `P^m_{θₘ,G}`-probability.
 
-Then the estimator built from four consecutive blocks of the sample (two discretized preliminary
-estimators on the first and third, two influence-function estimators on the second and fourth,
-each applied to blocks disjoint from those it was computed on) satisfies
+Then the estimator built from four consecutive blocks of the sample, of sizes proportional to
+`n` (two preliminary estimators on the first and third, two influence-function estimators on the
+second and fourth, each applied to blocks disjoint from those it was computed on) satisfies
 `√n (θ̂ₙ - θₙ - n⁻¹ Σ ψ(Xᵢ; θₙ, G)) → 0` in `P^n_{θₙ,G}`-probability
 (Bickel–Klaassen–Ritov–Wellner, §7.8, Theorem 1, p. 395, conditions (i)–(vi), with the estimator
-(22), p. 396, due to Klaassen). The discretization is to the grid `n^{-1/2} ℤᵏ`, so that the
-preliminary estimator takes, with probability close to one, one of finitely many values near
-`θ`, at each of which the conditions apply to a deterministic sequence.
+(22), p. 396, due to Klaassen). Route, as in the source: each preliminary estimator is
+independent of the observations and of the influence-function estimator it is combined with, so
+conditionally on it the conditions apply at a deterministic point. A remainder that tends to `0`
+in probability along every deterministic sequence `θ + O(n^{-1/2})` does so uniformly over
+`|θₙ - θ| ≤ M n^{-1/2}`, and Fubini, which needs the joint measurability above, then handles the
+random point. Van der Vaart's version of the one-step theorem discretizes the preliminary
+estimator to a grid of mesh `n^{-1/2}` instead (van der Vaart, Theorem 25.57, p. 393).
 
 With `ψ = Ĩ⁻¹ ℓ̃` the efficient influence function this gives an estimator asymptotically linear
 in `ψ`, hence efficient by 4.4 (Bickel–Klaassen–Ritov–Wellner, §7.8, Corollary 1, p. 398). The
@@ -732,22 +906,26 @@ verified in each application.
   even; `η'` measurable, odd and locally integrable with `η x = η 0 + ∫₀ˣ η'`; and
   `η'²/η` integrable. `locationLaw η θ` has density `η(x - θ)`, and
   `locationFisherInformation η η' = ∫ η'²/η`, with `η'²/0 = 0`.
-- **Monotone preliminary estimator.** For `ψ = tanh(·/2)` (the logistic score), the estimator
-  `θ̃ₙ = sup {t : Σ ψ(xᵢ - t) > 0}` is measurable and `√n`-consistent at every
-  `locationLaw η θ`. Route, exact: `t ↦ Σ ψ(xᵢ - t)` is decreasing, so
+- **Monotone preliminary estimator.** For `ψ = tanh(·/2)` (the logistic score) and `n ≥ 1`, the
+  estimator `θ̃ₙ = sup {t : Σ ψ(xᵢ - t) > 0}` is measurable and `√n`-consistent at every
+  `locationLaw η θ` with `η` a symmetric probability density; symmetry gives
+  `E ψ(X - θ) = 0`. Route, exact: `t ↦ Σ ψ(xᵢ - t)` is decreasing, so
   `P(√n (θ̃ₙ - θ) > M) ≤ P(n⁻¹ Σ ψ(xᵢ - θ - M/√n) ≥ 0)`; the summands have mean
   `-c M/√n + o(n^{-1/2})` with `c = E ψ'(X - θ) > 0` and variance at most `1`, and Chebyshev bounds
   the probability by `1/(c M)²` for large `n`. This replaces van der Vaart's appeal to Theorem
   5.21 (van der Vaart, §25.8.1, p. 397).
 - `tendstoInProbabilityZero_locationScoreSum`: for bounded `hₙ`, under `locationLaw η θ`,
   `n^{-1/2} Σ [ℓ̇(xᵢ - θ - hₙ/√n) - ℓ̇(xᵢ - θ)] + I_η hₙ → 0` in probability, with
-  `ℓ̇ = -η'/η` (Bickel–Klaassen–Ritov–Wellner, §2.1, Proposition 2, (15), p. 17, for a regular
-  parametric model; the location model of finite information is regular by their Corollary
-  A.5.1). By translation invariance this is the smoothness condition of 5.2 for `ψ = I_η⁻¹ ℓ̇`.
+  `ℓ̇ = -η'/η`, read as `0` where `η = 0` (Bickel–Klaassen–Ritov–Wellner, §2.1, Proposition 2,
+  p. 16, display (15), p. 17, for a regular parametric model; the location model of finite
+  information is regular by their Corollary A.5.1, p. 460; this is the absolutely continuous
+  location family of 2.1 of this roadmap). By translation invariance this is the smoothness
+  condition of 5.2 for `ψ = I_η⁻¹ ℓ̇`.
 - **Score estimation.** Estimators `ℓ̂ₘ` of `ℓ̇` from a sample of `η` exist with
   `∫ (ℓ̂ₘ - ℓ̇)² η → 0` in probability and `∫ ℓ̂ₘ² η` consistent for `I_η`
   (Bickel–Klaassen–Ritov–Wellner, §7.8, Proposition 1, p. 400; one construction is the truncated
-  kernel estimator of van der Vaart, (25.63) with Lemma 25.64, p. 398, applied to `|Xᵢ - θ|`).
+  kernel estimator of van der Vaart, (25.63), p. 397, with Lemma 25.64, p. 398, applied to
+  `|Xᵢ - θ|`, whose density is `2η` on `(0, ∞)`).
   The odd symmetrization `x ↦ (ℓ̂ₘ(x) - ℓ̂ₘ(-x))/2` has integral zero against every symmetric
   density, so the bias condition of 5.2 holds exactly.
 - `exists_adaptive_estimator_centre_of_symmetry`: one measurable estimator sequence, not depending
@@ -755,9 +933,18 @@ verified in each application.
   `IsSymmetricFiniteInformationDensity` and every `θ` (van der Vaart, §25.8.1, p. 397;
   Bickel–Klaassen–Ritov–Wellner, §7.8, Example 1, pp. 398–401). It is therefore regular with limit
   `N(0, I_η⁻¹)` along the paths of 3.4, by 4.4: adaptive. Route: 5.2 with the three preceding
-  items; contiguity is that of the location family (2.3).
+  items. The contiguity condition of 5.2 is mutual contiguity of the `n`-fold products of
+  `locationLaw η (θ + hₙ/√n)` and `locationLaw η θ` for bounded `hₙ`
+  (Bickel–Klaassen–Ritov–Wellner, §2.1, Proposition 3, p. 17, for a regular parametric model,
+  with Corollary A.5.1, p. 460). Route: for a fixed `h` it is the contiguity item of 2.3 along
+  the location path of 2.1 of this roadmap (absolutely continuous location families), with
+  MathematicalStatisticsAsymptotic 7.1. For a sequence, pass to a subsequence with `hₙ → h`; the
+  squared Hellinger distance between `locationLaw η (θ + δ)` and `locationLaw η θ` is at most
+  `δ² ∫ ((√η)')² = δ² I_η/4`, so the products at `hₙ` and at `h` merge in total variation, and
+  contiguity transfers.
 
-*Needs:* 5.2, 3.4, 2.1–2.3; MathematicalStatisticsAsymptotic 7.3 (location QMD).
+*Needs:* 5.2, 3.4, 2.1 (absolutely continuous location families), 2.3;
+MathematicalStatisticsAsymptotic 7.1.
 
 **Checks.**
 
@@ -765,10 +952,24 @@ verified in each application.
   `-hₙ` exactly and `I_η = 1`: the expression is identically `0`.
 - Monotone preliminary estimator: its asymptotic variance `Eψ²/(Eψ')²` is `3 = 1/I_η` under the
   logistic law, where it is the maximum likelihood estimator, and `1.016` under `N(0, 1)`
-  (computed by quadrature), against the bound `1`.
+  (python), against the bound `1`.
 - `IsSymmetricFiniteInformationDensity`: the Laplace density `e^{-|x|}/2` qualifies, with
-  `η' = -sign(x) η` and `I_η = 1`; the uniform density on `[-1, 1]` does not, since it is not
-  absolutely continuous on `ℝ`.
+  `η' = -sign(x) η` (odd, with `η'(0) = 0`) and `I_η = 1`.
+- `IsSymmetricFiniteInformationDensity`: `η(x) = cos²(πx/2)` on `[-1, 1]`, `0` outside, qualifies:
+  it is absolutely continuous on `ℝ`, and `η'²/η = π² sin²(πx/2)` on `(-1, 1)`, so `I_η = π²`
+  (python).
+- `IsSymmetricFiniteInformationDensity` (negative control): the uniform density on `[-1, 1]`
+  fails, since it is not absolutely continuous on `ℝ`; the density `(3/4)(1 - x²)` on `[-1, 1]`
+  is absolutely continuous but fails integrability of `η'²/η = 3x²/(1 - x²)` at `±1`.
+- `locationLaw`: for `η` the standard normal density, `locationLaw η θ` is `gaussianReal θ 1`;
+  the density `η(x - θ)` shifts the centre to `+θ`, not `-θ`.
+- `locationLaw`: under `IsSymmetricFiniteInformationDensity` it is a probability measure for
+  every `θ`, by translation invariance of Lebesgue measure.
+- `locationFisherInformation`: `1` for the standard normal and the Laplace densities, `1/3` for
+  the logistic density and `1/2` for the Cauchy density `1/(π(1 + x²))` (python).
+- `locationFisherInformation` (negative control): for the uniform density on `[-1, 1]` with the
+  version `η' = 0`, the integral `∫ η'²/η` is `0`, a meaningless value; the absolute continuity
+  field of `IsSymmetricFiniteInformationDensity` excludes this pair.
 
 ### 5.4 Partially linear regression: identification
 
@@ -792,8 +993,9 @@ The efficient influence function `Q⁻¹ V ε` of β is 3.4.
 
 ### Dependencies
 
-Layers 1–4; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic 7.3 (location QMD) and 7.1
-(contiguity).
+Layers 1–4, including the absolutely continuous location families of 2.1; Foundations
+8.3–8.6; MathematicalStatisticsAsymptotic 7.1 (mutual contiguity under local asymptotic
+normality).
 
 ## Layer 6: missing data
 
@@ -801,13 +1003,18 @@ Layers 1–4; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic 7.3 (locat
 
 - `IsMissingAtRandom Q π`: `π` measurable with values in `[0, 1]`, and
   `Q(R = 1, (X, Y) ∈ A) = ∫_{(X,Y) ∈ A} π(X) dQ` for every measurable `A ⊆ X × ℝ` (Little–Rubin,
-  (6.51) and Definition 6.4A, p. 134, in set-function form).
+  (6.51), p. 134, in set-function form: the probability of observing the response does not
+  depend on the response).
 - `isMissingAtRandom_iff_condExp`: for measurable `π` with values in `[0, 1]`, missingness at
-  random is `E[1{R = 1} | X, Y] = π(X)` a.e.; then `R` and `Y` are conditionally independent given
-  `X` (Mathlib `CondIndepFun`), and `π(X)` is a version of `P(R = 1 | X)`.
+  random is `E[1{R = 1} | X, Y] = π(X)` a.e. Route: both sides of the defining identity are the
+  set integrals over `σ(X, Y)`-sets of `1{R = 1}` and of the `σ(X, Y)`-measurable `π(X)`, and
+  `condExp` is characterized by them.
+- **Consequences.** Under missingness at random, `π(X)` is a version of `P(R = 1 | X)` (tower
+  property), and `R` and `Y` are conditionally independent given `X` (Mathlib `CondIndepFun`),
+  since `P(R = 1 | X, Y) = P(R = 1 | X)` and `R` takes two values.
 - Missing completely at random: `R` independent of `(X, Y)`; it is missingness at random with
   constant `π = P(R = 1)`.
-- `observe` (Conventions) is measurable.
+- `measurable_observe`: `observe` (Conventions) is measurable.
 
 *Needs:* Mathlib `condExp`, `CondIndepFun`, `setIntegral_condExp`.
 
@@ -819,6 +1026,15 @@ Layers 1–4; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic 7.3 (locat
 - `IsMissingAtRandom`: `π(x) = 2` on a `Q`-null set fails the definition, although the
   conditional-expectation form holds; the `[0, 1]` hypothesis of
   `isMissingAtRandom_iff_condExp` excludes this.
+- `IsMissingAtRandom`: with `A = X × ℝ` the identity gives `Q(R = 1) = E π(X)`; in the example
+  above, `0.65`.
+- `IsMissingAtRandom` (negative control): `R = 1{Y > 0}` with `Y ~ N(0, 1)` and `X` a point is
+  not missing at random: `A = {y > 0}` gives `Q(R = 1, Y > 0) = 1/2`, while `∫_A π dQ = π/2`
+  would force `π = 1`, and `A = {y ≤ 0}` would force `π = 0`.
+- `observe`: `observe (true, x, y) = (true, x, y)` and `observe (false, x, y) = (false, x, 0)`.
+- `observe` (negative control): `observe (false, x, 0) = observe (false, x, 5)`, so the response is
+  lost when `r = false`, while `observe (true, x, 0) ≠ observe (false, x, 0)`: the placeholder
+  `0` is never confused with an observed `0`, because `r` is kept.
 
 ### 6.2 The observed-data likelihood and ignorability
 
@@ -826,14 +1042,15 @@ Layers 1–4; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic 7.3 (locat
 - `observedReference ν ρ = δ_true ⊗ (ν ⊗ ρ) + δ_false ⊗ (ν ⊗ δ₀)`.
 - `map_observe_eq_withDensity`: if `(X, Y)` has density `f` with respect to `ν ⊗ ρ` (σ-finite)
   and `R` is missing at random with propensity `π`, the observed law `Q.map observe` has density
-  `observedDensity ρ f π` with respect to `observedReference ν ρ` (Little–Rubin, (6.46)–(6.48),
-  pp. 132–133).
+  `observedDensity ρ f π` with respect to `observedReference ν ρ` (Little–Rubin, (6.46)–(6.47),
+  pp. 132–133, with the factorization under (6.51), p. 134).
 - `setOf_isMaxOn_observedLikelihood` (ignorability for likelihood): for a parametric family
   `f θ`, propensities `π φ`, and a sample `o`, if every propensity factor
   `π_φ(xᵢ)` (observed) or `1 - π_φ(xᵢ)` (missing) is positive, the maximizers in `θ` of
   `∏ observedDensity` equal those of the ignorable likelihood `∏ (f θ (xᵢ, yᵢ) or ∫ f θ (xᵢ, ·))`,
-  and in particular do not depend on `φ` (Little–Rubin, Theorem 6.1A, p. 134). The positivity
-  hypothesis is necessary: if a factor vanishes, every `θ` maximizes the observed likelihood.
+  and in particular do not depend on `φ` (Little–Rubin, Theorem 6.1A and Corollary 6.1A, p. 134,
+  with the ignorable likelihood (6.48), p. 133). The positivity hypothesis is necessary: if a
+  factor vanishes, every `θ` maximizes the observed likelihood.
 - **Ignorability for Bayesian inference.** If the prior on `Θ × Φ` is a product and the data are
   missing at random, the `θ`-marginal of the posterior from the observed likelihood is the
   posterior from the ignorable likelihood (Little–Rubin, Theorem 6.1B, p. 135). Stated with
@@ -850,6 +1067,16 @@ Layers 1–4; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic 7.3 (locat
 - `map_observe_eq_withDensity`: with `X` a point, `Y ~ N(0, 1)` and `π = 1/2`, the observed law
   is `(1/2) δ_true ⊗ N(0, 1) + (1/2) δ_false ⊗ δ₀`, and the density at `(false, ·, 0)` is
   `(1/2) · 1`.
+- `observedDensity`: at an observed point `(true, x, y)` it is `π(x) f(x, y)`; with `π ≡ 1` it is
+  the full-data density `f`.
+- `observedDensity` (negative control): in the example above, evaluating the missing branch at
+  the placeholder, `(1/2) f(·, 0) = 0.19947` (python), instead of integrating out `y`, gives total
+  mass `0.69947`, not `1`.
+- `observedReference`: the mass of `{false} × B × ℝ` is `ν(B)`, since `δ₀(ℝ) = 1`; the mass of
+  `{true} × B × C` is `ν(B) ρ(C)`.
+- `observedReference` (negative control): with `ν ⊗ ρ` also on the missing branch and `ρ`
+  Lebesgue measure, the observed law, which puts mass `1/2` on the Lebesgue-null set
+  `{false} × X × {0}`, would have no density.
 
 ### 6.3 Augmented inverse probability weighting and double robustness
 
@@ -873,6 +1100,11 @@ Layers 1–4; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic 7.3 (locat
   `E[(π₀ - 1)(m₀ - 0)] = ((-0.5) · 1 + (-0.2) · 3)/2 = -0.55 = 1.45 - 2`.
 - Double robustness: same example, `m = 0`, `π = π₀`: `E[R Y/π₀] = E[m₀] = 2`; and `m = m₀`,
   `π = 1`: `E[m₀ + R(Y - m₀)] = 2`, since `E[R (Y - m₀) | X] = π₀ · 0`.
+- `aipwScore`: at a missing observation `(false, x, 0)` it is `m(x)`; at an observed one with
+  `π(x) = 1` it is `y`.
+- `aipwScore`: with `m = 0` it is the inverse-probability-weighted `r y/π(x)`.
+- `aipwScore` (negative control): that unaugmented score is not doubly robust: in the example of
+  6.1 with `π = 1` its mean is `1.45`, not `E Y = 2`, by the first check.
 
 ### 6.4 Identification and the efficient influence function of a missing mean
 
@@ -884,8 +1116,14 @@ Layers 1–4; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic 7.3 (locat
   defined almost everywhere where it is integrated.
 - `marPath Q₀ π₀ a e t`: the full-data path with density
   `(1 + t a(X, Y))(1 + t (R - π₀(X)) e(X))` with respect to `Q₀`, for bounded measurable `a` with
-  `E a = 0` and bounded measurable `e`. It stays missing at random with propensity
-  `π₀ + t π₀(1 - π₀) e`, and its observed path has score `E[a | O] + (R - π₀(X)) e(X)` (2.2).
+  `E a = 0` and bounded measurable `e`.
+- For `|t|` small this path is a probability measure, missing at random with propensity
+  `π₀ + t π₀(1 - π₀) e`, and its observed path has score `E[a | O] + (R - π₀(X)) e(X)`. Route:
+  the density is positive for small `|t|`; conditioning the second factor on `(X, Y)` and using
+  `E[R | X, Y] = π₀(X)` gives the total mass `1` and the propensity; the full-data score
+  `a + (R - π₀) e` comes from the bounded tilts of 2.2, and the observed score is its
+  conditional expectation given `O` by the information-loss lemma for images (2.2), with
+  `(R - π₀(X)) e(X)` already a function of `O`.
 - `hasDerivAt_marMean_marPath`: for `Y ∈ L²`, `π₀ ≥ δ` and `m₀` a measurable version of
   `E[Y | X]` with `m₀(X)` integrable (as in 6.3, so that the defining set integrals of `m₀` are not
   junk zeros), the derivative at `0` of the identified mean along the observed paths is
@@ -898,9 +1136,13 @@ Layers 1–4; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic 7.3 (locat
   `(X, Y)` with `Y ∈ L²` and a response mechanism missing at random with `π₀ ≥ δ`, the mean
   `E Y` is pathwise differentiable with efficient influence function
   `φ_{m₀,π₀} - μ = m₀(X) + R (Y - m₀(X))/π₀(X) - μ`, and the efficient variance is
-  `Var m₀(X) + E[Var(Y | X)/π₀(X)]` (van der Vaart, Theorem 25.40, p. 380, Lemma 25.41, p. 381,
-  and Example 25.43, p. 383). It follows from the two previous items, since the tangent space is
-  all of `L²₀` and `φ_{m₀,π₀} - μ ∈ L²₀`.
+  `Var m₀(X) + E[Var(Y | X)/π₀(X)]`. Van der Vaart describes the tangent space under coarsening
+  at random (Theorem 25.40, p. 380) and all influence functions (Lemma 25.41, p. 381), and in the
+  missing-at-random case (Example 25.43, p. 383) minimizes the variance over the augmentation
+  term, with minimizer `c̃ = E(χ_Q(Y) | X)`; with `χ_Q = y - μ`, the only influence function of
+  the mean on the nonparametric full-data model, this is `φ_{m₀,π₀} - μ`. Route here: the two
+  previous items, since the tangent space is all of `L²₀` and `φ_{m₀,π₀} - μ ∈ L²₀`; the variance
+  formula follows from `E[R (Y - m₀)² | X] = π₀ Var(Y | X)` and the vanishing cross term.
 
 *Needs:* 6.3, Layers 2–3; Mathlib `condDistrib`, `ProbabilityTheory.cond`.
 
@@ -910,12 +1152,28 @@ Layers 1–4; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic 7.3 (locat
   `Var m₀ = 1` and `E[1/π₀] = (2 + 1.25)/2 = 1.625`, total `2.625`.
 - `marPath`: `E[(1 + t a)(1 + t (R - π₀) e)] = E[(1 + t a) E[1 + t (R - π₀) e | X, Y]]` and this
   is `E[1 + t a] = 1`, by missingness at random.
+- `marPath`: at `t = 0` it is `Q₀`; with `π₀ = 1/2`, `e = 1` and `t = 0.2` the propensity along
+  the path is `0.5 + 0.2 · 0.25 = 0.55`.
+- `marPath` (negative control): with the propensity factor `1 + t R e` in place of
+  `1 + t (R - π₀) e`, the total mass in the same case with `a = 0` is `1 + t E[π₀ e] = 1.1`: not a
+  probability.
+- `marMean`: in the example of 6.1, the regression among the observed is `m₀` by missingness at
+  random, and `marMean` of the observed law is `E m₀(X) = 2`.
+- `marMean` (negative control): integrating the same regression over the law of `X` given
+  `R = 1`, which puts mass `0.5/1.3` and `0.8/1.3` on the two values, gives the complete-case
+  mean `2.2308`, not `2`.
+- `marMean`: if `R` is independent of `(X, Y)`, `marMean` is the mean of `Y` among the observed,
+  which is `E Y`.
+- Efficient influence function (negative control): the inverse-probability-weighted
+  `R Y/π₀ - μ` is an influence function but not the efficient one; in the example its variance is
+  `E[(1 + m₀²)/π₀] - 4 = (2/0.5 + 10/0.8)/2 - 4 = 4.25 > 2.625`.
 
 ### 6.5 Cross-fitted estimation of a missing mean
 
-- With a split into `K` folds, nuisance estimators `m̂ₖ`, `π̂ₖ` on the training samples, and
-  `μ̂ = crossFittedAverage` of `aipwScore`: if `Y ∈ L²`, `π₀ ≥ δ` and `π̂ₖ ≥ δ`, and on every fold
-  `‖m̂ₖ - m₀‖_{L²(P_X)} → 0` and `‖π̂ₖ - π₀‖_{L²(P_X)} → 0` in probability with
+- With a split into `K` folds, nuisance estimators `m̂ₖ`, `π̂ₖ` on the training samples, jointly
+  measurable in the training sample and `x`, and `μ̂ = crossFittedAverage` of `aipwScore`: if
+  `Y ∈ L²`, `π₀ ≥ δ` and `π̂ₖ ≥ δ`, `m̂ₖ(X)` is square integrable for every training sample, and
+  on every fold `‖m̂ₖ - m₀‖_{L²(P_X)} → 0` and `‖π̂ₖ - π₀‖_{L²(P_X)} → 0` in probability with
   `√n ‖m̂ₖ - m₀‖ ‖π̂ₖ - π₀‖ → 0` in probability, then
   `√n (μ̂ - μ) = n^{-1/2} Σ [φ_{m₀,π₀}(Oᵢ) - μ] + o_P(1)`, an efficient estimator by 6.4 and 4.4.
   No fold-size condition is needed. Route: 5.1 with `φ(m, π) = aipwScore m π`; the bias
@@ -923,9 +1181,10 @@ Layers 1–4; Foundations 8.3–8.6; MathematicalStatisticsAsymptotic 7.3 (locat
   `φ_{m,π} - φ_{m₀,π₀} = (m - m₀)(1 - R/π) + R (Y - m₀)(π₀ - π)/(π π₀)`, whose norm is at most
   `(1 + δ⁻¹) ‖m - m₀‖ + (E[σ²(X) D(X)])^{1/2}` with `σ²(X) = Var(Y | X)` integrable and
   `D = (1/π - 1/π₀)²`. No upper bound on `π̂ₖ` is assumed; instead `π, π₀ ≥ δ` give
-  `D ≤ 4δ⁻²` and `D ≤ δ⁻⁴ (π - π₀)²`, so for every `M > 0`
-  `E[σ² D] ≤ M δ⁻⁴ ‖π - π₀‖² + 4δ⁻² E[σ² 1{σ² > M}]`, and `‖π - π₀‖ → 0` in probability forces
-  the last term of the norm bound to `0` in probability.
+  `D ≤ δ⁻²` and `D ≤ δ⁻⁴ (π - π₀)²`, so for every `M > 0`
+  `E[σ² D] ≤ M δ⁻⁴ ‖π - π₀‖² + δ⁻² E[σ² 1{σ² > M}]`, and `‖π - π₀‖ → 0` in probability forces
+  the last term of the norm bound to `0` in probability. The square integrability of `m̂ₖ(X)`
+  makes the `L²` distance finite for every sample, as 5.1 requires.
 
 *Needs:* 5.1, 6.3, 6.4.
 
@@ -941,10 +1200,38 @@ Layers 1–5; Foundations 8.3–8.5.
 - `missingLaw ρ f θ = ρ.withDensity (f θ / obsLikelihood ρ f θ)`, the conditional law of the
   missing part given the observed data; a probability measure when `f θ > 0` is integrable and
   `ρ ≠ 0`.
-- `emQ ρ f θ θ' = ∫ log f θ d(missingLaw θ')`, the criterion `Q(θ | θ')` (Little–Rubin, (8.13)–
-  (8.17), pp. 193–194).
+- `emQ ρ f θ θ' = ∫ log f θ d(missingLaw θ')`, the criterion `Q(θ | θ')` (Little–Rubin, (8.15),
+  p. 194, with the decomposition (8.13)–(8.14), p. 193). It is a Bochner integral: where
+  `log f θ` is not integrable under `missingLaw θ'` its value is `0`, so every statement about
+  `emQ` assumes that integrability.
 - `IsEMStep ρ Θ f θ' θ''`: `θ'' ∈ Θ` maximizes `Q(· | θ')` over `Θ`. An EM map `M` is a function
   with `IsEMStep ρ Θ f θ' (M θ')` for every `θ' ∈ Θ`.
+
+**Checks.**
+
+The multinomial example of Little–Rubin (Example 8.2, p. 190, Table 8.1, p. 191): observed counts
+`(38, 34, 125)` with cell probabilities `(1/2 - θ/2, θ/4, 1/2 + θ/4)`, the last cell split into
+unobserved counts `y₃` and `125 - y₃` of probabilities `θ/4` and `1/2`; `Z = {0, …, 125}` with
+counting measure and `f θ y₃ = C(125, y₃) (1 - θ)^{38} θ^{34 + y₃} 2^{-y₃}`, up to a factor free of
+`θ` and `y₃`.
+
+- `missingLaw`: in this example it is the binomial law of `y₃` with `125` trials and success
+  probability `θ/(2 + θ)`; at `θ = 1/2` its mean is `25`.
+- `missingLaw` (negative control): for `ρ = 0`, `obsLikelihood` is `0`, `obsLogLikelihood` is
+  `log 0 = 0` in Lean, and `missingLaw` is the zero measure, not a probability.
+- `obsLikelihood`: in the example, summing over `y₃` gives
+  `(1 - θ)^{38} θ^{34} (1/2 + θ/4)^{125}` times a constant, so `obsLogLikelihood` is the observed
+  log-likelihood up to an additive constant.
+- `emQ`: in the example `Q(θ | θ') = 38 log(1 - θ) + (34 + ŷ₃(θ')) log θ` plus terms free of
+  `θ`, with `ŷ₃(θ') = 125 θ'/(2 + θ')`.
+- `emQ` (negative control): `Z = (0, 1/2)` with Lebesgue measure and
+  `f θ z = e^{-θ²}/(z log² z)`: `f θ` is integrable, but `log f θ` is not integrable under
+  `missingLaw θ'`, since `∫ dz/(z |log z|)` diverges at `0`; so `emQ` is `0` for all `θ, θ'`,
+  although `log f θ - log f θ' = θ'² - θ²` is bounded.
+- `IsEMStep`: from `θ' = 1/2` over `Θ = (0, 1)` the step is `(34 + 25)/(72 + 25) = 0.608247`, the
+  first iterate of Table 8.1.
+- `IsEMStep` (negative control): over `Θ = (0, 0.55]` the step from `1/2` is `0.55`, since
+  `Q(· | 1/2)` is concave with unconstrained maximizer `0.608247`; the parameter set matters.
 
 ### 7.2 Monotonicity and stationarity
 
@@ -955,7 +1242,10 @@ Layers 1–5; Foundations 8.3–8.5.
   `log f θ - log f θ' = (L(θ) - L(θ')) + log (dk_θ/dk_θ')`, integrate under `k_θ'`, and use Gibbs'
   inequality `toReal_klDiv`, `integral_llr_add_sub_measure_univ_nonneg`.
 - `obsLogLikelihood_le_of_isEMStep`: an EM step does not decrease `L` (Little–Rubin, Theorem 8.1,
-  p. 194). Equality forces `missingLaw θ'' = missingLaw θ'`.
+  p. 194), and equality forces `missingLaw θ'' = missingLaw θ'` and `Q(θ'' | θ') = Q(θ' | θ')`.
+  Route: in the identity above both the gain in `Q` and the Kullback–Leibler term are
+  nonnegative, so equality makes both vanish. The converse half of the source's "if and only if"
+  is not claimed: equal `Q` values leave the Kullback–Leibler term, which can be positive.
 - **Stationarity.** If `θ*` is an interior point of `Θ` maximizing `Q(· | θ*)`, `L` and
   `Q(· | θ*)` are differentiable at `θ*`, and Fisher's identity `∇L(θ*) = ∇Q(θ* | θ*)` holds, then
   `∇L(θ*) = 0`. Little–Rubin, Theorem 8.2, p. 195, draw the same conclusion for a limit of EM
@@ -965,28 +1255,52 @@ Layers 1–5; Foundations 8.3–8.5.
 
 **Checks.**
 
-- `obsLogLikelihood_le_of_isEMStep`: genetic linkage data `(125, 18, 20, 34)` with cell
-  probabilities `(1/2 + θ/4, (1 - θ)/4, (1 - θ)/4, θ/4)` (Little–Rubin, Example 8.5, pp. 199–200):
-  from `θ₀ = 0.5` the iterates are `0.608247, 0.624321, 0.626489, 0.626777, 0.626816, …`, with
-  strictly increasing log-likelihood, converging to `θ̂ = 0.626821` (computed).
+- `obsLogLikelihood_le_of_isEMStep`: in the multinomial example of 7.1, from `θ₀ = 0.5` the
+  iterates are `0.608247, 0.624321, 0.626489, 0.626777, 0.626816, …` (Little–Rubin, Table 8.1,
+  p. 191), with strictly increasing log-likelihood, converging to `θ̂ = 0.626821` (python).
 
 ### 7.3 Fisher's identity and Louis's formula
 
 - `EMRegular ρ f U`: `U` open; `f θ > 0` measurable; `θ ↦ f θ z` of class `C²` on `U`; and one
   `ρ`-integrable `G` with `|f θ z| + ‖D f θ z‖ + ‖D² f θ z‖ ≤ G z` and
-  `(‖D log f θ z‖² + ‖D² log f θ z‖) f θ' z ≤ G z` for all `θ, θ' ∈ U`.
+  `(‖D log f θ z‖² + ‖D² log f θ z‖) f θ' z ≤ G z` for all `θ, θ' ∈ U`; and `log f θ` integrable
+  under `missingLaw θ'` for all `θ, θ' ∈ U`, so that `emQ` is a genuine integral there. The bounds
+  on derivatives do not give the last condition (see the Checks).
 - `completeScore f θ z = ∇_θ log f θ z`.
 - `hasGradientAt_obsLogLikelihood` (Fisher's identity): `∇L(θ) = E_{missingLaw θ}[completeScore θ]`
   for `θ ∈ U`. Route: differentiate under the integral sign
   (`hasFDerivAt_integral_of_dominated_of_fderiv_le`).
 - `louis_formula`: for `θ ∈ U`, `-D²L(θ) = -D²₁Q(θ | θ) - Cov_{missingLaw θ}(completeScore θ)`, that
   is `i_{obs} = i_{com} - i_{mis}` with `i_{mis}` the conditional covariance operator of the
-  complete score (Mathlib `covarianceOperator`), positive semidefinite (Little–Rubin, (8.26)–(8.29),
-  p. 198, and Louis's formula (8.30), p. 199). Route: differentiate Fisher's identity once more; the
-  derivative of the conditional density contributes `E[S Sᵀ] - E[S] E[S]ᵀ`.
+  complete score (Mathlib `covarianceOperator`), positive semidefinite (Little–Rubin, (8.26)–(8.27),
+  p. 198, and Louis's expression for the missing information, p. 199, with its form (8.30) at the
+  maximum likelihood estimate). Route: differentiate Fisher's identity once more; the derivative
+  of the conditional density contributes `E[S Sᵀ] - E[S] E[S]ᵀ`.
 
 *Needs:* 7.1; Mathlib `hasFDerivAt_integral_of_dominated_of_fderiv_le`, `gradient`,
 `covarianceOperator`.
+
+**Checks.**
+
+- `louis_formula`: `Z = ℝ` with Lebesgue measure, nothing else observed, and
+  `f θ z = (2π)^{-1/2} e^{-(z - θ)²/2}`: `L ≡ 0`, `completeScore f θ z = z - θ`, Fisher's identity
+  reads `0 = E(z - θ)`, and Louis's formula reads `0 = 1 - 1`: all information is missing.
+- `completeScore`: in the multinomial example of 7.1 it is `-38/(1 - θ) + (34 + y₃)/θ`
+  (Little–Rubin, Example 8.5, p. 199); at `θ = 1/2` its mean under `missingLaw (1/2)` is
+  `-76 + 118 = 42 > 0`, the observed score, so `θ = 1/2` is not stationary.
+- `completeScore`: at `θ̂ = 0.626821` its mean under `missingLaw θ̂` is `0` (python), Fisher's
+  identity at the maximum likelihood estimate.
+- `completeScore` (negative control): it is the gradient of `log f θ` in `θ`, not of `f θ`; for
+  the normal example the gradient of `f θ z` at `z = θ + 1` is `(2π)^{-1/2} e^{-1/2} = 0.24197`
+  (python), not `1`.
+- `EMRegular`: the multinomial example satisfies it on `U = (ε, 1 - ε)` for `0 < ε < 1/2`, with
+  `G` a constant on the finite set `Z`.
+- `EMRegular`: the normal example satisfies it on every bounded open `U`, with
+  `G z = C (1 + z²)² sup_{θ ∈ U} e^{-(z - θ)²/2}`.
+- `EMRegular` (negative control): the example `f θ z = e^{-θ²}/(z log² z)` on `(0, 1/2)` of 7.1
+  meets every condition except the integrability of `log f θ` on `U = (-1, 1)`, and there Louis's
+  formula fails: `-D²L = 2` and the covariance term is `0`, while `emQ ≡ 0` makes the
+  complete-information term `0`.
 
 ### 7.4 The derivative of the EM map, fractions of missing information and the rate
 
@@ -999,7 +1313,8 @@ Layers 1–5; Foundations 8.3–8.5.
   into `[0, 1)`. These are the fractions of missing information:
   `DM = i_{com}⁻¹ i_{mis} = I - i_{com}⁻¹ i_{obs}` is similar to the self-adjoint
   `i_{com}^{-1/2} i_{mis} i_{com}^{-1/2}`, and Little–Rubin's `i_{mis} i_{com}⁻¹` is its transpose
-  (Little–Rubin, §8.4.3, (8.29), p. 198).
+  (Little–Rubin, §8.4.3, (8.28), p. 198); the rate (8.29), p. 198, is governed by its largest
+  eigenvalue (p. 199).
 - `tendsto_iterate_emMap`: under the same hypotheses, with `M θ* = θ*` and `M` differentiable at
   `θ*`, there is a neighbourhood of `θ*` from which the iterates `M^[t] θ₀` converge to `θ*`, and
   for every `r` above every eigenvalue of `DM` there is `C` with `‖M^[t] θ₀ - θ*‖ ≤ C rᵗ`; that
@@ -1015,10 +1330,11 @@ Layers 1–5; Foundations 8.3–8.5.
 
 **Checks.**
 
-- Genetic linkage (Little–Rubin, Example 8.5, pp. 199–200), computed: at `θ̂ = 0.626821`,
-  `i_{com} = 435.318`, `i_{obs} = 377.517`, `i_{mis} = 57.801`, and the fraction of missing
-  information is `0.13278`; the EM error ratios `|θ_{t+1} - θ̂|/|θ_t - θ̂|` are `0.132779` from
-  `t = 6` on. Little–Rubin print `435.8 - 57.8 = 377.5`; the computation gives `435.3`.
+- The multinomial example of 7.1 (Little–Rubin, Example 8.5, pp. 199–200), python: at
+  `θ̂ = 0.626821`, `i_{com} = 435.318`, `i_{obs} = 377.517`, `i_{mis} = 57.801`, and the fraction
+  of missing information is `0.13278`; the EM error ratios `|θ_{t+1} - θ̂|/|θ_t - θ̂|` are
+  `0.132779` from `t = 5` on (Table 8.1, p. 191, prints `0.1328`). Little–Rubin print
+  `435.8 - 57.8 = 377.5`; the computation gives `435.3`, as they print on the line above.
 - `spectrum_subset_Ico_of_comp_eq`: with no missing data `i_{mis} = 0`, `DM = 0` and EM converges in
   one step; the bound `λ < 1` fails only if `i_{obs}` is singular.
 
@@ -1038,7 +1354,7 @@ Layer 1 (for the inner products); Mathlib.
   unconditional case `m₁ = ⊥` is Mathlib's `integral_condVar_add_variance_condExp`.
 
 With `m₁ = σ(Y_obs)`, `m₂ = σ(Y_obs, Y_mis)` these are the two identities of Little–Rubin,
-(10.7)–(10.9), p. 233.
+(10.9)–(10.10), p. 233.
 
 *Needs:* Mathlib `condVar`, `Measure.bind`.
 
@@ -1058,7 +1374,7 @@ posterior.
 
 - `miMean κ z = D⁻¹ Σ_d mean(κ z_d)` (`θ̄`), `miWithin κ z = D⁻¹ Σ_d Var(κ z_d)` (`V̄`),
   `miBetween κ z = (D - 1)⁻¹ Σ_d (mean(κ z_d) - θ̄)²` (`B`), and
-  `rubinTotalVariance = V̄ + (1 + D⁻¹) B` (`T`) (Little–Rubin, (10.11)–(10.15), p. 234).
+  `rubinTotalVariance = V̄ + (1 + D⁻¹) B` (`T`) (Little–Rubin, (10.12)–(10.14), p. 234).
 - `integral_rubinTotalVariance`: for imputations `z₁, …, z_D` i.i.d. from `ν`, `D ≥ 2`, `x²`
   integrable under `κ ∘ₘ ν`, and `θ` drawn from `κ ∘ₘ ν` independently of the imputations:
   - `E θ̄ = E(θ | Y_obs)`;
@@ -1079,10 +1395,19 @@ posterior.
 **Checks.**
 
 - `integral_rubinTotalVariance`: `κ z = N(z, 1)`, `ν = N(0, 1)`: `κ ∘ₘ ν = N(0, 2)`,
-  `V_∞ = B_∞ = 1`, and `E T = 2 + 1/D`; for `D = 5`, `2.2` (Monte Carlo with `4 · 10⁵`
-  replications: `2.1995`, and `E(θ - θ̄)² ≈ 2.2016`).
-- `miBetween`: with divisor `D` instead of `D - 1`, `E T = 1 + 1.2 · 0.8 = 1.96` for `D = 5`,
-  not `2.2` (Monte Carlo `1.9596`).
+  `V_∞ = B_∞ = 1`, and `E T = 2 + 1/D`; for `D = 5`, `2.2`, and `E(θ - θ̄)² = 2.2` (python Monte
+  Carlo with `4 · 10⁵` replications agrees to within `0.01`).
+- `miMean`, `miWithin`, `miBetween`, `rubinTotalVariance`: for `κ z = N(z, 1)`, `D = 2` and
+  `z = (0, 2)`: `θ̄ = 1`, `V̄ = 1`, `B = (1 + 1)/1 = 2` and `T = 1 + 1.5 · 2 = 4`.
+- `miMean`, `miWithin`: for `D = 1`, `θ̄` and `V̄` are the mean and the variance of `κ z₁`; for
+  `D = 0` both are `0`, by Lean's `0⁻¹ = 0`.
+- `miBetween` (negative control): with divisor `D` instead of `D - 1`, `E T = 1 + 1.2 · 0.8 = 1.96`
+  for `D = 5`, not `2.2` (python Monte Carlo agrees).
+- `miBetween` (negative control): for `D = 1` the divisor is `0⁻¹ = 0` in Lean and `B = 0`, so
+  `E T = V_∞`, short of `Var(θ | Y_obs) + B_∞` by `2 B_∞`; hence `D ≥ 2` in
+  `integral_rubinTotalVariance`.
+- `rubinTotalVariance`: if every `κ z` is the same law, `B = 0` and `T = V̄` is its variance, with
+  no inflation.
 - `variance_bind`: `κ z = δ_z` gives `Var(ν) = 0 + Var(ν)`; `κ` constant gives
   `Var(κ) = Var(κ) + 0`.
 

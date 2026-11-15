@@ -8,8 +8,11 @@ public import TauCeti.Probability.Moments.SampleMean
 # Semiparametric statistics and missing data: target signatures
 
 This file is not the roadmap: the roadmap is `README.md`, and this file is not an exhaustive
-checklist. It states the headline theorems of Layers 1–8 against the pinned Mathlib and Tau
-Ceti, each with `sorry`, together with the definitions their statements need.
+checklist. It states, against the pinned Mathlib and Tau Ceti and each with `sorry`, the
+headlines of the README that carry a Lean name, each with every conclusion the README attaches
+to it, together with the definitions their statements need. The README's other headlines are
+targets of the same standing, stated there in prose with their locators or proof routes, and are
+not stated here.
 
 The conventions of the README are used throughout: scores and influence functions live in
 Mathlib's `Lp ℝ 2 P`, tangent spaces are closed submodules of it, a differentiable path is
@@ -48,13 +51,6 @@ def TendstoInProbability {ι : Type*} {Ω : ι → Type*} [∀ i, MeasurableSpac
     (μ : ∀ i, Measure (Ω i)) {E : Type*} [PseudoMetricSpace E] (X : ∀ i, Ω i → E)
     (l : Filter ι) (c : E) : Prop :=
   ∀ ε > 0, Tendsto (fun i ↦ μ i {ω | ε ≤ dist (X i ω) c}) l (𝓝 0)
-
-/-- Local copy. Owner: `MathematicalStatisticsAsymptotic` 1.1 (boundedness in probability on
-varying spaces). -/
-def IsBoundedInProbabilityAlong {ι : Type*} {Ω : ι → Type*} [∀ i, MeasurableSpace (Ω i)]
-    (μ : ∀ i, Measure (Ω i)) {E : Type*} [SeminormedAddCommGroup E] (X : ∀ i, Ω i → E)
-    (l : Filter ι) : Prop :=
-  ∀ ε > 0, ∃ C > 0, ∀ᶠ i in l, (μ i).real {ω | C < ‖X i ω‖} ≤ ε
 
 end LocalCopies
 
@@ -151,8 +147,8 @@ def HasPathScore (ν : Measure X) [SigmaFinite ν] (Q : ℝ → Measure X) (g : 
         Real.sqrt ((Q t).rnDeriv ν x).toReal - Real.sqrt ((Q 0).rnDeriv ν x).toReal
           - t / 2 * g x * Real.sqrt ((Q 0).rnDeriv ν x).toReal) 2 ν) (𝓝[>] 0) (𝓝 0)
 
-/-- **2.1** A path score is square integrable with mean zero, and does not depend on the
-dominating measure. -/
+/-- **2.1** A measurable path score is square integrable with mean zero under `Q 0` (van der
+Vaart, Lemma 25.14, first assertion). -/
 theorem HasPathScore.memLp_integral_eq_zero {ν : Measure X} [SigmaFinite ν]
     {Q : ℝ → Measure X} [∀ t, IsProbabilityMeasure (Q t)] {g : X → ℝ} (hg : Measurable g)
     (h : HasPathScore ν Q g) : MemLp g 2 (Q 0) ∧ ∫ x, g x ∂Q 0 = 0 := sorry
@@ -162,6 +158,18 @@ theorem hasPathScore_iff_of_absolutelyContinuous {ν ν' : Measure X} [SigmaFini
     [SigmaFinite ν'] {Q : ℝ → Measure X} [∀ t, IsProbabilityMeasure (Q t)] {g : X → ℝ}
     (hQ : ∀ t, Q t ≪ ν)
     (hQ' : ∀ t, Q t ≪ ν') : HasPathScore ν Q g ↔ HasPathScore ν' Q g := sorry
+
+/-- **2.1** Location paths (Bickel–Klaassen–Ritov–Wellner, Corollary A.5.1): for a probability
+density `η` on `ℝ` that is absolutely continuous, `η x = η 0 + ∫₀ˣ η'`, and of finite Fisher
+information `∫ η'² / η`, the path `t ↦ η (x - θ - t) dx` has score `-(η'/η)(x - θ)` relative to
+Lebesgue measure. Where `η` vanishes, `η'²/η` and `η'/η` read `0`; this loses nothing, since
+`η' = 0` a.e. on `{η = 0}`. -/
+theorem hasPathScore_location (η η' : ℝ → ℝ) (hη : ∀ x, 0 ≤ η x) (hη1 : ∫ x, η x = 1)
+    (hη' : ∀ a b, IntervalIntegrable η' volume a b)
+    (hac : ∀ x, η x = η 0 + ∫ t in (0 : ℝ)..x, η' t)
+    (hfisher : Integrable fun x ↦ η' x ^ 2 / η x) (θ : ℝ) :
+    HasPathScore volume (fun t ↦ volume.withDensity fun x ↦ ENNReal.ofReal (η (x - (θ + t))))
+      (fun x ↦ -(η' (x - θ) / η (x - θ))) := sorry
 
 /-- **2.2** The bounded tilt `dP_t = (1 + t g) dP`, cut off where `1 + t g` could fail to be
 positive. -/
@@ -266,6 +274,13 @@ theorem norm_sq_eq_efficientInfluence_add (F : PathFamily 𝓜 P ν ι)
     ‖φ j‖ ^ 2 = ‖efficientInfluence F ψ' j‖ ^ 2 + ‖φ j - efficientInfluence F ψ' j‖ ^ 2 :=
   sorry
 
+/-- **3.1** The second-moment matrix `P φ φᵀ` of an influence function dominates the efficient
+covariance `P φ̃ φ̃ᵀ` in the Loewner order. -/
+theorem posSemidef_gram_sub_efficientCovariance (F : PathFamily 𝓜 P ν ι)
+    (ψ' : Lp ℝ 2 P →L[ℝ] EuclideanSpace ℝ (Fin k)) (φ : Fin k → Lp ℝ 2 P)
+    (hφ : IsInfluenceFunction F ψ' φ) :
+    (Matrix.of (fun i j ↦ inner ℝ (φ i) (φ j)) - efficientCovariance F ψ').PosSemidef := sorry
+
 /-- **3.1** The efficient variance is the supremum of the Cramér–Rao bounds of the
 one-dimensional submodels (van der Vaart, Lemma 25.19). -/
 theorem isLUB_cramerRao_efficientInfluence (F : PathFamily 𝓜 P ν ι)
@@ -274,10 +289,10 @@ theorem isLUB_cramerRao_efficientInfluence (F : PathFamily 𝓜 P ν ι)
         r = inner ℝ (efficientInfluence F ψ' 0) g ^ 2 / ‖g‖ ^ 2}
       (‖efficientInfluence F ψ' 0‖ ^ 2) := sorry
 
-/-- **3.3** The mean in a model containing the bounded tilts: canonical gradient `x - P x`
-(van der Vaart, Example 25.24). Stated for a bounded measurable statistic `f`. -/
+/-- **3.3** The mean `P f` of a square-integrable `f` along the bounded tilts has derivative
+`⟪f - P f, g⟫`, so its canonical gradient is `f - P f` (van der Vaart, Example 25.24). -/
 theorem hasDerivAt_integral_tiltPath (P : Measure X) [IsProbabilityMeasure P] (f g : X → ℝ)
-    (hf : Measurable f) (Cf : ℝ) (hCf : ∀ x, |f x| ≤ Cf) (hg : Measurable g) (C : ℝ)
+    (hf : MemLp f 2 P) (hg : Measurable g) (C : ℝ)
     (hC : ∀ x, |g x| ≤ C) (hmean : ∫ x, g x ∂P = 0) :
     HasDerivAt (fun t ↦ ∫ x, f x ∂tiltPath P g C t)
       (∫ x, (f x - ∫ y, f y ∂P) * g x ∂P) 0 := sorry
@@ -383,7 +398,7 @@ theorem isRegularAlong_gaussian_iff_isAsymptoticallyLinear (F : PathFamily 𝓜 
 /-- **4.3** The local asymptotic minimax theorem (van der Vaart, Theorem 25.21), for a tangent set
 that is a linear space (as in `exists_conv_of_isRegularAlong`) and a nonnegative symmetric loss
 with closed convex sublevel sets. Risks are lower integrals, so a non-integrable loss has infinite
-risk. The estimator sequence is `√n`-tight at `P`, as in van der Vaart's proof. -/
+risk. No tightness of the estimator sequence is assumed. -/
 theorem lintegral_gaussian_le_iSup_liminf (F : PathFamily 𝓜 P ν ι)
     (hne : Nonempty ι) (hlin : ∀ i j (a b : ℝ), ∃ l, F.score l = a • F.score i + b • F.score j)
     (value : ι → ℝ → EuclideanSpace ℝ (Fin k)) (ψ' : Lp ℝ 2 P →L[ℝ] EuclideanSpace ℝ (Fin k))
@@ -391,9 +406,7 @@ theorem lintegral_gaussian_le_iSup_liminf (F : PathFamily 𝓜 P ν ι)
     (ℓ : EuclideanSpace ℝ (Fin k) → ℝ) (hℓ0 : ∀ x, 0 ≤ ℓ x) (hℓsymm : ∀ x, ℓ (-x) = ℓ x)
     (hℓconv : ∀ c, Convex ℝ {x | ℓ x ≤ c} ∧ IsClosed {x | ℓ x ≤ c})
     (T : ∀ n, (Fin n → X) → EuclideanSpace ℝ (Fin k)) (hT : ∀ n, Measurable (T n))
-    (θ : EuclideanSpace ℝ (Fin k)) (hθ : ∀ i, value i 0 = θ)
-    (htight : IsBoundedInProbabilityAlong (fun n ↦ Measure.pi fun _ : Fin n ↦ P)
-      (fun (n : ℕ) x ↦ Real.sqrt n • (T n x - θ)) atTop) :
+    (θ : EuclideanSpace ℝ (Fin k)) (hθ : ∀ i, value i 0 = θ) :
     ∫⁻ x, ENNReal.ofReal (ℓ x) ∂multivariateGaussian 0 (efficientCovariance F ψ') ≤
       ⨆ I : Finset ι, liminf (fun n : ℕ ↦ ⨆ i ∈ I,
         ∫⁻ x, ENNReal.ofReal (ℓ (Real.sqrt n • (T n x - value i (Real.sqrt n)⁻¹)))
@@ -415,6 +428,23 @@ theorem exists_conv_semiparametric (F : PathFamily 𝓜 P ν ι)
     ∃ M : Measure (EuclideanSpace ℝ (Fin k)), IsProbabilityMeasure M ∧
       L = (multivariateGaussian 0 (efficientInformationMatrix P N ℓ)⁻¹).conv M := sorry
 
+/-- **4.5** Efficiency in a semiparametric model: in the setting of `exists_conv_semiparametric`,
+an estimator sequence of `θ` is regular with limit `N(0, Ĩ⁻¹)` iff it is asymptotically linear in
+the efficient influence function `Ĩ⁻¹ ℓ̃`. -/
+theorem isRegularAlong_gaussian_iff_semiparametric (F : PathFamily 𝓜 P ν ι)
+    (hne : Nonempty ι) (hlin : ∀ i j (a b : ℝ), ∃ l, F.score l = a • F.score i + b • F.score j)
+    (θ : EuclideanSpace ℝ (Fin k)) (ℓ : Fin k → Lp ℝ 2 P) (N : Set (Lp ℝ 2 P))
+    (dir : ι → EuclideanSpace ℝ (Fin k)) (nuis : ι → Lp ℝ 2 P) (hnuis : ∀ i, nuis i ∈ N)
+    (hscore : ∀ i, F.score i = ∑ j, dir i j • ℓ j + nuis i)
+    (hdense : (tangentSpace P (range F.score)).toSubmodule =
+      (tangentSpace P (range ℓ ∪ N)).toSubmodule)
+    (hI : (efficientInformationMatrix P N ℓ).PosDef)
+    (T : ∀ n, (Fin n → X) → EuclideanSpace ℝ (Fin k)) (hT : ∀ n, Measurable (T n)) :
+    IsRegularAlong F (fun i t ↦ θ + t • dir i) T
+        (multivariateGaussian 0 (efficientInformationMatrix P N ℓ)⁻¹) ↔
+      IsAsymptoticallyLinear P T θ (fun x ↦ WithLp.toLp 2 fun j ↦
+        ∑ l, (efficientInformationMatrix P N ℓ)⁻¹ j l * efficientScore P N (ℓ l) x) := sorry
+
 end Layer4
 
 /-! ## Layer 5: sample splitting and efficient estimation -/
@@ -435,6 +465,15 @@ with nuisance fitted on the training sample of its fold. -/
 def crossFittedAverage {O H : Type*} {n K : ℕ} (s : SampleSplit n K)
     (fit : ∀ k : Fin K, (s.training k → O) → H) (φ : H → O → ℝ) (o : Fin n → O) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i, φ (fit (s.fold i) fun j ↦ o j.1) (o i)
+
+/-- **5.1** Restriction to the training indices of a fold is measurable, and under the product
+law the training sample of fold `k` is independent of the observations in fold `k`. -/
+theorem indepFun_restrict_training {O : Type*} [MeasurableSpace O] (P : Measure O)
+    [IsProbabilityMeasure P] {n K : ℕ} (s : SampleSplit n K) (k : Fin K) :
+    Measurable (fun (x : Fin n → O) (j : s.training k) ↦ x j.1) ∧
+      IndepFun (fun (x : Fin n → O) (j : s.training k) ↦ x j.1)
+        (fun (x : Fin n → O) (j : {i : Fin n // s.fold i = k}) ↦ x j.1)
+        (Measure.pi fun _ : Fin n ↦ P) := sorry
 
 variable {Ω O H : Type*} [MeasurableSpace Ω] [MeasurableSpace O]
 
@@ -537,6 +576,9 @@ variable {X : Type*} [MeasurableSpace X]
 def observe (w : Bool × X × ℝ) : Bool × X × ℝ :=
   (w.1, w.2.1, if w.1 then w.2.2 else 0)
 
+/-- **6.1** The observed part is a measurable function of the full data. -/
+theorem measurable_observe : Measurable (observe : Bool × X × ℝ → Bool × X × ℝ) := sorry
+
 /-- **6.1** Missing at random with propensity `π`, in measure-theoretic form: for every
 measurable set `A` of covariate–response pairs, `Q (R = 1, (X, Y) ∈ A) = ∫_{(X,Y) ∈ A} π(X) dQ`. -/
 def IsMissingAtRandom (Q : Measure (Bool × X × ℝ)) (π : X → ℝ) : Prop :=
@@ -578,10 +620,9 @@ ignorable likelihood (Little–Rubin, Theorem 6.1A). -/
 theorem setOf_isMaxOn_observedLikelihood {Θ Φ : Type*} (ρ : Measure ℝ) (f : Θ → X → ℝ → ℝ)
     (π : Φ → X → ℝ) {n : ℕ} (o : Fin n → Bool × X × ℝ) (φ : Φ)
     (hpos : ∀ i, 0 < if (o i).1 then π φ (o i).2.1 else 1 - π φ (o i).2.1) :
-    {θ | ∀ θ', ∏ i, observedDensity ρ (f θ') (π φ) (o i) ≤
-        ∏ i, observedDensity ρ (f θ) (π φ) (o i)} =
-      {θ | ∀ θ', ∏ i, (if (o i).1 then f θ' (o i).2.1 (o i).2.2 else ∫ y, f θ' (o i).2.1 y ∂ρ) ≤
-        ∏ i, (if (o i).1 then f θ (o i).2.1 (o i).2.2 else ∫ y, f θ (o i).2.1 y ∂ρ)} := sorry
+    {θ | IsMaxOn (fun θ' ↦ ∏ i, observedDensity ρ (f θ') (π φ) (o i)) univ θ} =
+      {θ | IsMaxOn (fun θ' ↦ ∏ i,
+        (if (o i).1 then f θ' (o i).2.1 (o i).2.2 else ∫ y, f θ' (o i).2.1 y ∂ρ)) univ θ} := sorry
 
 /-- **6.3** The augmented inverse-probability-weighted estimating function
 `m(x) + r (y - m(x)) / π(x)`, evaluated on observed data. -/
@@ -677,25 +718,33 @@ def emQ (f : E → Z → ℝ) (θ θ' : E) : ℝ := ∫ z, Real.log (f θ z) ∂
 def IsEMStep (Θ : Set E) (f : E → Z → ℝ) (θ' θ'' : E) : Prop :=
   θ'' ∈ Θ ∧ ∀ θ ∈ Θ, emQ ρ f θ θ' ≤ emQ ρ f θ'' θ'
 
-/-- **7.2** The EM inequality: the gain in `Q` bounds the gain in observed log-likelihood
-(Little–Rubin, (8.18) with (8.17)). -/
+/-- **7.2** The EM identity and inequality: the gain in observed log-likelihood is the gain in
+`Q` plus a Kullback–Leibler divergence, so the gain in `Q` bounds it (Little–Rubin, (8.18) with
+(8.17)). -/
 theorem emQ_sub_le_obsLogLikelihood_sub (f : E → Z → ℝ) (θ θ' : E)
     (hpos : ∀ z, 0 < f θ z) (hpos' : ∀ z, 0 < f θ' z) (hm : Measurable (f θ))
     (hm' : Measurable (f θ')) (hi : Integrable (f θ) ρ) (hi' : Integrable (f θ') ρ)
     (hQ : Integrable (fun z ↦ Real.log (f θ z)) (missingLaw ρ f θ'))
     (hQ' : Integrable (fun z ↦ Real.log (f θ' z)) (missingLaw ρ f θ')) :
-    emQ ρ f θ θ' - emQ ρ f θ' θ' ≤ obsLogLikelihood ρ f θ - obsLogLikelihood ρ f θ' := sorry
+    obsLogLikelihood ρ f θ - obsLogLikelihood ρ f θ' =
+        emQ ρ f θ θ' - emQ ρ f θ' θ' +
+          (InformationTheory.klDiv (missingLaw ρ f θ') (missingLaw ρ f θ)).toReal ∧
+      emQ ρ f θ θ' - emQ ρ f θ' θ' ≤ obsLogLikelihood ρ f θ - obsLogLikelihood ρ f θ' := sorry
 
-/-- **7.2** Monotonicity of EM (Little–Rubin, Theorem 8.1). -/
+/-- **7.2** Monotonicity of EM (Little–Rubin, Theorem 8.1); at equality the conditional laws
+of the missing part and the values of `Q` agree. -/
 theorem obsLogLikelihood_le_of_isEMStep (Θ : Set E) (f : E → Z → ℝ) (θ' θ'' : E)
     (hθ' : θ' ∈ Θ) (h : IsEMStep ρ Θ f θ' θ'') (hpos : ∀ θ ∈ Θ, ∀ z, 0 < f θ z)
     (hm : ∀ θ ∈ Θ, Measurable (f θ)) (hi : ∀ θ ∈ Θ, Integrable (f θ) ρ)
     (hQ : ∀ θ ∈ Θ, Integrable (fun z ↦ Real.log (f θ z)) (missingLaw ρ f θ')) :
-    obsLogLikelihood ρ f θ' ≤ obsLogLikelihood ρ f θ'' := sorry
+    obsLogLikelihood ρ f θ' ≤ obsLogLikelihood ρ f θ'' ∧
+      (obsLogLikelihood ρ f θ' = obsLogLikelihood ρ f θ'' →
+        missingLaw ρ f θ'' = missingLaw ρ f θ' ∧ emQ ρ f θ'' θ' = emQ ρ f θ' θ') := sorry
 
 /-- **7.3** Regularity for the information identities on a neighbourhood `U`: positive
 measurable densities, `C²` in `θ`, with the complete-data scores, Hessians and density
-derivatives dominated by one `ρ`-integrable function, uniformly in `θ, θ' ∈ U`. -/
+derivatives dominated by one `ρ`-integrable function, uniformly in `θ, θ' ∈ U`, and complete-data
+log-likelihoods integrable under the conditional laws, so that `emQ` is not a junk `0`. -/
 structure EMRegular (f : E → Z → ℝ) (U : Set E) : Prop where
   /-- The neighbourhood is open. -/
   isOpen : IsOpen U
@@ -711,6 +760,9 @@ structure EMRegular (f : E → Z → ℝ) (U : Set E) : Prop where
     |f θ z| + ‖fderiv ℝ (fun θ ↦ f θ z) θ‖ + ‖fderiv ℝ (fderiv ℝ fun θ ↦ f θ z) θ‖ ≤ G z ∧
     (‖fderiv ℝ (fun θ ↦ Real.log (f θ z)) θ‖ ^ 2 +
       ‖fderiv ℝ (fderiv ℝ fun θ ↦ Real.log (f θ z)) θ‖) * f θ' z ≤ G z
+  /-- The complete-data log-likelihoods are integrable under the conditional laws. -/
+  integrable_log : ∀ θ ∈ U, ∀ θ' ∈ U,
+    Integrable (fun z ↦ Real.log (f θ z)) (missingLaw ρ f θ')
 
 /-- **7.3** The complete-data score at `θ` as a function of the missing part. -/
 def completeScore (f : E → Z → ℝ) (θ : E) (z : Z) : E :=
@@ -723,12 +775,13 @@ theorem hasGradientAt_obsLogLikelihood (f : E → Z → ℝ) (U : Set E) (hf : E
     HasGradientAt (obsLogLikelihood ρ f) (∫ z, completeScore f θ z ∂missingLaw ρ f θ) θ := sorry
 
 /-- **7.3** Louis's formula: the observed information is the complete information minus the
-conditional covariance of the complete score. -/
+conditional covariance of the complete score, which is positive semidefinite. -/
 theorem louis_formula [MeasurableSpace E] [BorelSpace E] (f : E → Z → ℝ) (U : Set E)
     (hf : EMRegular ρ f U) (θ : E) (hθ : θ ∈ U) :
     -fderiv ℝ (gradient (obsLogLikelihood ρ f)) θ =
       -fderiv ℝ (gradient fun θ'' ↦ emQ ρ f θ'' θ) θ
-        - covarianceOperator ((missingLaw ρ f θ).map (completeScore f θ)) := sorry
+        - covarianceOperator ((missingLaw ρ f θ).map (completeScore f θ)) ∧
+      (covarianceOperator ((missingLaw ρ f θ).map (completeScore f θ))).IsPositive := sorry
 
 /-- **7.4** The derivative of the EM map at a stationary point: `i_{com} · DM = i_{mis}`. -/
 theorem comp_fderiv_emMap_eq [MeasurableSpace E] [BorelSpace E] (f : E → Z → ℝ) (U : Set E)
@@ -770,7 +823,7 @@ theorem variance_bind (ν : Measure M) [IsProbabilityMeasure ν] (κ : Kernel M 
 
 /-- **8.1** The conditional law of total variance for nested σ-algebras. -/
 theorem condVar_ae_eq_condExp_condVar_add_condVar_condExp {Ω : Type*} {m₁ m₂ m₀ : MeasurableSpace Ω}
-    {μ : Measure Ω} [IsProbabilityMeasure μ] (h₁₂ : m₁ ≤ m₂) (h₂₀ : m₂ ≤ m₀) {Θ : Ω → ℝ}
+    {μ : Measure[m₀] Ω} [IsProbabilityMeasure μ] (h₁₂ : m₁ ≤ m₂) (h₂₀ : m₂ ≤ m₀) {Θ : Ω → ℝ}
     (hΘ : MemLp Θ 2 μ) :
     Var[Θ; μ | m₁] =ᵐ[μ] μ[Var[Θ; μ | m₂] | m₁] + Var[μ[Θ | m₂]; μ | m₁] := sorry
 
@@ -884,5 +937,8 @@ end Layer8
 #check @MeasureTheory.Measure.quantile_eq_of_le_cdf_iff
 #check @TauCeti.integral_norm_finiteMean_sub_sq
 #check @TauCeti.integral_finiteMean_sub_sq
+#check @ProbabilityTheory.gaussianReal
+#check @ProbabilityTheory.IndepFun
+#check @IsMaxOn
 
 end TauCetiRoadmap.MathematicalStatisticsSemiparametric
