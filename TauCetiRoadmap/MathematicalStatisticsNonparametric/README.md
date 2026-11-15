@@ -318,19 +318,25 @@ as follows, with its names as the contract:
 
 The asymptotic statistics roadmap MathematicalStatisticsAsymptotic owns the following, consumed
 by name and material:
-- weak convergence in `ℓ^∞(T)` with the continuous-mapping theorem, convergence from
+- weak convergence in `ℓ^∞(T)` with the continuous-mapping theorem (2.2), convergence from
   finite-dimensional laws plus asymptotic equicontinuity, and the uniqueness of a tight law
   given its finite-dimensional marginals (2.3);
 - the bracketing maximal inequality (3.3), stated with the extended outer expectation of 2.1,
-  and the classical Glivenko–Cantelli theorem (3.4);
+  and the classical Glivenko–Cantelli theorem for the empirical distribution function (3.4);
 - the classical Donsker theorem for the empirical distribution function with the Brownian bridge
-  limit, the Brownian bridge law described by its marginals;
-- the Donsker theorem for VC and bracketing classes (for 4.7 with estimated parameters);
-- the Lindeberg–Feller central limit theorem and the multivariate central limit theorem;
-- asymptotic normality of nondegenerate U-statistics with the Hoeffding projection and variance;
-- local asymptotic normality of quadratic-mean differentiable models, Le Cam's third lemma, and
-  the asymptotic power envelope for one-sided tests;
-- the argmax continuous-mapping theorem and the rate theorem for M-estimators;
+  limit (3.4), the Brownian bridge law described by its marginals (2.4);
+- the Donsker theorems for bracketing (3.4) and VC (3.5) classes (for 4.7 with estimated
+  parameters);
+- the Lindeberg–Feller central limit theorem and the multivariate central limit theorem (1.2);
+- asymptotic normality of nondegenerate U-statistics with the Hoeffding projection and variance
+  (6.2);
+- local asymptotic normality of quadratic-mean differentiable models (7.3), Le Cam's third lemma
+  (7.2), and the asymptotic power envelope for one-sided tests (8.2);
+- the argmax continuous-mapping theorem (4.3), whose hypotheses include the uniform tightness of
+  the maximizers (for every `ε > 0` a compact set contains them with outer probability at least
+  `1 - ε` for all large `n`), and the rate theorem for M-estimators (5.6), whose modulus bound is
+  stated with the extended outer expectation of 2.1 and which needs consistency in outer
+  probability;
 - Pitman efficiency (8.3) with its hypotheses, used in 4.4, and the efficiencies of the sign and
   Wilcoxon tests relative to the `t` test.
 
@@ -339,7 +345,7 @@ by name and material:
 The StochasticCalculus roadmap owns Wiener measure on `C(ℝ≥0, ℝ)`, Brownian bridges, and the
 law of large numbers `B t / t → 0` for Brownian motion. This roadmap consumes the existence of a
 process satisfying Mathlib's `IsBrownianReal` and the a.s. growth `B t / t → 0`, in 7.4. The
-Brownian bridge enters only through MathematicalStatisticsAsymptotic's Donsker theorem.
+Brownian bridge enters only through MathematicalStatisticsAsymptotic's Donsker theorem (3.4).
 
 ### From the OperatorTheory roadmaps
 
@@ -1219,7 +1225,8 @@ power envelope).
 - Logistic: `φ_f u = 2u - 1`, `I_f = ∫₀¹ (2u - 1)² du = 1/3`, and the Wilcoxon scores `φ u = u`
   give `⟨φ, φ_f⟩ / ‖φ - ½‖ = (1/6)/(1/√12) = 1/√3 = √I_f`: the envelope is attained.
 - Normal: the Wilcoxon scores give `⟨u, Φ⁻¹⟩ / ‖u - ½‖ = (1/(2√π)) √12 = √(3/π) = 0.97721`, below
-  `√I_f = 1`; its square `3/π` is the Wilcoxon efficiency at the normal law.
+  `√I_f = 1`; its square `3/π` is the Pitman efficiency of the Wilcoxon test relative to the
+  `t` test at the normal law (MathematicalStatisticsAsymptotic 8.3).
 
 ### 4.4 The Chernoff–Savage inequality
 
@@ -1245,9 +1252,9 @@ power envelope).
   in the first bullet and of finite variance `σ² > 0`, compare the normal-scores rank test with
   the two-sample `t` test. Each rejects when its standardized statistic exceeds a critical value
   `c_N` calibrated to level at most `α` at every `N` under the null law with the fixed `f`
-  (exactly, for the distribution-free rank statistic) with `c_N → z_α`. Their local slopes, from 4.3
-  and MathematicalStatisticsAsymptotic
-  8.3, are `√(λ (1 - λ)) ⟨Φ⁻¹, φ_f⟩` and `√(λ (1 - λ))/σ`, both positive and finite (the first by
+  (exactly, for the distribution-free rank statistic) with `c_N → z_α`. Their local slopes,
+  from 4.3 and MathematicalStatisticsAsymptotic 8.3, are `√(λ (1 - λ)) ⟨Φ⁻¹, φ_f⟩` and
+  `√(λ (1 - λ))/σ`, both positive and finite (the first by
   the first bullet, since the integrand is positive), with null standard deviation `1` after
   standardization. The model is continuous in total variation in the shift for each `N`, and
   both tests have nondecreasing power functions in the shift (the normal scores are increasing,
@@ -1495,13 +1502,14 @@ For a bounded symmetric probability density `K` with `μ₂ = ∫ u² K` and `R(
   `½ h² μ₂ f''(x) + o(h²)` by dominated convergence with the bound `‖f''‖_∞ u² K(u)`; the
   variance is `(n h)⁻¹ (R(K) f(x) + o(1))`, using `K² ≤ ‖K‖_∞ K`; the summands are bounded by
   `2 ‖K‖_∞ / √(n h)`, so the Lindeberg–Feller theorem of MathematicalStatisticsAsymptotic
-  applies, and Slutsky; if `n h⁵ → 0` the bias term is negligible.
+  (1.2) applies, and Slutsky; if `n h⁵ → 0` the bias term is negligible.
 - **Higher order** (van der Vaart, Thm 24.2 and the remark after it, p. 346): for an integer
   `m ≥ 1`, `f ∈ 𝓕_{m,M}` and a kernel `K` of order `m - 1` (not necessarily nonnegative) with
   `∫ |y|^m |K| < ∞` and `∫ K² < ∞`, `h = n^{-1/(2m+1)}` gives
   `sup_{f ∈ 𝓕_{m,M}} E ∫ (f̂_h - f)² ≤ C_{m,M} n^{-2m/(2m+1)}`.
 
-*Needs:* 5.1; Foundations 8.4, 9.3; MathematicalStatisticsAsymptotic: Lindeberg–Feller; Mathlib
+*Needs:* 5.1; Foundations 8.4, 9.3; MathematicalStatisticsAsymptotic 1.2 (Lindeberg–Feller);
+Mathlib
 `Measure.conv`, `integral_prod`.
 
 **Checks** (python).
@@ -1631,7 +1639,7 @@ For i.i.d. `(X i, Y i)` with `m(x) = E[Y | X = x]`, `σ²(x) = Var(Y | X = x)`, 
   `√(n h) (m̂_h(x₀) - m(x₀) - ½ h² μ₂ (m''(x₀) + 2 m'(x₀) f_X'(x₀)/f_X(x₀)))` converges in law
   to `N(0, R(K) σ²(x₀)/f_X(x₀))`.
 
-*Needs:* 5.4; Foundations 8.4; MathematicalStatisticsAsymptotic: Lindeberg–Feller.
+*Needs:* 5.4; Foundations 8.4; MathematicalStatisticsAsymptotic 1.2 (Lindeberg–Feller).
 
 ### 5.6 Stone's consistency theorem
 
@@ -1774,7 +1782,7 @@ For i.i.d. `(X i, Y i)` with `m(x) = E[Y | X = x]`, `σ²(x) = Var(Y | X = x)`, 
 ### Dependencies
 
 Layer 2 (lower bounds in 5.9); Foundations 8.4, 8.5, 9.3; MathematicalStatisticsAsymptotic:
-Lindeberg–Feller; Tau Ceti approximate identities and McDiarmid; Mathlib's `RKHS`.
+Lindeberg–Feller (1.2); Tau Ceti approximate identities and McDiarmid; Mathlib's `RKHS`.
 
 ## Layer 6: the Gaussian sequence model
 
@@ -2155,7 +2163,7 @@ For `x : Fin n → ℝ` with positive entries, `F̂_n` the empirical distributio
   `ĥₙ = n^{1/3}(ŝₙ(aₙ) - x₀)` is the smallest maximizer over `h ≥ -n^{1/3} x₀` of
   `Mₙ(h) = Zₙ(h) + n^{2/3}(F(x₀ + n^{-1/3} h) - F(x₀) - a n^{-1/3} h) - u h`, with `Zₙ` the local
   empirical process below; extend `Mₙ` to the left of `-n^{1/3} x₀` by a value below its
-  maximum. The four hypotheses of the argmax theorem of MathematicalStatisticsAsymptotic are met
+  maximum. The hypotheses of the argmax theorem of MathematicalStatisticsAsymptotic (4.3) are met
   as follows.
   - Convergence on compacts: `Mₙ → M`, `M(h) = √f(x₀) W(h) + ½ f'(x₀) h² - u h`, weakly in
     `ℓ^∞([-K, K])` for every `K`, by the local empirical-process limit below and the deterministic
@@ -2163,20 +2171,21 @@ For `x : Fin n → ℝ` with positive entries, `F̂_n` the empirical distributio
     differentiability of `f` at `x₀`.
   - The limit: its paths are continuous, and it has an a.s. unique maximizer `T`, by the
     uniqueness bullet after Brownian scaling; `T` is a real random variable, hence tight.
-  - Compact containment of `ĥₙ`: the rate theorem of MathematicalStatisticsAsymptotic, applied
+  - Uniform tightness of `ĥₙ`: the rate theorem of MathematicalStatisticsAsymptotic (5.6), applied
     to the fixed criterion `𝕄(t) = F(x₀ + t) - F(x₀) - a t`, which satisfies
     `𝕄(t) ≤ ¼ f'(x₀) t²` near `0`, and to `𝕄ₙ(t) = F̂ₙ(x₀ + t) - F̂ₙ(x₀) - aₙ t`, with modulus
     `φₙ(δ) = (√δ + n^{1/6} δ)/2`, from the bracketing maximal inequality for the indicators of
     `(x₀, x₀ + t]` plus the drift `n^{-1/3} |u| δ`, the factor `1 + |u|` going into the constant
-    of the modulus bound; `φₙ(δ)/δ^{3/2}` is decreasing and `rₙ = n^{1/3}` gives
+    of the modulus bound, which is stated with the extended outer expectation (2.1); `φₙ(δ)/δ^{3/2}`
+    is decreasing and `rₙ = n^{1/3}` gives
     `rₙ² φₙ(1/rₙ) = √n`. Its consistency hypothesis
     `ŝₙ(aₙ) → x₀` in probability holds because `𝕄ₙ(t) ≤ 1 - aₙ t` keeps the maximizer in a
     bounded interval once `aₙ > 0`, `𝕄` is concave (`F` is concave on `[0, ∞)`) with
     `𝕄 ≤ ¼ f'(x₀) ε² < 0` outside `(-ε, ε)`, and `𝕄ₙ - 𝕄 → 0` uniformly on bounded intervals in
-    probability (Glivenko–Cantelli). The
+    probability (the classical Glivenko–Cantelli theorem, 3.4). The
     conclusion `ĥₙ = O_P(1)` says that for every `ε > 0` there is `M` with
-    `P*(|ĥₙ| > M) ≤ ε` for all large `n`, which is the compact containment of the argmax
-    theorem with the compact set `[-M, M]`.
+    `P*(|ĥₙ| > M) ≤ ε` for all large `n`, which is the uniform tightness hypothesis of the
+    argmax theorem with the compact set `[-M, M]`.
   - Near-maximization: `ĥₙ` is an exact maximizer.
 
   The argmax theorem gives `ĥₙ ⇝ T`; `T` has a continuous law, so
@@ -2210,8 +2219,8 @@ For `x : Fin n → ℝ` with positive entries, `F̂_n` the empirical distributio
 *Needs:* 7.3; Mathlib `IsBrownianReal`; StochasticCalculus: `B t / t → 0`;
 MathematicalStatisticsAsymptotic: the Lindeberg–Feller theorem (1.2), convergence from marginals and
 equicontinuity with uniqueness from marginals (2.3), the bracketing maximal inequality (3.3), the
-Glivenko–Cantelli theorem (3.4), the rate theorem for M-estimators and the argmax
-continuous-mapping theorem.
+Glivenko–Cantelli theorem (3.4), the argmax continuous-mapping theorem (4.3) and the rate
+theorem for M-estimators (5.6).
 
 **Checks.**
 
@@ -2255,9 +2264,11 @@ Ceti's `TauCeti.LogConcave f` and `∫⁻ f = 1`.
   (Samworth–Shah, p. 266 and p. 272).
 - **Rate in dimension one** (Samworth–Shah, Thm 9.26(a), p. 279): for `d = 1`, `n ≥ 2` and samples
   from `f₀ ∈ 𝓕_1`, `sup_{f₀} E sqHellinger(f̂_n, f₀) ≤ C n^{-4/5}`, `C` universal. Proof: the
-  bracketing entropy of `𝓕_1` in Hellinger distance after affine standardization, and the
-  Hellinger rate theorem for maximum likelihood (MathematicalStatisticsAsymptotic: the rate
-  theorem for M-estimators).
+  peeling argument of the rate theorem of MathematicalStatisticsAsymptotic (5.6), carried out in
+  expectation and uniformly over `𝓕_1` after affine standardization, for the criterion
+  `log ((f + f₀)/(2 f₀))`, whose mean is at most a negative multiple of `sqHellinger(f, f₀)`; the
+  modulus comes from the bracketing maximal inequality (3.3) with the Hellinger bracketing entropy
+  of the standardized class. The rate theorem itself gives only an `O_P` rate at each `f₀`.
 - **Lower bounds** (Samworth–Shah, Thm 9.26(b), p. 279): there is a universal `c > 0` such that
   for every `d ≥ 1` and `n ≥ d + 1`,
   `sup_{f₀ ∈ 𝓕_d} E sqHellinger(f̃_n, f₀) ≥ c n^{-4/5}` for `d = 1` and `≥ c n^{-2/(d+1)}` for
@@ -2268,7 +2279,8 @@ Ceti's `TauCeti.LogConcave f` and `∫⁻ f = 1`.
   and by interior bumps of width `n^{-1/5}` for `d = 1`, with the Hellinger form of 2.5.
 
 *Needs:* 2.5; Tau Ceti `TauCeti.LogConcave`, `LogConcave.lintegral_prod_right`;
-MathematicalStatisticsAsymptotic: the rate theorem for M-estimators; Mathlib `convexHull`,
+MathematicalStatisticsAsymptotic: the bracketing maximal inequality (3.3) and the peeling argument
+of the rate theorem (5.6); Mathlib `convexHull`,
 `ConcaveOn`, `UpperSemicontinuous`.
 
 **Checks.**
@@ -2304,8 +2316,9 @@ MathematicalStatisticsAsymptotic: the rate theorem for M-estimators; Mathlib `co
 ### Dependencies
 
 Layers 2 and 5; Foundations 9.1; MathematicalStatisticsAsymptotic: the Lindeberg–Feller
-theorem, convergence from marginals and equicontinuity, the bracketing maximal inequality, the
-Glivenko–Cantelli theorem, the rate theorem for M-estimators and the argmax theorem;
+theorem (1.2), convergence from marginals and equicontinuity (2.3), the bracketing maximal
+inequality (3.3), the Glivenko–Cantelli theorem (3.4), the argmax theorem (4.3) and the rate
+theorem for M-estimators (5.6);
 StochasticCalculus: the growth of Brownian motion; Tau Ceti log-concavity.
 
 ## Layer 8: functional data
