@@ -219,25 +219,26 @@ angerWeberA n z = (π cos nπ)⁻¹ ∂_ν(𝐉_ν(z) − J_ν(z))|_{ν=n}      
   first, holomorphic on `Complex.slitPlane`, with `deriv` in the order at integer orders; the
   sector filter; and the spherical functions `Complex.sphericalBesselJ` and
   `Complex.modifiedSphericalBesselI1`, `…I2`.
-- 1.1–1.3: Bessel's equation for `J_ν`, `Y_ν`, `H⁽¹⁾_ν`, `H⁽²⁾_ν`, uniqueness and the span of its
+- 1.1, 1.4: Bessel's equation for `J_ν`, `Y_ν`, `H⁽¹⁾_ν`, `H⁽²⁾_ν`, uniqueness and the span of its
   solutions on the slit plane, the connection formulas 10.4.1–10.4.8 and the Wronskians
   10.5.1–10.5.5; 1.2: holomorphy in the order. For 1.2–1.5, 2.1, 3.1–3.3 and 4.1.
-- 1.4: the recurrences and derivatives 10.6.1–10.6.7, for 2.2.
-- 1.7–1.8: `I_ν`, `K_ν`, their equation, connection formulas and Wronskians, for 1.4.
-- 2.2: the power series 10.2.2 and 10.8.1 and the limiting forms of 2.1, for Layers 1–2.
-- 3.1: Bessel's integral 10.9.2, Poisson's integral 10.9.4 and Schläfli's integrals 10.9.6–10.9.7,
+- 1.5: the recurrences and derivatives 10.6.1–10.6.7, for 2.2.
+- 1.3–1.4: `I_ν`, `K_ν`, their equation, connection formulas and Wronskians, for 1.4.
+- Its Conventions and 2.1: the power series 10.2.2 and 10.8.1, and 2.2: the limiting forms, for
+  Layers 1–2.
+- 5.1: Bessel's integral 10.9.2, Poisson's integral 10.9.4 and Schläfli's integrals 10.9.6–10.9.7,
   for Layer 3 and 1.5, and the Poisson integral 10.32.2 of `I_ν`, for 6.2.
-- 2.4: the multiplication and addition theorems 10.23.1–10.23.5, and 2.6: the Neumann expansion
+- 4.2: the multiplication and addition theorems 10.23.1–10.23.5, and 4.4: the Neumann expansion
   10.23.15 of `(z/2)^ν`, for 2.5.
-- 4.3: the half-odd orders 10.16.1–10.16.2 and 10.39.1–10.39.2, for 2.4.
-- 5.1–5.2: the expansions of `H⁽¹⁾_ν`, `H⁽²⁾_ν`, `K_ν`, `J_ν`, `Y_ν` and `I_ν` for large argument,
+- 2.3: the half-odd orders 10.16.1–10.16.2 and 10.39.1–10.39.2, for 2.4.
+- 6.1–6.2: the expansions of `H⁽¹⁾_ν`, `H⁽²⁾_ν`, `K_ν`, `J_ν`, `Y_ν` and `I_ν` for large argument,
   for Layer 4.
-- Its Conventions and 6.1: the Debye polynomials `Real.debyeU k` and Debye's expansions of `I_ν`,
+- Its Conventions and 9.1: the Debye polynomials `Real.debyeU k` and Debye's expansions of `I_ν`,
   `K_ν` for real large order, for the check in 6.2 and for 11.11.13_5 in 6.3.
-- 8.1: the primitive 10.22.1, and 8.4: the primitive 10.43.1, for 2.3; 8.2: the Mellin
+- 11.1: the primitive 10.22.1, and 11.4: the primitive 10.43.1, for 2.3; 11.2: the Mellin
   transforms 10.22.43–10.22.44 of `J_ν` and `Y_ν`, for 3.2.
-- 5.1 also for 3.2–3.3: the large-argument expansions of `H⁽¹⁾_ν`, `H⁽²⁾_ν`; and 2.2, 2.6 for 2.5.
-- 9.1–9.2: the spherical functions and their explicit forms, for 2.4.
+- 6.1 also for 3.2–3.3: the large-argument expansions of `H⁽¹⁾_ν`, `H⁽²⁾_ν`; and 2.1, 4.4 for 2.5.
+- 3.1–3.2: the spherical functions and their explicit forms, for 2.4.
 
 ### From [SpecialFunctionsAiry](../SpecialFunctionsAiry/README.md)
 
@@ -380,7 +381,7 @@ The definitions of [Conventions](#conventions): `lommelSmallS`, `lommelCapitalS`
 *Suggested names:* `differentiable_lommelCapitalS` (the removable singularities),
 `lommelCapitalS_ode` (11.9.1 for `S_{μ,ν}`).
 
-*Needs:* 1.1; SpecialFunctionsBessel 1.1–1.3.
+*Needs:* 1.1; SpecialFunctionsBessel 1.1–1.2, 1.4.
 
 ### 1.3 The Struve functions
 
@@ -414,7 +415,7 @@ targets:
 
 *Suggested names:* `hasSum_struveH` (11.2.1).
 
-*Needs:* 1.1; SpecialFunctionsBessel Conventions, 1.1–1.2, 1.7, 2.2; Tau Ceti
+*Needs:* 1.1; SpecialFunctionsBessel Conventions, 1.1–1.3, 2.1; Tau Ceti
 `Complex.hasSum_regularizedHGFun`; Mathlib `Complex.regularizedHGFun`.
 
 ### 1.4 Struve's equations and their general solutions
@@ -441,7 +442,7 @@ The equations are the coefficient recurrence of `𝐅₁₂`; the general soluti
 
 *Suggested names:* `struveH_ode` (11.2.7), `struve_general_solution` (11.2.11).
 
-*Needs:* 1.1, 1.3; SpecialFunctionsBessel 1.1–1.3, 1.7–1.8.
+*Needs:* 1.1, 1.3; SpecialFunctionsBessel 1.1–1.5.
 
 ### 1.5 The Anger and Weber integrals and their equations
 
@@ -470,7 +471,7 @@ The definitions of [Conventions](#conventions): `angerJ`, `weberE`, `angerWeberA
 
 *Suggested names:* `differentiable_angerWeberA` (the gluing), `angerJ_eq_besselJ_add` (11.10.15).
 
-*Needs:* 1.1; SpecialFunctionsBessel 1.1–1.3, 3.1.
+*Needs:* 1.1; SpecialFunctionsBessel 1.1–1.2, 1.4, 5.1.
 
 ### Examples
 
@@ -483,7 +484,7 @@ The definitions of [Conventions](#conventions): `angerJ`, `weberE`, `angerWeberA
 
 ### Dependencies
 
-SpecialFunctionsBessel Conventions, 1.1–1.3, 1.7–1.8, 2.2, 3.1; Tau Ceti
+SpecialFunctionsBessel Conventions, 1.1–1.5, 2.1, 5.1; Tau Ceti
 `Complex.hasSum_regularizedHGFun`; Mathlib.
 
 ## Layer 2: relations, recurrences and closed forms
@@ -516,7 +517,7 @@ SpecialFunctionsBessel Conventions, 1.1–1.3, 1.7–1.8, 2.2, 3.1; Tau Ceti
   `𝐄₁ = 2/π − 𝐇₁`, which is 11.10.26.
 - `S_{0,0}(1) = (π/2) 𝐊₀(1) = 0.75461 00257 70…`.
 
-*Needs:* Layer 1; SpecialFunctionsBessel 1.1–1.3, 3.1; Tau Ceti
+*Needs:* Layer 1; SpecialFunctionsBessel 1.1–1.2, 1.4, 5.1; Tau Ceti
 `Complex.hasSum_regularizedHGFun`.
 
 ### 2.2 Three-term recurrences and derivative identities
@@ -553,7 +554,7 @@ SpecialFunctionsBessel Conventions, 1.1–1.3, 1.7–1.8, 2.2, 3.1; Tau Ceti
 
 *Suggested names:* `struveH_recurrence` (11.4.23).
 
-*Needs:* 1.2–1.5, 2.1; SpecialFunctionsBessel 1.4.
+*Needs:* 1.2–1.5, 2.1; SpecialFunctionsBessel 1.5.
 
 ### 2.3 Primitives
 
@@ -580,7 +581,7 @@ SpecialFunctionsBessel Conventions, 1.1–1.3, 1.7–1.8, 2.2, 3.1; Tau Ceti
 
 *Suggested names:* `hasDerivAt_besselJ_struveH` (10.22.2).
 
-*Needs:* 1.3, 2.2; SpecialFunctionsBessel 1.4, 1.8, 8.1, 8.4.
+*Needs:* 1.3, 2.2; SpecialFunctionsBessel 1.4–1.5, 11.1, 11.4.
 
 ### 2.4 Elementary and Fresnel forms at half-odd orders
 
@@ -609,7 +610,7 @@ SpecialFunctionsBessel Conventions, 1.1–1.3, 1.7–1.8, 2.2, 3.1; Tau Ceti
 
 *Suggested names:* `struveH_half` (11.4.5), `angerJ_neg_half` (11.10.19).
 
-*Needs:* 1.3, 2.1; SpecialFunctionsBessel 4.3, 9.1–9.2; SpecialFunctionsEiLiErfIncompleteGamma
+*Needs:* 1.3, 2.1; SpecialFunctionsBessel 2.3, 3.1–3.2; SpecialFunctionsEiLiErfIncompleteGamma
 Conventions, 11.4.
 
 ### 2.5 Neumann-type series in Bessel functions
@@ -647,7 +648,7 @@ expansions are the same computation on 11.9.3.
   `𝐇₀(z) ∼ 2z/π` (11.2.3).
 - 11.9.7 at `μ = ν` with 2.1 is 11.4.18.
 
-*Needs:* 1.2–1.3, 2.1; SpecialFunctionsBessel 2.2, 2.4, 2.6.
+*Needs:* 1.2–1.3, 2.1; SpecialFunctionsBessel 2.1, 4.2, 4.4.
 
 ### 2.6 The relative bound and other sheets
 
@@ -682,7 +683,7 @@ expansions are the same computation on 11.9.3.
 
 ### Dependencies
 
-Layer 1; SpecialFunctionsBessel 1.1–1.4, 1.8, 2.2, 2.4, 2.6, 3.1, 4.3, 8.1, 8.4, 9.1–9.2;
+Layer 1; SpecialFunctionsBessel 1.1–1.2, 1.4–1.5, 2.1, 2.3, 3.1–3.2, 4.2, 4.4, 5.1, 11.1, 11.4;
 SpecialFunctionsEiLiErfIncompleteGamma Conventions, 11.4; Tau Ceti
 `Complex.hasSum_regularizedHGFun`.
 
@@ -726,15 +727,15 @@ For `Re(μ ± ν) > −1`, variation of parameters from `0` with the Wronskian 1
 `s_{μ,ν}(x) = (π/2)(Y_ν(x) ∫₀^x t^μ J_ν dt − J_ν(x) ∫₀^x t^μ Y_ν dt)` (Gradshteyn–Ryzhik 8.571,
 p. 955; Dingle, Ch. XVIII §1, (4), p. 371), since both sides solve the Lommel equation and are
 `o(|x^{±ν}|)` at `0`. For `Re μ < ½` the Mellin transforms 10.22.43–10.22.44 (SpecialFunctionsBessel
-8.2) split `∫₀^x = ∫₀^∞ − ∫_x^∞`, and the constants `∫₀^∞` give the bracket of 11.9.5. Writing
+11.2) split `∫₀^x = ∫₀^∞ − ∫_x^∞`, and the constants `∫₀^∞` give the bracket of 11.9.5. Writing
 `J_ν`, `Y_ν` through `H⁽¹⁾_ν`, `H⁽²⁾_ν` and moving each path `∫_x^∞` to the ray from `x` on which
 its Hankel function decays continues the representation to the slit plane with the stated bound
-(SpecialFunctionsBessel 5.1).
+(SpecialFunctionsBessel 6.1).
 
 **Checks.**
 - At `μ = 0.2`, `ν = 0.3`, `x = 2` both sides are `0.53377 77881 822…`.
 
-*Needs:* 1.2; SpecialFunctionsBessel 1.1–1.3, 5.1, 8.2.
+*Needs:* 1.2; SpecialFunctionsBessel 1.1–1.2, 1.4, 6.1, 11.2.
 
 ### 3.3 Laplace integrals
 
@@ -760,7 +761,7 @@ its Hankel function decays continues the representation to the slit plane with t
   `S_{1,ν}(z) = z ∫₀^∞ e^{−z sinh t} cosh(νt) cosh t dt`; hence `S_{0,ν} = (π/2)(𝐀_ν + 𝐀_{−ν})` on
   the slit plane (Magnus–Oberhettinger–Soni, §3.10.1, p. 111).
 
-The routes: for `𝐊_ν`, Schläfli's integral of `Y_ν` (SpecialFunctionsBessel 3.1) and the rotation
+The routes: for `𝐊_ν`, Schläfli's integral of `Y_ν` (SpecialFunctionsBessel 5.1) and the rotation
 of the path for `Re ν > −½` (Olver §15.2), then analytic continuation in `ν`, since for fixed `z`
 with `Re z > 0` both sides are entire in `ν` (1.3, SpecialFunctionsBessel 1.2); for `𝐀_ν`,
 Schläfli's integral of `J_ν` subtracted from the definition of `𝐉_ν`; for `S_{0,ν}` and `S_{1,ν}`,
@@ -775,7 +776,7 @@ SpecialFunctionsHypergeometric 5.1), so `R` continues to `|ph z| ≤ π − δ` 
 (AsymptoticExpansions 4.3). On the parameter region of the Hankel representation (3.2),
 `R − S_{μ,ν}` solves Bessel's equation and is `O(|z|^K)` on both rays `ph z = ±π/2`; a nonzero
 combination of `H⁽¹⁾_ν` and `H⁽²⁾_ν` grows exponentially on one of them (SpecialFunctionsBessel
-5.1), so `R = S_{μ,ν}` there. Both sides are entire in `μ` and in `ν` (1.2;
+6.1), so `R = S_{μ,ν}` there. Both sides are entire in `μ` and in `ν` (1.2;
 SpecialFunctionsHypergeometric 1.4 and dominated convergence for `R`), so `R = S_{μ,ν}` for all
 parameters.
 
@@ -794,7 +795,7 @@ parameters.
 *Suggested names:* `struveK_eq_integral` (11.5.2), `angerWeberA_eq_integral` (11.10.4),
 `lommelCapitalS_eq_laplace` (the Laplace representation).
 
-*Needs:* 1.2–1.5, 2.1, 3.2; SpecialFunctionsBessel 1.2, 3.1, 5.1; SpecialFunctionsHypergeometric
+*Needs:* 1.2–1.5, 2.1, 3.2; SpecialFunctionsBessel 1.2, 5.1, 6.1; SpecialFunctionsHypergeometric
 1.2–1.4, 3.1, 5.1; AsymptoticExpansions 4.3.
 
 ### 3.4 Barnes contour integrals for `𝐇_ν` and `𝐋_ν`
@@ -853,7 +854,7 @@ need the following bounds, which this roadmap owns:
 
 ### Dependencies
 
-Layers 1–2; SpecialFunctionsBessel 1.1–1.3, 3.1, 5.1, 8.2; SpecialFunctionsHypergeometric
+Layers 1–2; SpecialFunctionsBessel 1.1–1.2, 1.4, 5.1, 6.1, 11.2; SpecialFunctionsHypergeometric
 1.2–1.4, 3.1, 5.1; AsymptoticExpansions 4.3, 8.2, 8.6; ZerosOfLFunctions 1.3.
 
 ## Layer 4: large argument
@@ -909,7 +910,7 @@ satisfy; each step lowers `Re ν` by `1`.
 
 *Suggested names:* `isBigO_struveK_sub_sum` (11.6.1).
 
-*Needs:* 1.3, 2.2, 3.1, 3.3; SpecialFunctionsBessel 1.8, 5.1–5.2; AsymptoticExpansions 4.2–4.3,
+*Needs:* 1.3, 2.2, 3.1, 3.3; SpecialFunctionsBessel 1.4–1.5, 6.1–6.2; AsymptoticExpansions 4.2–4.3,
 5.2, 5.4.
 
 ### 4.3 The Anger–Weber functions
@@ -926,7 +927,7 @@ rotation of the path (AsymptoticExpansions 4.3).
 **Checks.**
 - `F₀ = G₀ = 1`, so `𝐀_ν(z) ∼ 1/(πz)`; at `ν = 0`, `𝐀₀ = ½𝐊₀ ∼ 1/(πz)` by 4.2.
 
-*Needs:* 1.5, 2.1, 3.3; AsymptoticExpansions 4.2–4.3; SpecialFunctionsBessel 5.1–5.2.
+*Needs:* 1.5, 2.1, 3.3; AsymptoticExpansions 4.2–4.3; SpecialFunctionsBessel 6.1–6.2.
 
 ### 4.4 The integrated Struve functions
 
@@ -955,7 +956,7 @@ The first splits `∫₀^z = ∫₀^∞ − ∫_z^∞`, applies 4.2 with the fir
 
 ### Dependencies
 
-Layers 1–3; SpecialFunctionsBessel 1.8, 5.1–5.2; AsymptoticExpansions 1.5, 4.2–4.3, 5.2, 5.4.
+Layers 1–3; SpecialFunctionsBessel 1.4–1.5, 6.1–6.2; AsymptoticExpansions 1.5, 4.2–4.3, 5.2, 5.4.
 
 ## Layer 5: integrals over the half-line
 
@@ -1050,7 +1051,7 @@ Sources), and 11.11.7 from 11.10.22–11.10.23 and 11.6.5.
 - **Debye's leading term in a complex sector** (auxiliary): for fixed `λ > 0`, as `ν → ∞` in
   `|ph ν| ≤ π/2 − δ`, `I_ν(λν) ∼ e^{νη}/((2πν)^{1/2} (1 + λ²)^{1/4})` with
   `η = (1 + λ²)^{1/2} + ln(λ/(1 + (1 + λ²)^{1/2}))`. This is the first term of 10.41.3 for complex
-  `ν` and real `λ`, which SpecialFunctionsBessel 6.1 states for real `ν`.
+  `ν` and real `λ`, which SpecialFunctionsBessel 9.1 states for real `ν`.
 - For fixed `λ > 0`, `𝐋_ν(λν) ∼ I_ν(λν)` as `ν → ∞` in `|ph ν| ≤ π/2 − δ`
   (`struveL_isEquivalent_besselI`; DLMF 11.6.9).
 
@@ -1066,11 +1067,11 @@ gives 11.6.9 as `𝐋_ν = I_ν + 𝐌_ν`.
 
 **Checks.**
 - `c₀ = 1` and `c₁(λ) = 2λ⁻²` from the definition: `t/(λt − ln(1 + t²)) = λ⁻¹(1 + t/λ + O(t²))`.
-- Debye's leading term at real `ν` agrees with SpecialFunctionsBessel 6.1.
+- Debye's leading term at real `ν` agrees with SpecialFunctionsBessel 9.1.
 
 *Suggested names:* `isBigO_struveK_scaled` (11.6.6), `struveL_isEquivalent_besselI` (11.6.9).
 
-*Needs:* 1.3, 3.1, 3.3, 4.2; SpecialFunctionsBessel 3.1, 6.1; AsymptoticExpansions 4.2, 5.4–5.5;
+*Needs:* 1.3, 3.1, 3.3, 4.2; SpecialFunctionsBessel 5.1, 9.1; AsymptoticExpansions 4.2, 5.4–5.5;
 ZerosOfLFunctions 1.2; Mathlib `PowerSeries`.
 
 ### 6.3 The Anger–Weber function at argument proportional to the order
@@ -1096,7 +1097,7 @@ With `a_k(λ)` of [Conventions](#conventions) and, for `0 < λ < 1`,
   substitution `t = u + iπ/2` turns the phase `λ sinh t − t` into `iλ cosh u − u − iπ/2`, the phase
   of the integral `½ ∫_ℝ e^{−ν(z cosh u − u)} du = K_ν(νz)` at `z = iλ`. For `z > 0`, Laplace's
   method (AsymptoticExpansions 5.4) on that integral and the uniqueness of asymptotic expansions
-  against 10.41.4 (SpecialFunctionsBessel 6.1) identify its saddle coefficients with
+  against 10.41.4 (SpecialFunctionsBessel 9.1) identify its saddle coefficients with
   `(−1)ᵏ U_k(p) (1 + z²)^{−1/4}`, `p = (1 + z²)^{−1/2}`, with the normalization `(½)ₖ`. Both sides
   are holomorphic in `z` along the segment from `1` to `iλ`, which avoids the branch points
   `±i`, and the identity continues to `z = iλ`, where `1 + z² = 1 − λ²`;
@@ -1130,7 +1131,7 @@ For 11.11.8 with `0 < λ < 1` the critical points `t = arccosh(1/λ) ± πi` giv
 
 *Suggested names:* `isBigO_angerWeberA_scaled` (11.11.8).
 
-*Needs:* 1.5, 3.3; SpecialFunctionsBessel Conventions, 6.1; AsymptoticExpansions 4.2–4.3, 5.1,
+*Needs:* 1.5, 3.3; SpecialFunctionsBessel Conventions, 9.1; AsymptoticExpansions 4.2–4.3, 5.1,
 5.4–5.5; Mathlib `PowerSeries`.
 
 ### Examples
@@ -1139,7 +1140,7 @@ For 11.11.8 with `0 < λ < 1` the critical points `t = arccosh(1/λ) ± πi` giv
 
 ### Dependencies
 
-Layers 1–4; SpecialFunctionsBessel Conventions, 3.1, 6.1; AsymptoticExpansions 4.2–4.3, 5.1,
+Layers 1–4; SpecialFunctionsBessel Conventions, 5.1, 9.1; AsymptoticExpansions 4.2–4.3, 5.1,
 5.4–5.5; ZerosOfLFunctions 1.2.
 
 ## Layer 7: the turning point `z = ν`

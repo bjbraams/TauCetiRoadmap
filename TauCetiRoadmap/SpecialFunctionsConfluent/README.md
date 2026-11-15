@@ -153,7 +153,7 @@ inputs, not targets:
   for `whittakerM` and `whittakerW` at `y > 0` through the agreement of 2.4.
 
 DLMF 13.6.9 and 13.6.10 are DLMF 10.39.5 and 10.39.6 rearranged; 10.39.5 is a target of
-SpecialFunctionsBessel (its 4.3) and is consumed for 13.6.9, and 10.39.6 is a target here (6.2).
+SpecialFunctionsBessel (its 8.1) and is consumed for 13.6.9, and 10.39.6 is a target here (6.2).
 
 **Auxiliary results owned here**, which the layers need and which neither Mathlib, Tau Ceti nor a
 consumed roadmap provides:
@@ -426,14 +426,14 @@ The following are consumed with the hypotheses and conventions stated there.
 - `Y_ν`, `H⁽¹⁾_ν`, `H⁽²⁾_ν`, `I_ν` and `K_ν`
   ([its Conventions](../SpecialFunctionsBessel/README.md#conventions)), with
   their equations, holomorphy in `z` and `ν`, connection formulas and recurrences
-  ([its Layer 1](../SpecialFunctionsBessel/README.md#layer-1-definitions-the-equations-connection-formulas-and-wronskians)),
-  the Kummer form 10.39.5 of `I_ν` (its 4.3) and the integral 10.32.9 of `K_ν` (its 3.1), for
+  ([its Layer 1](../SpecialFunctionsBessel/README.md#layer-1-the-equations-and-their-standard-solutions)),
+  the Kummer form 10.39.5 of `I_ν` (its 8.1) and the integral 10.32.9 of `K_ν` (its 5.1), for
   13.4.3, 13.4.7, 13.6.9–13.6.11_2, 13.10.8–13.10.9, 13.10.13–13.10.16, 13.11.1–13.11.3,
   13.16.3–13.16.4, 13.16.8, 13.18.8–13.18.9, 13.23.6–13.23.12, 13.24.1–13.24.2 and the Bessel
   relations of 6.2.
 - Sturm comparison, an auxiliary target of
-  [its 7.1](../SpecialFunctionsBessel/README.md#71-reality-simplicity-and-enumeration), for the
-  zero counts of 9.1.
+  [its 10.1](../SpecialFunctionsBessel/README.md#101-existence-reality-and-simplicity-of-the-zeros),
+  for the zero counts of 9.1.
 
 ### From Tau Ceti
 
@@ -1448,7 +1448,7 @@ DLMF (Release 1.2.8) prints 13.9.3 and 13.9.4 for `a ≥ 0` and 13.9.6 for every
 - 13.9.7 with the same exclusions on the pair `(b − a, b)`. At `a = b = −1/2` and at `a = −1/2`,
   `b = −3/2` the printed value is `1`, and there are no negative zeros.
 
-The proof counts sign changes through Sturm comparison (SpecialFunctionsBessel 7.1, auxiliary) on
+The proof counts sign changes through Sturm comparison (SpecialFunctionsBessel 10.1, auxiliary) on
 the self-adjoint form `(x^b e^{−x} w′)′ = a x^{b−1} e^{−x} w` and continuity of the zeros in the
 parameters, with the polynomial cases `a = −n` as base cases. The continuity of the zeros and the
 polynomial cases are auxiliary targets of this layer (see the list of auxiliary results).
@@ -1463,7 +1463,7 @@ polynomial cases are auxiliary targets of this layer (see the list of auxiliary 
   13.9.3–13.9.6 agree with a sign-change count of `M(a, b, ·)` on `(0, 80]`; the printed ones
   fail only at `a = 0` (13.9.3, 13.9.4) and at negative integer `a` (13.9.6).
 
-*Needs:* Layers 1, 3, 5; SpecialFunctionsBessel 7.1 (auxiliary: Sturm comparison);
+*Needs:* Layers 1, 3, 5; SpecialFunctionsBessel 10.1 (auxiliary: Sturm comparison);
 QuantumFoundations §9.4 (13.6.19); LaguerreJacobi §2.3.
 
 ### 9.2 Finiteness, counts and a zero-free half-plane for `U`
@@ -1497,7 +1497,7 @@ DLMF §13.22 without 13.22.1: the zeros of `M_{κ,μ}` away from `0` are those o
 
 ### Dependencies
 
-Layers 1, 3–6; SpecialFunctionsBessel 7.1; QuantumFoundations §9.4; LaguerreJacobi.
+Layers 1, 3–6; SpecialFunctionsBessel 10.1; QuantumFoundations §9.4; LaguerreJacobi.
 
 ## Downstream consumers
 
