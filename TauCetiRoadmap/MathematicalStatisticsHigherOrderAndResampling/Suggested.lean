@@ -201,7 +201,7 @@ theorem abs_cdf_sub_integral_le_smoothing (P : Measure ℝ) [IsProbabilityMeasur
     (hgx : Integrable fun x ↦ x * g x) (m : ℝ) (hm : ∀ x, |g x| ≤ m) (T : ℝ) (hT : 0 < T)
     (x : ℝ) :
     |cdf P x - ∫ y in Iic x, g y| ≤
-      Real.pi⁻¹ * ∫ t in -T..T, ‖charFun P t - fourierStieltjes g t‖ / |t| +
+      Real.pi⁻¹ * (∫ t in -T..T, ‖charFun P t - fourierStieltjes g t‖ / |t|) +
         24 * m / (Real.pi * T) := sorry
 
 /-- **2.3** The Berry–Esseen theorem for independent, not necessarily identically distributed,
