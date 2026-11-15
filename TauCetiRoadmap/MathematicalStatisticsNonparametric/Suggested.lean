@@ -36,8 +36,11 @@ public import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.EckartYoung
 # Nonparametric statistics: target signatures
 
 This file is not the roadmap: the roadmap is `README.md`, and this file is not an exhaustive
-checklist. It states the headline theorems of every layer against the pinned Mathlib and Tau
-Ceti, each with `sorry`, together with the definitions their statements need.
+checklist. It states, against the pinned Mathlib and Tau Ceti and each with `sorry`, the
+headlines of the README that carry a Lean name, each with every conclusion the README attaches
+to it, together with the definitions their statements need. The README's other headlines are
+targets of the same standing, stated there in prose with their locators or proof routes, and are
+not stated here.
 
 The conventions of the README are used throughout. Estimators are Markov kernels; total
 variation is Mathlib's `tvDist` with values in `[0, 2]`; the squared Hellinger distance is
@@ -277,7 +280,15 @@ def uniformMixture {M : ℕ} (P : Fin M → Measure X) : Measure X :=
 def mutualInfoUniform {M : ℕ} (P : Fin M → Measure X) : ℝ≥0∞ :=
   (M : ℝ≥0∞)⁻¹ * ∑ j, klDiv (P j) (uniformMixture P)
 
-/-- **2.4** Fano's inequality. -/
+/-- **2.4** Fano's inequality for the average error over a uniform index. The mutual information
+is at most `log M`, so its `toReal` is not a junk value. -/
+theorem fano_average {M : ℕ} (hM : 2 ≤ M) (P : Fin M → Measure X)
+    [∀ j, IsProbabilityMeasure (P j)] (ψ : Kernel X (Fin M)) [IsMarkovKernel ψ] :
+    1 - ((mutualInfoUniform P).toReal + Real.log 2) / Real.log M ≤
+      (M : ℝ)⁻¹ * ∑ j, (ψ ∘ₘ P j).real {j}ᶜ := by
+  sorry
+
+/-- **2.4** Fano's inequality for the maximal error, a consequence of `fano_average`. -/
 theorem fano {M : ℕ} (hM : 2 ≤ M) (P : Fin M → Measure X) [∀ j, IsProbabilityMeasure (P j)]
     (ψ : Kernel X (Fin M)) [IsMarkovKernel ψ] :
     1 - ((mutualInfoUniform P).toReal + Real.log 2) / Real.log M ≤
@@ -331,11 +342,16 @@ def rank {n : ℕ} (x : Fin n → ℝ) (i : Fin n) : ℕ :=
 def absRank {n : ℕ} (x : Fin n → ℝ) (i : Fin n) : ℕ :=
   (Finset.univ.filter fun j ↦ |x j| ≤ |x i|).card
 
-/-- **3.1** Under an atomless law the rank vector is uniform on the permutations. -/
+/-- **3.1** Under an atomless law the rank vector is uniform on the permutations and
+independent of the vector `x ∘ Tuple.sort x` of order statistics: for every measurable set `A` of
+sorted vectors, the event `{rank = σ + 1, sorted vector ∈ A}` has probability
+`(n!)⁻¹ · P(sorted vector ∈ A)`. With `A = univ` this is the uniform law of the ranks. -/
 theorem measure_rank_eq_perm {n : ℕ} (P : Measure ℝ) [IsProbabilityMeasure P] [NullSingletonClass P]
-    (σ : Equiv.Perm (Fin n)) :
-    (Measure.pi fun _ : Fin n ↦ P) {x | ∀ i, rank x i = (σ i : ℕ) + 1} =
-      ((n.factorial : ℝ≥0∞))⁻¹ := by
+    (σ : Equiv.Perm (Fin n)) {A : Set (Fin n → ℝ)} (hA : MeasurableSet A) :
+    (Measure.pi fun _ : Fin n ↦ P)
+        {x | (∀ i, rank x i = (σ i : ℕ) + 1) ∧ (fun i ↦ x (Tuple.sort x i)) ∈ A} =
+      ((n.factorial : ℝ≥0∞))⁻¹ *
+        (Measure.pi fun _ : Fin n ↦ P) {x | (fun i ↦ x (Tuple.sort x i)) ∈ A} := by
   sorry
 
 /-- **3.1** Signed ranks: under a symmetric atomless law the signs `1_{0 < x i}` are independent
@@ -388,6 +404,17 @@ theorem measure_card_gt_ge {n : ℕ} (P : Fin n → Measure ℝ) [∀ i, IsProba
 def signedRankStatistic {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   ∑ i, if 0 < x i then (absRank x i : ℝ) else 0
 
+/-- **3.3** The null law of the signed-rank statistic: under a symmetric atomless law it is the
+law of `∑ j, (j + 1) B j` for independent fair Bernoulli variables `B j` with values in
+`{0, 1}`. -/
+theorem map_signedRankStatistic_pi {n : ℕ} (P : Measure ℝ) [IsProbabilityMeasure P]
+    [NullSingletonClass P] (hsymm : P.map Neg.neg = P) :
+    (Measure.pi fun _ : Fin n ↦ P).map signedRankStatistic =
+      (Measure.pi fun _ : Fin n ↦
+          bernoulliMeasure (1 : ℝ) 0 ⟨1 / 2, by norm_num, by norm_num⟩).map
+        fun b ↦ ∑ j : Fin n, ((j : ℕ) + 1 : ℝ) * b j := by
+  sorry
+
 /-- **3.3** The null mean and variance of the signed-rank statistic. -/
 theorem integral_variance_signedRankStatistic {n : ℕ} (P : Measure ℝ) [IsProbabilityMeasure P]
     [NullSingletonClass P] (hsymm : P.map Neg.neg = P) :
@@ -414,11 +441,13 @@ theorem integral_variance_mannWhitney {m n : ℕ} (P : Measure ℝ) [IsProbabili
 def kendallTau {n : ℕ} (z : Fin n → ℝ × ℝ) : ℝ :=
   uStatistic 2 n (fun p ↦ Real.sign (((p 0).1 - (p 1).1) * ((p 0).2 - (p 1).2))) z
 
-/-- **3.3** The null variance of Kendall's tau under independence. -/
-theorem variance_kendallTau {n : ℕ} (hn : 2 ≤ n) (P₁ P₂ : Measure ℝ) [IsProbabilityMeasure P₁]
-    [IsProbabilityMeasure P₂] [NullSingletonClass P₁] [NullSingletonClass P₂] :
-    Var[kendallTau; Measure.pi fun _ : Fin n ↦ P₁.prod P₂] =
-      2 * (2 * n + 5) / (9 * n * (n - 1)) := by
+/-- **3.3** The null mean and variance of Kendall's tau under independence. -/
+theorem integral_variance_kendallTau {n : ℕ} (hn : 2 ≤ n) (P₁ P₂ : Measure ℝ)
+    [IsProbabilityMeasure P₁] [IsProbabilityMeasure P₂] [NullSingletonClass P₁]
+    [NullSingletonClass P₂] :
+    ∫ z, kendallTau z ∂(Measure.pi fun _ : Fin n ↦ P₁.prod P₂) = 0 ∧
+      Var[kendallTau; Measure.pi fun _ : Fin n ↦ P₁.prod P₂] =
+        2 * (2 * n + 5) / (9 * n * (n - 1)) := by
   sorry
 
 /-- **3.3** The Kruskal–Wallis statistic for a group assignment `g`; group sizes are the fibre sizes of `g`. -/
@@ -474,6 +503,13 @@ theorem cvmStatistic_eq {n : ℕ} (hn : 0 < n) (P : Measure ℝ) [IsProbabilityM
     cvmStatistic P x = 1 / (12 * n) + ∑ i : Fin n, (cdf P (x i) - (2 * i + 1) / (2 * n)) ^ 2 := by
   sorry
 
+/-- **3.5** The two-sample Kolmogorov–Smirnov statistic `sup_t |F̂_m(t) - Ĝ_n(t)|`, as a
+supremum over `ℚ` (bounded by `1`, so the real supremum is the true one). Both empirical
+distribution functions are right-continuous step functions, so the supremum over `ℚ` equals the
+supremum over `ℝ`. -/
+def ksTwoSample {m n : ℕ} (x : Fin m → ℝ) (y : Fin n → ℝ) : ℝ :=
+  ⨆ t : ℚ, |empiricalCdf x t - empiricalCdf y t|
+
 /-- **3.6** The Kolmogorov distribution function. -/
 def kolmogorovCdf (x : ℝ) : ℝ :=
   if 0 < x then 1 - 2 * ∑' k : ℕ, (-1) ^ k * Real.exp (-2 * (k + 1) ^ 2 * x ^ 2) else 0
@@ -485,6 +521,14 @@ sees, since `⌈x √(2n)⌉₊ ≥ 1` for `x > 0` and `n ≥ 1`. -/
 def gnedenkoKorolyuk (n k : ℕ) : ℝ :=
   ((2 * n).choose n : ℝ)⁻¹ * ∑' j : ℤ, (-1 : ℝ) ^ j *
     if 0 ≤ (n : ℤ) - j * k then (((2 * n).choose ((n : ℤ) - j * k).toNat : ℕ) : ℝ) else 0
+
+/-- **3.5** The Gnedenko–Korolyuk formula: for two samples of equal size `n` from a common
+continuous law and every integer `k ≥ 1`, `P(n D_{n,n} < k)` is the sum `gnedenkoKorolyuk n k`. -/
+theorem measureReal_mul_ksTwoSample_lt {n : ℕ} (P : Measure ℝ) [IsProbabilityMeasure P]
+    (hP : Continuous (cdf P)) {k : ℕ} (hk : 1 ≤ k) :
+    ((Measure.pi fun _ : Fin n ↦ P).prod (Measure.pi fun _ : Fin n ↦ P)).real
+        {z | (n : ℝ) * ksTwoSample z.1 z.2 < k} = gnedenkoKorolyuk n k := by
+  sorry
 
 /-- **3.6** The Kolmogorov density. -/
 def kolmogorovDensity (x : ℝ) : ℝ :=
@@ -517,8 +561,10 @@ def cvmLimitLaw : Measure ℝ :=
   (Measure.infinitePi fun _ : ℕ ↦ gaussianReal 0 1).map fun z ↦
     (∑' j : ℕ, ENNReal.ofReal (z j ^ 2 / ((j + 1) * Real.pi) ^ 2)).toReal
 
-/-- **3.6** The Cramér–von Mises limit law is a probability measure with mean `1/6`. -/
-theorem cvmLimitLaw_mean : IsProbabilityMeasure cvmLimitLaw ∧ ∫ x, x ∂cvmLimitLaw = 1 / 6 := by
+/-- **3.6** The Cramér–von Mises limit law is a probability measure with mean `1/6` and
+variance `1/45`. -/
+theorem cvmLimitLaw_mean : IsProbabilityMeasure cvmLimitLaw ∧ ∫ x, x ∂cvmLimitLaw = 1 / 6 ∧
+    Var[fun x ↦ x; cvmLimitLaw] = 1 / 45 := by
   sorry
 
 end Layer3
@@ -549,13 +595,16 @@ theorem tendsto_variance_linearRankStatistic_sub_projection (P : Measure ℝ)
         Var[linearRankStatistic (c N) (exactScore φ N); Measure.pi fun _ ↦ P]) atTop (𝓝 0) := by
   sorry
 
-/-- **4.1** The rank central limit theorem under Noether's condition, with exact scores. -/
+/-- **4.1** The rank central limit theorem under Noether's condition, with exact scores: the
+variance is eventually positive and the standardized statistic is asymptotically standard
+normal. -/
 theorem tendstoInDistribution_linearRankStatistic (P : Measure ℝ) [IsProbabilityMeasure P]
     [NullSingletonClass P] (φ : ℝ → ℝ) (hφ : MemLp φ 2 (volume.restrict (Ioo 0 1)))
     (hφc : ∀ a : ℝ, ¬ φ =ᵐ[volume.restrict (Ioo 0 1)] fun _ ↦ a) (c : (N : ℕ) → Fin N → ℝ)
     (hpos : ∀ᶠ N in atTop, 0 < ∑ i, (c N i - (N : ℝ)⁻¹ * ∑ j, c N j) ^ 2)
     (hnoether : Tendsto (fun N ↦ (⨆ i, (c N i - (N : ℝ)⁻¹ * ∑ j, c N j) ^ 2) /
       ∑ i, (c N i - (N : ℝ)⁻¹ * ∑ j, c N j) ^ 2) atTop (𝓝 0)) :
+    (∀ᶠ N in atTop, 0 < Var[linearRankStatistic (c N) (exactScore φ N); Measure.pi fun _ ↦ P]) ∧
     TendstoInDistribution
       (fun (N : ℕ) (x : Fin N → ℝ) ↦
         (linearRankStatistic (c N) (exactScore φ N) x -
@@ -622,11 +671,6 @@ theorem tendstoInDistribution_cvmStatistic (P : Measure ℝ) [IsProbabilityMeasu
     TendstoInDistribution (fun (n : ℕ) ω ↦ cvmStatistic P (firstN X n ω)) atTop id (fun _ ↦ μ)
       cvmLimitLaw := by
   sorry
-
-/-- **4.7** The two-sample Kolmogorov–Smirnov statistic `sup_t |F̂_m(t) - Ĝ_n(t)|`, as a
-supremum over `ℚ` (bounded by `1`). -/
-def ksTwoSample {m n : ℕ} (x : Fin m → ℝ) (y : Fin n → ℝ) : ℝ :=
-  ⨆ t : ℚ, |empiricalCdf x t - empiricalCdf y t|
 
 /-- **4.7** The two-sample Kolmogorov–Smirnov limit under a common continuous law. -/
 theorem tendstoInDistribution_twoSampleKS (P : Measure ℝ) [IsProbabilityMeasure P]
@@ -750,9 +794,12 @@ def localPolynomialCoeff (K : ℝ → ℝ) (h : ℝ) (p : ℕ) {n : ℕ} (x Y : 
   let W : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal fun i ↦ K ((x i - t) / h)
   (Dᵀ * W * D)⁻¹.mulVec ((Dᵀ * W).mulVec Y)
 
-/-- **5.4** The leave-one-out identity for a linear smoother. -/
+/-- **5.4** The leave-one-out identity for a linear smoother, coordinatewise and for the sum
+of squares. -/
 theorem sum_sq_loo_eq {n : ℕ} (L : Matrix (Fin n) (Fin n) ℝ) (Y : Fin n → ℝ)
     (hL : ∀ i, L i i ≠ 1) :
+    (∀ i, Y i - (∑ j ∈ Finset.univ.erase i, L i j * Y j) / (1 - L i i) =
+      (Y i - L.mulVec Y i) / (1 - L i i)) ∧
     ∑ i, (Y i - (∑ j ∈ Finset.univ.erase i, L i j * Y j) / (1 - L i i)) ^ 2 =
       ∑ i, ((Y i - L.mulVec Y i) / (1 - L i i)) ^ 2 := by
   sorry
@@ -790,7 +837,8 @@ def smoothingSplineCriterion (a b α : ℝ) {n : ℕ} (t Y : Fin n → ℝ) (c�
   ∑ i, (Y i - (c₀ + c₁ * (t i - a) + ∫ s in a..t i, (t i - s) * u s)) ^ 2 +
     α * ∫ s in a..b, u s ^ 2
 
-/-- **5.8** The smoothing spline is unique and its fitted values are `(I + α Q R⁻¹ Qᵀ)⁻¹ Y`. -/
+/-- **5.8** The smoothing-spline criterion has a minimizer, unique up to `u` almost everywhere,
+and its fitted values are `(I + α Q R⁻¹ Qᵀ)⁻¹ Y`. -/
 theorem existsUnique_smoothingSpline {n : ℕ} (hn : 3 ≤ n) {a b α : ℝ} (hα : 0 < α)
     (t Y : Fin n → ℝ) (ht : StrictMono t) (ha : ∀ i, a < t i) (hb : ∀ i, t i < b)
     (Q : Matrix (Fin n) (Fin (n - 2)) ℝ) (R : Matrix (Fin (n - 2)) (Fin (n - 2)) ℝ)
@@ -806,6 +854,9 @@ theorem existsUnique_smoothingSpline {n : ℕ} (hn : 3 ≤ n) {a b α : ℝ} (h�
     ∃ c₀ c₁ : ℝ, ∃ u : ℝ → ℝ, MemLp u 2 (volume.restrict (Icc a b)) ∧
       (∀ d₀ d₁ (v : ℝ → ℝ), MemLp v 2 (volume.restrict (Icc a b)) →
         smoothingSplineCriterion a b α t Y c₀ c₁ u ≤ smoothingSplineCriterion a b α t Y d₀ d₁ v) ∧
+      (∀ d₀ d₁ (v : ℝ → ℝ), MemLp v 2 (volume.restrict (Icc a b)) →
+        smoothingSplineCriterion a b α t Y d₀ d₁ v ≤ smoothingSplineCriterion a b α t Y c₀ c₁ u →
+          d₀ = c₀ ∧ d₁ = c₁ ∧ v =ᵐ[volume.restrict (Icc a b)] u) ∧
       ∀ i, c₀ + c₁ * (t i - a) + ∫ s in a..t i, (t i - s) * u s =
         ((1 + α • (Q * R⁻¹ * Qᵀ))⁻¹.mulVec Y) i := by
   sorry
@@ -936,11 +987,15 @@ def isotonicRegression {n : ℕ} (w y : Fin n → ℝ) (i : Fin n) : ℝ :=
   ⨆ a : {a : Fin n // a ≤ i}, ⨅ b : {b : Fin n // i ≤ b},
     (∑ j ∈ Finset.Icc a.1 b.1, w j * y j) / ∑ j ∈ Finset.Icc a.1 b.1, w j
 
-/-- **7.1** The max–min formula gives the unique weighted least-squares monotone fit. -/
+/-- **7.1** The max–min formula gives the unique weighted least-squares monotone fit, and it
+equals the min–max formula. -/
 theorem isMinOn_isotonicRegression {n : ℕ} (w y : Fin n → ℝ) (hw : ∀ i, 0 < w i) :
     Monotone (isotonicRegression w y) ∧
-      ∀ θ : Fin n → ℝ, Monotone θ → θ ≠ isotonicRegression w y →
-        ∑ i, w i * (y i - isotonicRegression w y i) ^ 2 < ∑ i, w i * (y i - θ i) ^ 2 := by
+      (∀ θ : Fin n → ℝ, Monotone θ → θ ≠ isotonicRegression w y →
+        ∑ i, w i * (y i - isotonicRegression w y i) ^ 2 < ∑ i, w i * (y i - θ i) ^ 2) ∧
+      ∀ i, isotonicRegression w y i =
+        ⨅ b : {b : Fin n // i ≤ b}, ⨆ a : {a : Fin n // a ≤ i},
+          (∑ j ∈ Finset.Icc a.1 b.1, w j * y j) / ∑ j ∈ Finset.Icc a.1 b.1, w j := by
   sorry
 
 /-- **7.2** The risk bound for isotonic regression with unit weights. -/
@@ -980,11 +1035,13 @@ def grenander {n : ℕ} (x : Fin n → ℝ) (t : ℝ) : ℝ :=
   if 0 < t then derivWithin (leastConcaveMajorant (empiricalCdf x)) (Iio t) t
   else if t = 0 then derivWithin (leastConcaveMajorant (empiricalCdf x)) (Ici 0) 0 else 0
 
-/-- **7.3** The Grenander estimator is a nonincreasing probability density on `[0, ∞)` that
-maximizes the likelihood among such densities, uniquely on `(0, x₍ₙ₎]`. -/
+/-- **7.3** The Grenander estimator is a nonincreasing probability density on `[0, ∞)`, constant
+between consecutive order statistics, that maximizes the likelihood among such densities,
+uniquely on `(0, x₍ₙ₎]`. -/
 theorem grenander_isMaxLikelihood {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (hx : ∀ i, 0 < x i) :
     AntitoneOn (grenander x) (Ici 0) ∧ (∀ t, 0 ≤ grenander x t) ∧
       ∫ t in Ioi 0, grenander x t = 1 ∧
+      (∀ s t, 0 < s → s ≤ t → (∀ i, x i ∉ Ico s t) → grenander x s = grenander x t) ∧
       ∀ f : ℝ → ℝ, AntitoneOn f (Ici 0) → (∀ t, 0 ≤ f t) → ∫ t in Ioi 0, f t = 1 →
         ∏ i, f (x i) ≤ ∏ i, grenander x (x i) ∧
         (∏ i, f (x i) = ∏ i, grenander x (x i) →
@@ -1045,12 +1102,19 @@ def logLikelihood {E : Type*} [MeasurableSpace E] (P : Measure E) (f : E → ℝ
     ((∫ x, Real.log (f x).toReal ∂P : ℝ) : EReal)
   else ⊥
 
-/-- **7.5** The log-concave projection exists, is unique, and has finite log-likelihood. -/
+/-- **7.5** The log-concave projection exists and is unique; its log-likelihood is finite, and
+its positivity set lies between the interior of the convex support of `P` and the convex support,
+the intersection of the closed convex sets of full `P`-measure. -/
 theorem existsUnique_logConcaveProjection {d : ℕ} (P : Measure (EuclideanSpace ℝ (Fin d)))
     [IsProbabilityMeasure P] (h1 : Integrable (fun x ↦ ‖x‖) P)
     (hH : ∀ (v : EuclideanSpace ℝ (Fin d)) (c : ℝ), v ≠ 0 → P {x | ⟪v, x⟫ = c} < 1) :
-    ∃! f, f ∈ logConcaveDensities d ∧ ⊥ < logLikelihood P f ∧
-      ∀ g ∈ logConcaveDensities d, logLikelihood P g ≤ logLikelihood P f := by
+    (∃! f, f ∈ logConcaveDensities d ∧
+      ∀ g ∈ logConcaveDensities d, logLikelihood P g ≤ logLikelihood P f) ∧
+    ∀ f ∈ logConcaveDensities d,
+      (∀ g ∈ logConcaveDensities d, logLikelihood P g ≤ logLikelihood P f) →
+        ⊥ < logLikelihood P f ∧
+        interior (⋂₀ {C | IsClosed C ∧ Convex ℝ C ∧ P Cᶜ = 0}) ⊆ {x | 0 < f x} ∧
+        {x | 0 < f x} ⊆ ⋂₀ {C | IsClosed C ∧ Convex ℝ C ∧ P Cᶜ = 0} := by
   sorry
 
 end Layer7
@@ -1105,19 +1169,41 @@ theorem nuclearENorm_centeredCovariance (X : Ω → H) (hX : MemLp X 2 μ) :
       ENNReal.ofReal (∫ ω, ‖X ω - ∫ ω', X ω' ∂μ‖ ^ 2 ∂μ) := by
   sorry
 
-/-- **8.3** The Karhunen–Loève expansion, almost surely in `H`. -/
+/-- **8.3** The Karhunen–Loève expansion: the scores are centered and uncorrelated with
+variances `lam j`, and the expansion converges in `L²(μ; H)` and almost surely in `H`. -/
 theorem karhunenLoeve (X : Ω → H) (hX : MemLp X 2 μ) (lam : ℕ → ℝ) (φ : ℕ → H)
     (he : IsEigenExpansion (centeredCovariance μ X) lam φ) :
+    (∀ j, ∫ ω, ⟪X ω - ∫ ω', X ω' ∂μ, φ j⟫ ∂μ = 0) ∧
+    (∀ j k, 0 < lam j → 0 < lam k →
+      ∫ ω, ⟪X ω - ∫ ω', X ω' ∂μ, φ j⟫ * ⟪X ω - ∫ ω', X ω' ∂μ, φ k⟫ ∂μ =
+        if j = k then lam j else 0) ∧
+    Tendsto (fun N : ℕ ↦ ∫ ω, ‖(X ω - ∫ ω', X ω' ∂μ) -
+        ∑ j ∈ Finset.range N, (if 0 < lam j then ⟪X ω - ∫ ω', X ω' ∂μ, φ j⟫ • φ j else 0)‖ ^ 2 ∂μ)
+      atTop (𝓝 0) ∧
     ∀ᵐ ω ∂μ, HasSum (fun j ↦ if 0 < lam j then ⟪X ω - ∫ ω', X ω' ∂μ, φ j⟫ • φ j else 0)
       (X ω - ∫ ω', X ω' ∂μ) := by
   sorry
 
-/-- **8.3** Optimality of functional principal components. -/
+/-- **8.3** Optimality of functional principal components: every `k`-dimensional subspace
+leaves a residual at least the eigenvalue tail; if `lam (k - 1) > 0` the span of the first `k`
+eigenvectors is `k`-dimensional and attains it, and under the gap `lam k < lam (k - 1)` it is the
+only `k`-dimensional subspace that does. -/
 theorem fpca_optimal (X : Ω → H) (hX : MemLp X 2 μ) (lam : ℕ → ℝ) (φ : ℕ → H)
-    (he : IsEigenExpansion (centeredCovariance μ X) lam φ) (k : ℕ) (V : Submodule ℝ H)
-    [FiniteDimensional ℝ V] (hV : Module.finrank ℝ V = k) :
-    ∑' j, (if k ≤ j then lam j else 0) ≤
-      ∫ ω, ‖(X ω - ∫ ω', X ω' ∂μ) - V.starProjection (X ω - ∫ ω', X ω' ∂μ)‖ ^ 2 ∂μ := by
+    (he : IsEigenExpansion (centeredCovariance μ X) lam φ) (k : ℕ) :
+    (∀ (V : Submodule ℝ H) [FiniteDimensional ℝ V], Module.finrank ℝ V = k →
+      ∑' j, (if k ≤ j then lam j else 0) ≤
+        ∫ ω, ‖(X ω - ∫ ω', X ω' ∂μ) - V.starProjection (X ω - ∫ ω', X ω' ∂μ)‖ ^ 2 ∂μ) ∧
+    (0 < k → 0 < lam (k - 1) →
+      Module.finrank ℝ (Submodule.span ℝ (((Finset.range k).image φ : Finset H) : Set H)) = k ∧
+      ∫ ω, ‖(X ω - ∫ ω', X ω' ∂μ) -
+          (Submodule.span ℝ (((Finset.range k).image φ : Finset H) : Set H)).starProjection
+            (X ω - ∫ ω', X ω' ∂μ)‖ ^ 2 ∂μ =
+        ∑' j, (if k ≤ j then lam j else 0)) ∧
+    (0 < k → lam k < lam (k - 1) →
+      ∀ (V : Submodule ℝ H) [FiniteDimensional ℝ V], Module.finrank ℝ V = k →
+        ∫ ω, ‖(X ω - ∫ ω', X ω' ∂μ) - V.starProjection (X ω - ∫ ω', X ω' ∂μ)‖ ^ 2 ∂μ =
+          ∑' j, (if k ≤ j then lam j else 0) →
+        V = Submodule.span ℝ (((Finset.range k).image φ : Finset H) : Set H)) := by
   sorry
 
 /-- **8.4** The centered Gaussian measure with covariance given by an eigen-expansion. -/
@@ -1291,5 +1377,10 @@ end Layer8
 #check @ContinuousLinearMap.hilbertSchmidtNorm
 #check @ContinuousLinearMap.tsum_singularValue_sq_eq_hilbertSchmidtEnergy
 #check @ContinuousLinearMap.IsPositive.exists_orthonormal_kyFanGauge_le_sum_re_inner_add
+#check @Metric.IsSeparated
+#check @ProbabilityTheory.IsGaussian.memLp_id
+#check @OrthogonalFamily.summable_iff_norm_sq_summable
+#check @derivWithin
+#check @ProbabilityTheory.bernoulliMeasure
 
 end TauCetiRoadmap.MathematicalStatisticsNonparametric
