@@ -232,8 +232,8 @@ These are fixed for every target. A statement that departs from them is a differ
 
 ### From MathematicalStatisticsAsymptotic
 
-MathematicalStatisticsAsymptotic owns the empirical-process toolkit and the central limit
-theorems that Mathlib lacks. This roadmap consumes exactly:
+[MathematicalStatisticsAsymptotic](../MathematicalStatisticsAsymptotic/README.md) owns the
+empirical-process toolkit and the central limit theorems that Mathlib lacks. This roadmap consumes exactly:
 - **outer integrals and weak convergence:** `outerIntegral` and `innerIntegral` (2.1),
   `TendstoInOuterDistribution` and asymptotic measurability (outer minus inner integrals of
   bounded continuous functions tend to `0`), with the characterization of weak convergence to a
@@ -460,7 +460,8 @@ Mathlib, Foundations 9.2, and Tau Ceti's bounded Lipschitz characterization and 
 `ℝ` with a first moment, and `g` an integrable real function with `∫ g = 1`, `x g` integrable and
 `|g| ≤ m`. Then for every `T > 0` and `x`,
 
-`|cdf P x - ∫_{-∞}^{x} g| ≤ π⁻¹ ∫_{-T}^{T} |charFun P t - fourierStieltjes g t| / |t| dt + 24 m / (π T)`.
+`|cdf P x - ∫_{-∞}^{x} g|`
+`≤ π⁻¹ ∫_{-T}^{T} |charFun P t - fourierStieltjes g t| / |t| dt + 24 m / (π T)`.
 
 The integral is finite, so it is not Lean's junk value `0` of a nonintegrable integrand: the first
 moments make both transforms Lipschitz with value `1` at `0`, so the integrand
@@ -1691,18 +1692,17 @@ under this roadmap.
 ## Prior formalization
 
 Parts of Layers 1, 3–6, 8 and 9 are stated in `CKSD/Asymptotics/` of
-[lean-CKSD](https://github.com/bjbraams/lean-CKSD), the Core Knowledge of Statistics and Data
-Science project, from items 49–61 of its file SYNOPSIS102.md. The bootstrap of the mean
+[lean-CKSD](https://github.com/bjbraams/lean-CKSD) (Apache 2.0), the Core Knowledge of Statistics
+and Data Science project, from items 49–61 of its file SYNOPSIS102.md. The bootstrap of the mean
 (6.2, item 51) is proved there, through the strong law, Lévy's continuity theorem and Pólya's
-theorem, and so is the invariance of the Fisher–Rao metric in 9.1. The one-term expansion
-(item 49), the expansion for smooth functions of means (item 50), the bootstrap of the empirical
-distribution function (item 52), the saddlepoint approximation (item 55) and the studentized
-bootstrap of the mean (item 60, for `d = 1` and `g = id`) are stated with admitted proofs. The
-jackknife (item 53), empirical likelihood (item 56), subsampling (item 57), the uniqueness half of
-Čencov's theorem (item 58), the bootstrap delta method (item 59) and the sample maximum (item 61)
-are not there, and neither are Berry–Esseen, the smoothing inequality, the lattice theory, the
-expansions of every order, the local and Cornish–Fisher expansions, and the coverage results
-of 8.4.
+theorem, and so is the invariance of the Fisher–Rao metric in 9.1. The one-term expansion (item 49),
+the expansion for smooth functions of means (item 50), the bootstrap of the empirical distribution
+function (item 52), the saddlepoint approximation (item 55) and the studentized bootstrap of the
+mean (item 60, for `d = 1` and `g = id`) are stated with admitted proofs. The jackknife
+(item 53), empirical likelihood (item 56), subsampling (item 57), the uniqueness half of Čencov's
+theorem (item 58), the bootstrap delta method (item 59) and the sample maximum (item 61) are not
+there, and neither are Berry–Esseen, the smoothing inequality, the lattice theory, the expansions
+of every order, the local and Cornish–Fisher expansions, and the coverage results of 8.4.
 
 The design differs in two places. lean-CKSD defines the bootstrap law by averaging over the `nⁿ`
 index maps; 6.1 defines a Markov kernel and proves the averaging formula, so that bootstrap laws
@@ -1716,15 +1716,15 @@ The map, which is not prescriptive, lists files of `CKSD/Asymptotics/`:
 |---|---|
 | 1 | Basic (the Kolmogorov distance), Bootstrap (the bounded Lipschitz test functions) |
 | 3 | Expansions (Cramér's condition) |
-| 4 | HigherOrder (the one-term expansion), Expansions (smooth functions of means), Statistics (the Edgeworth approximation) |
+| 4 | Expansions (the one-term expansion and smooth functions of means), Statistics (the Edgeworth approximation) |
 | 5 | Expansions (the saddlepoint approximation), Statistics (the saddlepoint density) |
-| 6 | Statistics (the bootstrap law), HigherOrder (the bootstrap of the mean), Bootstrap (the bootstrap empirical process and its bounded Lipschitz distance) |
+| 6 | Statistics (the bootstrap law), Bootstrap (the bootstrap of the mean, the bootstrap empirical process and its bounded Lipschitz distance) |
 | 8 | Bootstrap (second-order accuracy for the mean), Statistics (the studentized statistic) |
-| 9 | Framework (the Fisher–Rao metric, the Amari–Chentsov tensor, congruent embeddings and the invariance of the Fisher–Rao metric) |
+| 9 | InformationGeometry (the Fisher–Rao metric, the Amari–Chentsov tensor, congruent embeddings and the invariance of the Fisher–Rao metric) |
 
 Related libraries:
-- [Statlib](https://github.com/stat-lib/statlib) has no material on expansions, resampling or
-  information geometry.
+- [Statlib](https://github.com/stat-lib/statlib) (Apache 2.0) has no material on expansions,
+  resampling or information geometry.
 - No open Mathlib pull request concerns Berry–Esseen, Edgeworth expansions, the bootstrap,
   Pólya's theorem, Fourier inversion of characteristic functions or Čencov's theorem.
 
