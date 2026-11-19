@@ -64,7 +64,7 @@ The roadmap covers:
 The roadmap rests on Mathlib, Tau Ceti and two roadmaps:
 [AsymptoticExpansions](../AsymptoticExpansions/README.md) for linear equations in the complex
 domain, and [SpecialFunctionsBessel](../SpecialFunctionsBessel/README.md) for `Y_ν`, the Hankel
-functions, `I_ν`, `K_ν` and their behaviour for large argument.
+functions, `I_ν`, `K_ν`, their behaviour for large argument, and Sturm comparison.
 
 Suggested home: `TauCeti/Analysis/SpecialFunctions/Mathieu/` for the Mathieu functions and
 `TauCeti/Analysis/ODE/Hill.lean` for Hill's equation.
@@ -108,12 +108,15 @@ provides in this form:
 - infinite determinants `det(1 + B)` with `∑ |Bᵢⱼ| < ∞`, as limits of the symmetric
   truncations (2.3);
 - separated Sturm–Liouville problems on a compact interval with a continuous potential: real
-  simple eigenvalues, their ordering and Sturm's oscillation count (3.1);
+  simple eigenvalues, their ordering and Sturm's oscillation count (3.1), resting on the Sturm
+  comparison theorem of SpecialFunctionsBessel;
 - compactness of an integral operator with continuous kernel on `L²` of a compact interval (6.1);
 - the limit of finite continued fractions with complex entries for the tails of a three-term
   recurrence with a minimal solution (7.3);
 - the Bessel functions continued along a logarithm of their argument, `𝒞_μ⟨L⟩` of
   [Conventions](#conventions), and their agreement with the principal values (8.4).
+  SpecialFunctionsBessel works on the principal sheet and leaves the other sheets outside its
+  scope; this roadmap owns only these continued series and the facts 8.4 uses.
 
 **What it does not own:**
 - *The ordinary-point theorem and the irregular singularity of rank one.* These are
@@ -121,6 +124,8 @@ provides in this form:
 - *Bessel functions.* `J_ν` is Mathlib's `Complex.besselJ`; `Y_ν`, `H^{(1,2)}_ν`, `I_ν`, `K_ν` and
   their large-argument behaviour are SpecialFunctionsBessel's. This roadmap consumes them in
   Layer 8 and in 6.2.
+- *Sturm comparison.* SpecialFunctionsBessel owns the Sturm comparison theorem on an open interval
+  (an auxiliary result of its 10.1); 3.1 and 3.3 apply it with `p = 1`.
 - *Self-adjoint realizations of Sturm–Liouville operators.* OperatorTheory/UnboundedOperators
   §4.8 owns the general Sturm–Liouville expression with endpoint classification and Weyl's
   alternative. This roadmap proves only what Hill's and Mathieu's equations need on compact
@@ -135,8 +140,9 @@ provides in this form:
 coefficient on `ℝ`, Mathieu's equation and its modified form, the Whittaker–Hill and Ince
 equations, the functions and characteristic values named in [Conventions](#conventions), Hill's
 determinant, the elliptic-coordinate separation, and the results stated through them, Bessel
-functions and elementary functions, as listed in the layers; it consumes the Bessel functions of
-SpecialFunctionsBessel and the local theory of linear equations of AsymptoticExpansions.
+functions and elementary functions, as listed in the layers; it consumes the Bessel functions and
+Sturm comparison of SpecialFunctionsBessel and the local theory of linear equations of
+AsymptoticExpansions.
 
 ## Conventions
 
@@ -299,15 +305,17 @@ me_ν(0, q) = (π / ∫₀^π |w_I(x) + i sin(πν)/w_II(π) · w_II(x)|² dx)^{
   8.1 to the modified equation.
 - **Irregular singularity of rank one**
   ([§10.4](../AsymptoticExpansions/README.md#104-irregular-singularity-of-rank-one-at-infinity)):
-  existence and uniqueness of the solutions with prescribed exponential behaviour. 8.2 applies it
-  to the algebraic form 28.20.2 at `ζ = ∞`, where `λ₁,₂ = ±2ih` and `μ₁ = μ₂ = −½`, and reads off
-  28.25.1–28.25.3.
+  existence and uniqueness of the solutions with prescribed exponential behaviour, stated there in
+  logarithmic coordinates for coefficients that are convergent series in `ζ^{−1}` and for unequal
+  roots `λ₁ ≠ λ₂`. 8.2 applies it to the algebraic form 28.20.2 at `ζ = ∞`, whose coefficients
+  `ζ/(ζ² − 1)` and `(4qζ² − 2q − a)/(ζ² − 1)` converge for `|ζ| > 1`, with `λ₁,₂ = ±2ih` (unequal
+  since `h > 0`) and `μ₁ = μ₂ = −½`, and reads off 28.25.1–28.25.3.
 
 ### From [SpecialFunctionsBessel](../SpecialFunctionsBessel/README.md)
 
-- `Complex.besselY`, `Complex.hankelH1`, `Complex.hankelH2`, `Complex.besselI`,
-  `Complex.besselK` with the definitions of its Conventions, their equations, recurrences and
-  Wronskians (its Layer 1), used in Layer 8 and 6.2.
+- `Y_ν`, `H⁽¹⁾_ν`, `H⁽²⁾_ν`, `I_ν`, `K_ν` with the definitions of its Conventions, their
+  equations, recurrences and Wronskians (its Layer 1, with `I_ν`, `K_ν` in its 1.3), used in
+  Layer 8 and 6.2.
 - The Hankel expansions and the large-argument expansion of `K_ν` (its §6.1) and the
   large-argument forms of `J`, `Y`, `I` (its §6.2), used for the normalizations of 8.1 (`K` for
   `Ke_n, Ko_n`) and for 8.2.
@@ -315,9 +323,13 @@ me_ν(0, q) = (π / ∫₀^π |w_I(x) + i sin(πν)/w_II(π) · w_II(x)|² dx)^{
   that the continued evaluations `𝒞_μ⟨L⟩` of [Conventions](#conventions) agree with the principal
   values on `|Im L| < π` and to read off their values on the other sheets.
 - The Jacobi–Anger expansions and Graf's addition theorem (its §§4.1–4.2), used for 8.4 and 8.5.
+- Sturm comparison (an auxiliary result of its 10.1): for `p > 0` of class `C¹` and continuous
+  `q₁ ≤ q₂` on an open interval, between consecutive zeros of a nontrivial real solution of
+  `(p u′)′ + q₁ u = 0` every real solution of `(p v′)′ + q₂ v = 0` vanishes, unless `q₁ = q₂` there
+  and `v` is a multiple of `u`. Used with `p = 1` in 3.1 and 3.3.
 
-Suggested.lean declares local copies of the definitions it needs, per the gate on cross-roadmap
-imports.
+`Suggested.lean` declares local copies of the Bessel definitions it needs, each with a docstring
+naming SpecialFunctionsBessel and its section, with the bodies of that roadmap.
 
 ### From Tau Ceti
 
@@ -422,8 +434,9 @@ Sources: Whittaker–Watson §19.1, p. 406 (every finite point is ordinary); DLM
 
 Prove:
 - for all `a, q, w₀, w₁ ∈ ℂ` and `z₀ ∈ ℂ` there is a unique entire solution with `w(z₀) = w₀`,
-  `w′(z₀) = w₁`; it is entire as a function of `(z, a, q) ∈ ℂ³` (`AnalyticOnNhd ℂ` on
-  `ℂ × ℂ × ℂ`; `analyticOnNhd_mathieuWI`);
+  `w′(z₀) = w₁`, and it is entire as a function of `(z, a, q) ∈ ℂ³`;
+- the basic solutions `w_I, w_II` are entire as functions of `(z, a, q) ∈ ℂ³` (`AnalyticOnNhd ℂ`
+  on `ℂ × ℂ × ℂ`; `analyticOnNhd_mathieuWI`);
 - `mathieuWI a q` is even, `mathieuWII a q` is odd, and their Wronskian is `1` (DLMF 28.2.6).
 
 Joint analyticity: the Taylor coefficients of `w_I(·; a, q)` at `0` are polynomials in `(a, q)`
@@ -448,8 +461,8 @@ Prove:
 - the translation and half-period formulas DLMF 28.2.7–28.2.13 for complex `a, q`; in particular
   `w_I(π) − 1 = 2 w_I′(π/2) w_II(π/2)`, `w_I(π) + 1 = 2 w_I(π/2) w_II′(π/2)`,
   `w_I′(π) = 2 w_I(π/2) w_I′(π/2)`, `w_II(π) = 2 w_II(π/2) w_II′(π/2)`;
-- `w_I(π; a, q) = w_I(π; a, −q)` (`mathieuWI_pi_neg`), and `w_I(π; a, q)` is an entire function of
-  `(a, q²)`.
+- `w_I(π; a, q) = w_I(π; a, −q)` (`mathieuWI_pi_neg`);
+- `w_I(π; a, q)` is an entire function of `(a, q²)`.
 
 The half-period formulas come from the Wronskian and parity: `w(z + π)` is a solution, expanded
 in `w_I, w_II` by its values at `z = −π/2`.
@@ -464,20 +477,24 @@ Ch. V §16.3, pp. 391–392; Temme §10.2.3, pp. 263–264; Kristensson §8.6.3,
 
 The elliptic coordinates of the plane are `x + iy = c cosh(ξ + iη)` with `c > 0`, so that
 `x = c cosh ξ cos η`, `y = c sinh ξ sin η`. Prove:
-- **the conformal Laplacian**: for `φ : ℂ → ℂ` holomorphic and `f : ℂ → ℂ` of class `C²` near
-  `φ(w)`, `Δ(f ∘ φ)(w) = |φ′(w)|² (Δf)(φ(w))`, with Mathlib's `Laplacian.laplacian` on `ℂ` as a
-  real inner product space;
+- **the conformal Laplacian**: for `φ : ℂ → ℂ` holomorphic at `w` and `f : ℂ → ℂ` of class `C²`
+  near `φ(w)`, `Δ(f ∘ φ)(w) = |φ′(w)|² (Δf)(φ(w))`, with Mathlib's `Laplacian.laplacian` on `ℂ`
+  as a real inner product space (`laplacian_comp_of_analyticAt`);
 - **separation**: if `X` solves the modified equation `X″ − (a − 2q cosh 2ξ) X = 0` and `Θ` solves
   Mathieu's equation `Θ″ + (a − 2q cos 2η) Θ = 0`, both entire, then `F(ξ + iη) = X(ξ) Θ(η)`
-  satisfies `ΔF + 4q |sinh(ξ + iη)|² F = 0` (`laplacian_mul_mathieu`); consequently, if
-  `q = c²k²/4` and `f(c cosh w) = F(w)` for `w` near a point `w₀` with `sinh w₀ ≠ 0`, with `f` of
-  class `C²` near `c cosh w₀`, then `Δf + k² f = 0` at `c cosh w₀`;
+  satisfies `ΔF + 4q |sinh(ξ + iη)|² F = 0` (`laplacian_mul_mathieu`);
+- **the Helmholtz equation**: if moreover `c > 0`, `k` is real, `q = c²k²/4`, and
+  `f(c cosh w) = F(w)` for `w` near a point `w₀` with `sinh w₀ ≠ 0`, with `f` of class `C²` near
+  `c cosh w₀`, then `Δf + k² f = 0` at `c cosh w₀` (`laplacian_add_sq_mul_of_mathieu`);
 - `w` solves Mathieu's equation iff `z ↦ w(iz)` solves the modified equation;
-- **the algebraic forms**: if `w` solves Mathieu's equation on `ℂ`, then on any open `U` where
-  `ζ = sin² z` has a holomorphic inverse `z(ζ)`, `u(ζ) = w(z(ζ))` solves DLMF 28.2.2, and
-  similarly for `ζ = cos z` and DLMF 28.2.3; DLMF 28.2.2 has regular singularities at `0` and `1`
-  with exponents `0` and `½` and an irregular singularity at `∞`; the modified equation becomes
-  DLMF 28.20.2 under `ζ = cosh z`.
+- **the algebraic forms**: if `w` solves Mathieu's equation on `ℂ` and `g` is holomorphic on an
+  open `U` with `sin² g(ζ) = ζ` there, then `u = w ∘ g` solves DLMF 28.2.2,
+  `ζ(1 − ζ) u″ + ½(1 − 2ζ) u′ + ¼(a − 2q(1 − 2ζ)) u = 0`, on `U` (`mathieu_sin_sq_form`); with
+  `cos g(ζ) = ζ` instead, `u` solves DLMF 28.2.3, `(1 − ζ²) u″ − ζ u′ + (a + 2q − 4qζ²) u = 0`
+  (`mathieu_cos_form`); and if `w` solves the modified equation and `cosh g(ζ) = ζ`, `u` solves
+  DLMF 28.20.2, `(ζ² − 1) u″ + ζ u′ + (4qζ² − 2q − a) u = 0` (`modifiedMathieu_cosh_form`);
+- DLMF 28.2.2 has regular singularities at `0` and `1` with exponents `0` and `½`
+  (AsymptoticExpansions §10.3) and an irregular singularity of rank one at `∞`.
 
 The separation is the identity `cosh 2ξ − cos 2η = 2(sinh² ξ + sin² η) = 2 |sinh(ξ + iη)|²`, and
 `|d(c cosh w)/dw|² = c² |sinh w|²`. Whittaker–Watson and Courant–Hilbert reach Mathieu's equation
@@ -495,7 +512,8 @@ spheroidal equation.
   `X(ξ)Θ(η)` gives `ΔF = −2(a − q cosh 2ξ − q cos 2η) F`, which is not a multiple of
   `|sinh w|² F`: the sign in the modified equation is forced.
 
-*Needs:* 1.2; Mathlib `Laplacian.laplacian`, `laplacian_eq_iteratedFDeriv_complexPlane`.
+*Needs:* 1.2; AsymptoticExpansions §10.3 (for the classification of the singular points); Mathlib
+`Laplacian.laplacian`, `laplacian_eq_iteratedFDeriv_complexPlane`.
 
 ### Examples
 
@@ -504,7 +522,7 @@ spheroidal equation.
 
 ### Dependencies
 
-AsymptoticExpansions §10.2; Tau Ceti ODE results; Mathlib ODE uniqueness and the Laplacian.
+AsymptoticExpansions §§10.2–10.3; Tau Ceti ODE results; Mathlib ODE uniqueness and the Laplacian.
 
 ## Layer 2: Floquet theory, Hill's determinant and stability
 
@@ -517,8 +535,8 @@ Let `M(λ)` be the monodromy matrix `[[w_I(π), w_II(π)], [w_I′(π), w_II′(
 `Δ(λ) = w_I(π, λ) + w_II′(π, λ)` (`hillDiscriminant`). Prove:
 - `det M = 1`, so the eigenvalues of `M` are the roots of `μ² − Δ μ + 1`;
 - for `ν ∈ ℂ` there is a nontrivial solution with `w(x + π) = e^{iπν} w(x)` iff
-  `2 cos πν = Δ(λ)` (`exists_hillFloquet_iff`); such a Floquet solution is `e^{iνx} P(x)` with `P`
-  `π`-periodic;
+  `2 cos πν = Δ(λ)` (`exists_hillFloquet_iff`);
+- such a Floquet solution is `e^{iνx} P(x)` with `P` `π`-periodic;
 - if `ν ∉ ℤ`, the Floquet solutions for `ν` and `−ν` form a fundamental pair;
 - if `ν ∈ {0, 1}`, there is a nontrivial solution `P` of period `π` (`ν = 0`) or `2π` (`ν = 1`);
   every solution `w` independent of `P` has `w(x + π) = (−1)^ν w(x) + c P(x)`, and `c = 0` iff
@@ -543,10 +561,11 @@ Let `M(λ)` be the monodromy matrix `[[w_I(π), w_II(π)], [w_I′(π), w_II′(
 Sources: Whittaker–Watson §§19.4, 19.41, pp. 412–414; DLMF 28.2.14–28.2.20.
 
 Prove:
-- for `ν ∈ ℂ` there is a nontrivial solution with `w(z + π) = e^{iπν} w(z)` iff `e^{iπν}` is an
-  eigenvalue of the matrix DLMF 28.2.15, iff `cos πν = w_I(π; a, q)` (`exists_mathieuFloquet_iff`);
-  the roots are `±ν̂ + 2n` with `ν̂ = π⁻¹ arccos w_I(π; a, q)` (principal), `0 ≤ Re ν̂ ≤ 1`, and `ν`
-  is a double root iff `ν ∈ ℤ`;
+- for `ν ∈ ℂ` there is a nontrivial solution with `w(z + π) = e^{iπν} w(z)` iff
+  `cos πν = w_I(π; a, q)` (`exists_mathieuFloquet_iff`);
+- both conditions are equivalent to `e^{iπν}` being an eigenvalue of the matrix DLMF 28.2.15;
+- the roots of `cos πν = w_I(π; a, q)` are `±ν̂ + 2n` with `ν̂ = π⁻¹ arccos w_I(π; a, q)`
+  (principal), `0 ≤ Re ν̂ ≤ 1`, and a root `ν` is double iff `ν ∈ ℤ`;
 - DLMF 28.2.17 and the dichotomy following it;
 - the Fourier series `w = ∑_n c_{2n} e^{i(ν+2n)z}` of a Floquet solution converges absolutely and
   locally uniformly on `ℂ`, its coefficients satisfy the three-term recurrence
@@ -565,12 +584,13 @@ For `a ∉ {4m² : m ∈ ℤ}` let `B(a, q)` be the matrix indexed by `ℤ × �
 `1 + B` restricted to `|m|, |n| ≤ N`. Prove:
 - **infinite determinants** (auxiliary): for a matrix `B` on `ℤ × ℤ` with `∑ |B_{mn}| < ∞`, the
   determinants of `1 + B` on `[−N, N]²` converge as `N → ∞`, and the limit is the sum of all
-  principal minors of `B`; the limit is holomorphic in parameters on which `B` depends
-  holomorphically with locally uniform summability;
-- **Hill's formula**: the limit `D(a, q) = lim_N mathieuHillDet a q N` exists, is meromorphic in `a`
-  with poles at most at `a = 4m²`, and
-  `w_I(π; a, q) = 1 − D(a, q) (1 − cos π√a)`, equivalently `sin²(πν/2) = D(a, q) sin²(π√a/2)` for
-  every characteristic exponent `ν` (`tendsto_mathieuHillDet`).
+  principal minors of `B`, the empty minor counting `1` (`tendsto_det_one_add_of_summable`);
+- the limit is holomorphic in parameters on which `B` depends holomorphically with locally
+  uniform summability;
+- **Hill's formula**: the limit `D(a, q) = lim_N mathieuHillDet a q N` exists for
+  `a ∉ {4m² : m ∈ ℤ}`, is holomorphic in `a` there and meromorphic at each `4m²`,
+  `w_I(π; a, q) = 1 − D(a, q) (1 − cos π√a)`, and `sin²(πν/2) = D(a, q) sin²(π√a/2)` for every
+  characteristic exponent `ν` (`tendsto_mathieuHillDet`).
 
 Whittaker–Watson's proof: the determinant `Δ₁(ν)` of the recurrence of 2.2 divided by
 `a − (ν + 2n)²` is even and `2`-periodic in `ν`, tends to `1` as `Im ν → ±∞`, and has at most simple
@@ -581,7 +601,7 @@ the formula. The summability `∑ |q/(a − 4m²)| < ∞` gives the convergence,
 
 **Checks.**
 - At `q = 0`, `D = 1` and the formula is `w_I(π; a, 0) = cos π√a`.
-- `D(1.5, 1) = 1.45590 59221` and `D(3, 1) = 1.45772 54716`; with them the formula gives
+- `D(1.5, 1) = 1.45590 59222` and `D(3, 1) = 1.45772 54716`; with them the formula gives
   `w_I(π; 1.5, 1) = −1.56374 29712` and `w_I(π; 3, 1) = 0.51331 05431`, the values of 1.2. The
   truncation `mathieuHillDet 1.5 1 N` is off by about `6·10⁻⁸` at `N = 100`.
 - The factor is `sin²(π√a/2)`, not `sin²(π√a)`: at `q = 0`, `a = 1.5` the latter would give
@@ -595,8 +615,8 @@ the formula. The summability `∑ |q/(a − 4m²)| < ∞` gives the convergence,
 Sources: Whittaker–Watson §19.2, p. 407 (with the attribution to Ince and Hille); DLMF §28.5(i).
 
 Prove **Ince's theorem**: if `q ≠ 0` and a nontrivial solution has period `π` or `2π`, no
-independent solution has either period (`ince_theorem`); hence for `q ≠ 0` the Floquet solution for
-a given `ν` is unique up to a factor.
+independent solution has either period (`ince_theorem`). Prove also its consequence: for `q ≠ 0`
+the Floquet solution for a given `ν` is unique up to a factor.
 
 Coexistence of an even and an odd solution of period `π` (or `2π`) with the same `a` makes their
 Fourier coefficients two solutions of the same three-term recurrence that both satisfy the
@@ -653,8 +673,9 @@ Auxiliary. For a continuous real `V` on `[0, L]` and the four boundary condition
 `w′(0) = w′(L) = 0`, `w′(0) = w(L) = 0`, `w(0) = w′(L) = 0`, `w(0) = w(L) = 0`, prove that the
 eigenvalues of `−w″ + V w = a w` are real and simple, form an increasing sequence tending to `∞`,
 and that the eigenfunction of the `m`-th eigenvalue has exactly `m` zeros in `(0, L)` (Sturm). The
-proof uses the Prüfer angle and the comparison theorem; existence follows from the angle being
-continuous and strictly increasing in `a`, with limits at `±∞`.
+proof uses the Prüfer angle and SpecialFunctionsBessel's Sturm comparison theorem with `p = 1`;
+existence follows from the angle being continuous and strictly increasing in `a`, with limits at
+`±∞`.
 
 **Checks.**
 - `nthLeast {n² | n : ℕ} 2 = 4`: the count starts at `0`.
@@ -662,34 +683,38 @@ continuous and strictly increasing in `a`, with limits at `±∞`.
   whereas the multiset `0, 4, 4, 16, 16, …` of 3.3 has `4` at both places `1` and `2`.
 - `nthLeast ∅ 0 = sInf ∅ = 0`, a junk value no theorem uses.
 
-*Needs:* 1.1.
+*Needs:* 1.1; SpecialFunctionsBessel's Sturm comparison (its 10.1).
 
 ### 3.2 Growth and variation of the discriminant
 
-Sources: Levitan–Sargsjan §1.4, formulas (4.13)–(4.17) and the proof of Theorem 1.4.1, pp. 18–21;
-DLMF 28.29.15.
+Sources: Levitan–Sargsjan Lemma 1.2.2, p. 6, and §1.4, formulas (4.13)–(4.17) and the proof of
+Theorem 1.4.1, pp. 18–21; DLMF 28.29.15.
 
 Prove:
-- **growth**: `Δ` is entire, and `|Δ(λ) − 2 cos π√λ| ≤ C e^{π|Im √λ|}/|√λ|` for `|λ| ≥ 1`, with
-  `C` depending on `∫₀^π |Q|`; consequently `Δ` has order exactly `½`;
-- **the variation formula**:
+- **growth**: `Δ` is entire, and there is `C` with `|Δ(λ) − 2 cos π√λ| ≤ C e^{π|Im √λ|}/|√λ|` for
+  `|λ| ≥ 1` (`hillDiscriminant_growth`);
+- `Δ` has order exactly `½`;
+- **the variation formula** (`deriv_hillDiscriminant`):
 
 ```text
 Δ′(λ) = −∫₀^π (w_II(π) w_I(x)² + (w_II′(π) − w_I(π)) w_I(x) w_II(x) − w_I′(π) w_II(x)²) dx;
 ```
 
 - **monotonicity on the bands**: for real `λ` with `|Δ(λ)| < 2`, `Δ′(λ) ≠ 0`; at a real `λ` with
-  `Δ(λ) = ±2` and `Δ′(λ) = 0`, `±Δ″(λ) < 0`; `Δ(λ) → +∞` as `λ → −∞`.
+  `Δ(λ) = ±2` and `Δ′(λ) = 0`, `±Δ″(λ) < 0`; `Δ(λ) → +∞` as `λ → −∞`
+  (`hillDiscriminant_band`).
 
-The variation formula comes from differentiating the equation in `λ` and variation of constants
-(Levitan–Sargsjan (4.13)–(4.16)); on `|Δ| < 2` the quadratic form under the integral is definite
-because `w_II(π) w_I′(π) < 0` there (Levitan–Sargsjan, p. 20), and the same form gives the sign of
-`Δ″` at a critical point on `|Δ| = 2`.
+The growth bound comes from Levitan–Sargsjan's estimates of `w_I, w_II` (Lemma 1.2.2, p. 6),
+with `C` depending only on `∫₀^π |Q|`; the order follows from it and `Δ(λ) ∼ 2 cosh(π√−λ)` as
+`λ → −∞`. The variation formula comes from differentiating the equation in `λ` and variation of
+constants (Levitan–Sargsjan (4.13)–(4.16)); on `|Δ| < 2` the quadratic form under the integral is
+definite because `w_II(π) w_I′(π) < 0` there (Levitan–Sargsjan, p. 20), and the same form gives
+the sign of `Δ″` at a critical point on `|Δ| = 2`.
 
 **Checks.**
 - For `Q = 0`: `Δ(λ) = 2 cos π√λ`, `Δ′(λ) = −π sin(π√λ)/√λ`, and the formula gives this with
   `w_I = cos √λx`, `w_II = sin(√λx)/√λ`.
-- For `Q = 0`, `Δ(−1) = 2 cosh π = 23.18390 6551`, consistent with `Δ → +∞` as `λ → −∞`.
+- For `Q = 0`, `Δ(−1) = 2 cosh π = 23.18390 65510`, consistent with `Δ → +∞` as `λ → −∞`.
 - At the double root `λ = 4` of `Δ − 2` for `Q = 0`, `Δ′(4) = 0` and `Δ″(4) = −π²/8 < 0`; an
   isolated root with `Δ′ = 0` and `Δ″ > 0` cannot occur on `Δ = 2`.
 
@@ -705,24 +730,30 @@ Prove:
   double iff all solutions are periodic (antiperiodic). With roots counted with multiplicity,
   `hillPeriodicEigenvalue Q n` is the `n`-th root of `Δ − 2` and `hillAntiperiodicEigenvalue Q n`
   the `n`-th root of `Δ + 2`, counted from `0` (DLMF's `λ_n` and `μ_{n+1}`); Hill's equation has a
-  solution of period `π` iff `λ = λ_n` for some `n`, and of antiperiod `π` iff `λ = μ_n`;
-  `λ_n, μ_n → ∞`;
+  nontrivial solution of period `π` iff `λ = λ_n` for some `n`, and of antiperiod `π` iff
+  `λ = μ_n`; `λ_n, μ_n → ∞` (`hill_eigenvalues`);
 - **interlacing** (DLMF 28.29.18): `λ₀ < μ₁ ≤ μ₂ < λ₁ ≤ λ₂ < μ₃ ≤ μ₄ < λ₃ ≤ λ₄ < ⋯`
   (`hill_interlacing`);
-- **the gaps**: let `ν₁ < ν₂ < ⋯` be the eigenvalues of `w(0) = w(π) = 0` and `τ₀ < τ₁ < ⋯` those of
-  `w′(0) = w′(π) = 0`; then `τ₀ ≤ λ₀`, and for `k ≥ 1` the `k`-th closed gap (`[μ₁, μ₂]`,
-  `[λ₁, λ₂]`, `[μ₃, μ₄]`, …) contains exactly one `ν_k` and exactly one `τ_k`;
-- **zeros**: an eigenfunction for `λ₀` has no zeros on `[0, π]`; eigenfunctions for `λ_{2m+1}`
-  and `λ_{2m+2}` have exactly `2m + 2` zeros in `[0, π)`, and those for `μ_{2m+1}` and `μ_{2m+2}`
-  exactly `2m + 1`.
+- **the gaps**: let `ν₁ < ν₂ < ⋯` be the eigenvalues of `w(0) = w(π) = 0` (the real roots of
+  `w_II(π, ·)`; `hillDirichletEigenvalue Q k` is `ν_{k+1}`) and `τ₀ < τ₁ < ⋯` those of
+  `w′(0) = w′(π) = 0` (the real roots of `w_I′(π, ·)`; `hillNeumannEigenvalue Q k` is `τ_k`);
+  then `τ₀ ≤ λ₀`, and for `k ≥ 1` the `k`-th closed gap (`[μ₁, μ₂]`, `[λ₁, λ₂]`, `[μ₃, μ₄]`, …)
+  contains `ν_k` and `τ_k` (`hill_gaps`); since the gaps are disjoint and increasing, it contains
+  no other Dirichlet or Neumann eigenvalue;
+- **zeros**: an eigenfunction for `λ₀` has no zeros on `[0, π]`; real-valued eigenfunctions for
+  `λ_{2m+1}` and `λ_{2m+2}` have exactly `2m + 2` zeros in `[0, π)`, and real-valued ones for
+  `μ_{2m+1}` and `μ_{2m+2}` exactly `2m + 1` (`hill_zeros`).
 
 The counting comes from the growth estimate of 3.2, by comparing with `2 cos π√λ` on large circles
 (Rouché); the interlacing from the monotonicity of 3.2. The gaps: `w_II(π, λ) w_I′(π, λ) ≥ 0`
 outside the open bands, by the Wronskian and `|Δ| ≥ 2` there, and Sturm's count of 3.1 places one
 Dirichlet and one Neumann value in each gap. The zeros: Sturm comparison with the Dirichlet
 eigenfunctions, and the parity of the number of zeros of a periodic function. Levitan–Sargsjan
-state the gap theorem with open intervals; for even `Q` the Dirichlet and Neumann values sit at the
-ends of the gaps (see the Checks), so the closed form is the one stated here.
+state the gap theorem with the antiperiodic gaps `[μ₀, μ₁], [μ₂, μ₃], …` (their labels) closed
+and the periodic gaps `(λ₁, λ₂), (λ₃, λ₄), …` open; for even `Q` the Dirichlet and Neumann values
+can sit at the ends of a gap (see the Checks), so the gaps are taken here as closed intervals.
+Their zero theorem counts the zeros of real eigenfunctions; a complex combination such as
+`e^{2ix}` (for `Q = 0`, `λ = 4`) has none.
 
 **Checks.**
 - For `Q = 0`, `λ_n` is `0, 4, 4, 16, 16, …` and `μ_n` is `1, 1, 9, 9, …`, all inequalities in the
@@ -732,10 +763,18 @@ ends of the gaps (see the Checks), so the closed form is the one stated here.
   `μ₂ = a₁(1) = 1.85910 80725`, `λ₁ = b₂(1) = 3.91702 47730`, `λ₂ = a₂(1) = 4.37130 09827`; all
   inequalities are strict.
 - For the same `Q` the Dirichlet values on `[0, π]` are the `b_n(1)` and the Neumann values the
-  `a_n(1)`: `ν₁ = μ₁` and `τ₁ = μ₂` sit at the two ends of the first gap. The gaps must therefore
-  be taken closed.
+  `a_n(1)`: `ν₁ = μ₁` and `τ₁ = μ₂` sit at the two ends of the first gap.
+- For the same `Q`, `ν₂ = b₂(1) = λ₁` is the left end of the second gap, so the open periodic gap
+  `(λ₁, λ₂)` would miss it.
+- For `Q = 0`, `hillDirichletEigenvalue 0 k = (k + 1)²` and `hillNeumannEigenvalue 0 k = k²`: the
+  roots of `sin(π√λ)/√λ` start at `1` (the value at `λ = 0` is `π`), those of `−√λ sin(π√λ)` at `0`.
+- Indexing the Dirichlet values from `ν₀` would pair the first gap `[μ₁, μ₂] = {1}` with the second
+  Dirichlet value `4`; with the indexing here it contains `ν₁ = 1`, and `[λ₁, λ₂] = {4}` contains
+  `ν₂ = 4`.
+- For `Q = 0` the real eigenfunction `cos(2x − φ)` for `λ₁ = λ₂ = 4` has the two zeros
+  `(φ + π/2)/2`, `(φ + 3π/2)/2` modulo `π` in `[0, π)`, while `e^{2ix}` has none.
 
-*Needs:* 3.1–3.2; Tau Ceti `rouche`.
+*Needs:* 3.1–3.2; SpecialFunctionsBessel's Sturm comparison (its 10.1); Tau Ceti `rouche`.
 
 ### 3.4 The characteristic values `a_n(q)`, `b_n(q)`
 
@@ -747,11 +786,12 @@ Throughout Layers 3–7, `q` is real except in 7.4. Prove:
   every complex root of the four boundary functions of `a` is real and simple, and `a_n(q)`,
   `b_n(q)` are the eigenvalues of the four problems on `[0, π/2]` of DLMF Table 28.2.1;
 - `a_n(0) = n²` (`n ≥ 0`), `b_n(0) = n²` (`n ≥ 1`) (DLMF 28.2.23–28.2.24);
-- `a_{2n}(−q) = a_{2n}(q)`, `a_{2n+1}(−q) = b_{2n+1}(q)` (`mathieuA_odd_neg`),
-  `b_{2n+2}(−q) = b_{2n+2}(q)` (DLMF 28.2.26–28.2.28);
-- **weak ordering**: the merged sequence of the `a_n(q)`, `b_n(q)` is the sequence `λ_n`, `μ_n` of
-  3.3 for `Q = −2q cos 2x`, so it satisfies the non-strict interlacing of 3.3; and
-  `a_n(q) ≠ b_n(q)` for `q ≠ 0`, `n ≥ 1`;
+- `a_{2n+1}(−q) = b_{2n+1}(q)` (DLMF 28.2.27; `mathieuA_odd_neg`);
+- `a_{2n}(−q) = a_{2n}(q)` and `b_{2n+2}(−q) = b_{2n+2}(q)` (DLMF 28.2.26, 28.2.28);
+- **weak ordering**: for `Q = −2q cos 2x`, `λ₀ = a₀(q)`, `λ_{2m+1}` and `λ_{2m+2}` are the smaller
+  and the larger of `a_{2m+2}(q)`, `b_{2m+2}(q)`, and `μ_{2m+1}`, `μ_{2m+2}` the smaller and the
+  larger of `a_{2m+1}(q)`, `b_{2m+1}(q)`, so the `a_n(q)`, `b_n(q)` satisfy the non-strict
+  interlacing of 3.3; and `a_n(q) ≠ b_n(q)` for `q ≠ 0`, `n ≥ 1` (`hillEigenvalue_mathieu`);
 - `a_n` and `b_n` are real-analytic on `ℝ`;
 - for real `a`, `q`, the boundary in `ℝ²` of the stable set of 2.5 is the union of the curves
   `a = a_n(q)` and `a = b_n(q)`.
@@ -806,7 +846,8 @@ places the bands between the characteristic values. The limits at integer `ν` a
 
 ### Dependencies
 
-Layers 1–2; Tau Ceti Rouché and the implicit root theorem.
+Layers 1–2; SpecialFunctionsBessel's Sturm comparison; Tau Ceti Rouché and the implicit root
+theorem.
 
 ## Layer 4: eigenfunctions and their Fourier series
 
@@ -823,16 +864,18 @@ Prove:
 - `ce_0(z, 0) = 1/√2`, `ce_n(z, 0) = cos nz`, `se_n(z, 0) = sin nz` (DLMF 28.2.29), and
   `(q, z) ↦ ce_n(z, q)`, `se_n(z, q)` are continuous, and real-analytic in `q`; so the sign
   convention of [Conventions](#conventions) is DLMF's;
-- the change of sign of `q`, DLMF 28.2.34–28.2.37 (`mathieuCe_even_neg` for 28.2.34);
+- the change of sign of `q` for `ce_{2n}`, DLMF 28.2.34 (`mathieuCe_even_neg`);
+- the changes of sign of `q` for the other three families, DLMF 28.2.35–28.2.37;
 - DLMF 28.2.38–28.2.39;
 - each of `ce_{2n}`, `se_{2n+1}`, `ce_{2n+1}`, `se_{2n+2}` has exactly `n` zeros in `(0, π/2)`
-  (`ncard_zeros_mathieuCe_even` for `ce_{2n}`), and they depend continuously on `q`.
+  (`ncard_zeros_mathieuCe_even`);
+- these zeros depend continuously on `q`.
 
 **Checks.**
 - `ce₀(z, 0)² = ½` integrates to `π` over `[0, 2π]`; Whittaker–Watson's normalization would give
   `ce₀(z, 0) = 1` instead.
-- `ce₀(0, 1) = 0.38482 78293`, `ce₁(0, 1) = 0.85659 84656` and `se₁′(0, 1) = 0.68644 18975`, all
-  positive.
+- `ce₀(0, 1) = 0.38482 78293`, positive.
+- `ce₁(0, 1) = 0.85659 84656` and `se₁′(0, 1) = 0.68644 18975`, both positive.
 - `se_0 = 0` is a junk value; DLMF 28.2.33 at `n = 0` holds as printed with it.
 
 *Needs:* 3.1, 3.4.
@@ -844,8 +887,11 @@ Sources: Whittaker–Watson §19.61, pp. 422–424; DLMF 28.4.1–28.4.20 and th
 
 With `A^n_k(q) = (1/π) ∫₀^{2π} ce_n(x, q) cos kx dx` for `k ≥ 1`, `A^n_0 = (1/2π) ∫₀^{2π} ce_n`, and
 `B^n_k(q) = (1/π) ∫₀^{2π} se_n(x, q) sin kx dx`, prove:
-- DLMF 28.4.1–28.4.4 (`hasSum_mathieuCe_even` for 28.4.1), the series converging absolutely and
-  uniformly on compact subsets of `ℂ`, and the coefficients of the other parity vanishing;
+- DLMF 28.4.1, `ce_{2n}(z, q) = ∑ₘ A^{2n}_{2m}(q) cos 2mz` for every complex `z`
+  (`hasSum_mathieuCe_even`);
+- DLMF 28.4.2–28.4.4, the series of `ce_{2n+1}`, `se_{2n+1}`, `se_{2n+2}`; all four series converge
+  absolutely and uniformly on compact subsets of `ℂ`, and the coefficients of the other parity
+  vanish;
 - the recurrences DLMF 28.4.5–28.4.8, the normalizations 28.4.9–28.4.12, the values at `q = 0`
   28.4.13–28.4.16, and the changes of sign 28.4.17–28.4.20;
 - `A^{2n}_{2m}/A^{2n}_{2m−2} = −q/(4m²) (1 + O(1/m))` as `m → ∞` for `q ≠ 0`, and the same for the
@@ -876,8 +922,8 @@ With the definitions of [Conventions](#conventions), prove for real `q ≠ 0`:
 - the normalization DLMF 28.5.5;
 - as `q → 0` with `n ≥ 1`: `C_n, S_n → 0`, `C_n f_n → sin nz`, `S_n g_n → cos nz`, and
   `fe_n(z, q) → sin nz`, `ge_n(z, q) → cos nz` locally uniformly;
-- `C_{2m}(−q) = C_{2m}(q)`, `S_{2m+2}(−q) = S_{2m+2}(q)`, and `C_{2m+1}(−q) = −S_{2m+1}(q)`
-  (`mathieuFeC_odd_neg`);
+- `C_{2m+1}(−q) = −S_{2m+1}(q)` (`mathieuFeC_odd_neg`);
+- `C_{2m}(−q) = C_{2m}(q)` and `S_{2m+2}(−q) = S_{2m+2}(q)`;
 - every solution independent of `ce_n(z, q)` (resp. `se_n(z, q)`) is unbounded on `ℝ`;
 - the Wronskians DLMF 28.5.8–28.5.9.
 
@@ -886,9 +932,10 @@ At `n = 0`, DLMF 28.5.5 cannot hold at `q = 0` since `f₀(·, 0) = 0`; as `q �
 `q ≠ 0` and 28.5.7 as the values at `q = 0`.
 
 **Checks.**
-- At `q = 0.5`: `C₁(0.5) = 0.49414`, `S₁(0.5) = 0.49419`, `C₁(−0.5) = −0.49419 = −S₁(0.5)`,
-  `S₁(−0.5) = −0.49414 = −C₁(0.5)`; at `q = 1.5`, `C₁(−1.5) = −1.35802 = −S₁(1.5)`. DLMF's printed
-  `C_{2m+1}(−q) = S_{2m+1}(q)` has the wrong sign.
+- `C₁(0.5) = 0.49414` and `S₁(0.5) = 0.49419`.
+- `C₁(−0.5) = −0.49419 = −S₁(0.5)`, so DLMF's printed `C_{2m+1}(−q) = S_{2m+1}(q)` has the wrong
+  sign.
+- `C₁(−1.5) = −1.35802 = −S₁(1.5)`, with `C₁(1.5) = 1.33555 ≠ S₁(1.5)`.
 - `C₂(−q) = C₂(q)` holds (`0.03082` at `q = ±0.5`).
 - `C₀(q)` is `14.29`, `56.61`, `282.85` at `q = 0.2, 0.05, 0.01`, growing like `2.83/q`: the
   normalization DLMF 28.5.5 makes `fe₀` blow up as `q → 0`.
@@ -903,8 +950,8 @@ DLMF 28.12.4–28.12.15.
 Prove:
 - `w_II(π; λ_ν(q), q) ≠ 0`, `me_ν(·, q)` is a Floquet solution for `ν` with `a = λ_ν(q)`, and
   `me_ν(−z, q)` one for `−ν`;
-- `me_ν(z, 0) = e^{iνz}`, the normalization DLMF 28.12.5 (`integral_mathieuMe_mul_neg`),
-  pseudoperiodicity 28.12.6 and orthogonality 28.12.7;
+- the normalization DLMF 28.12.5, for every real `ν` (`integral_mathieuMe_mul_neg`);
+- `me_ν(z, 0) = e^{iνz}`, pseudoperiodicity 28.12.6 and orthogonality 28.12.7;
 - DLMF 28.12.8–28.12.10 (`conj (me_ν(z, q)) = me_ν(−z̄, q)` holds for all real `ν`, `q` here);
 - the definitions DLMF 28.12.11–28.12.13, reality of `ce_ν`, `se_ν` on `ℝ`, and 28.12.14–28.12.15;
 - when `ν = s/m` is rational and not an integer, every solution has period `2mπ`;
@@ -916,6 +963,8 @@ Prove:
 - At `ν = n ∈ ℤ`, `me_n = √2 ce_n` and `me_{−n} = −√2 i se_n`: the factor `√2` matches the
   normalization over `[0, π]` against that of `ce_n(z, q)` over `[0, 2π]`.
 - `me_ν(z, q) me_ν(−z, q)` is `π`-periodic for `ν ∉ ℤ`, while `me_ν(z, q)` itself is not.
+- `ce_ν(z, 0) = cos νz` and `se_ν(z, 0) = sin νz`; without the factor `−i` in DLMF 28.12.13,
+  `se_ν(z, 0)` would be `i sin νz`, not real on `ℝ`.
 
 *Needs:* 2.2, 3.5, 4.1.
 
@@ -956,8 +1005,10 @@ Layers 2–3; Tau Ceti Fourier decay; Mathlib `fourierCoeff`.
 Sources: DLMF 28.31.1–28.31.15.
 
 Prove:
-- the substitution DLMF 28.31.2 maps solutions of 28.31.1 (with `k² < 0`) to solutions of Ince's
-  equation 28.31.3, and back (`whittakerHill_of_ince`);
+- for entire `w`, `w` solves Ince's equation 28.31.3, `w″ + ξ sin 2z w′ + (η − pξ cos 2z) w = 0`,
+  iff `W = w e^{−ξ cos 2z/4}` (the substitution 28.31.2) solves the Whittaker–Hill equation
+  `W″ + (η − ξ²/8 − (p + 1)ξ cos 2z + (ξ²/8) cos 4z) W = 0`, the form 28.31.1 with these
+  coefficients (`whittakerHill_of_ince`);
 - the formal Fourier solutions DLMF 28.31.4–28.31.5 with the recurrences 28.31.6–28.31.9, and
   their convergence;
 - for `p ∈ ℕ` and real `ξ`, the Ince polynomials `C^m_p`, `S^m_p` (DLMF 28.31.10–28.31.11) exist:
@@ -1083,8 +1134,10 @@ Prove:
 - each `a_n`, `b_n`, and each `A^n_k`, `B^n_k`, `ce_n(z, ·)`, `se_n(z, ·)`, is the restriction to a
   real interval around `0` of a function holomorphic on a disc `|q| < r_n` with `r_n > 0`;
 - their Taylor coefficients at `0` are those of DLMF 28.6.1–28.6.14, 28.6.21–28.6.26 and
-  28.4.21–28.4.23, through the printed orders (`exists_analyticAt_mathieuA_zero` for 28.6.1 through
-  `q⁴`); in particular `a_m(q) − b_m(q) = 2q^m/(2^{m−1}(m − 1)!)² (1 + O(q²))` (DLMF 28.6.15);
+  28.4.21–28.4.23, through the printed orders; in particular
+  `a_m(q) − b_m(q) = 2q^m/(2^{m−1}(m − 1)!)² (1 + O(q²))` (DLMF 28.6.15);
+- `a₀(q) = −q²/2 + 7q⁴/128 + O(q⁶)`, the holomorphic extension having Taylor coefficients
+  `0, 0, −½, 0, 7/128` (`exists_analyticAt_mathieuA_zero`);
 - for fixed `ν ∉ ℤ`, the same for `λ_ν(q)` and `c^ν_{2m}(q)`, with the Taylor coefficients of DLMF
   28.15.1 and 28.15.3.
 
@@ -1110,10 +1163,13 @@ Sources: DLMF 28.2.25, §28.12(i).
 
 Prove:
 - **ordering** (DLMF 28.2.25): for `q > 0`, `a₀ < b₁ < a₁ < b₂ < a₂ < ⋯`
-  (`mathieuA_lt_mathieuB_lt`); for `q < 0`, `a₀ < a₁ < b₁ < b₂ < a₂ < a₃ < ⋯`;
+  (`mathieuA_lt_mathieuB_lt`);
+- for `q < 0`, `a₀ < a₁ < b₁ < b₂ < a₂ < a₃ < ⋯`;
 - for `q ≠ 0` and `m ∈ ℤ ∖ {0}`, the one-sided limits of `λ_ν(q)` as `ν → m` are `a_{|m|}(q)` and
-  `b_{|m|}(q)`, the smaller one from the side of smaller `|ν|` (`tendsto_mathieuLambda_one` for
-  `m = 1`, `q > 0`); in particular `λ_ν` is discontinuous at `ν = m`.
+  `b_{|m|}(q)`, the smaller one from the side of smaller `|ν|`; in particular `λ_ν` is
+  discontinuous at `ν = m`;
+- for `q > 0`, `λ_ν(q) → b₁(q)` as `ν → 1⁻` and `λ_ν(q) → a₁(q)` as `ν → 1⁺`
+  (`tendsto_mathieuLambda_one`).
 
 The ordering: by the weak ordering of 3.4 it remains to compare `a_n` with `b_n`; `a_n − b_n` is
 continuous and nonzero on `q > 0` (3.4), so it has constant sign there, which DLMF 28.6.15 fixes
@@ -1209,8 +1265,11 @@ matrix family, with cycles of period at most `k`.
 
 Sources: DLMF 28.7.1–28.7.4.
 
-Prove the **sum rules** DLMF 28.7.1–28.7.4 for real `q`, the series converging absolutely
-(`hasSum_mathieuA_odd_sub_sq` for 28.7.2).
+Prove the **sum rules** DLMF 28.7.1–28.7.4 for real `q`, the series converging absolutely:
+`∑_{n≥0} (a_{2n}(q) − (2n)²) = 0`, `∑_{n≥0} (a_{2n+1}(q) − (2n + 1)²) = q`,
+`∑_{n≥0} (b_{2n+1}(q) − (2n + 1)²) = −q` and `∑_{n≥1} (b_{2n}(q) − (2n)²) = 0`
+(`hasSum_mathieuA_even_sub_sq`, `hasSum_mathieuA_odd_sub_sq`, `hasSum_mathieuB_odd_sub_sq`,
+`hasSum_mathieuB_even_sub_sq`).
 
 The proof, for 28.7.1 (the others are the same with the diagonal entry `1 + q`, `1 − q`, or the
 index set shifted). Let `H_N` be the `N × N` truncation of the recurrence matrix DLMF 28.4.5, made
@@ -1234,9 +1293,10 @@ bound on single eigenvalues cannot replace this: the largest eigenvalue of `H_N`
 above `4(N − 1)²`, because the truncation removes its upper neighbour.
 
 **Checks.**
-- The truncated sums `∑_{n<60} (a_{2n}(1) − 4n²) = −0.0021` and
-  `∑_{n<60} (a_{2n+1}(1) − (2n + 1)²) = 0.9979` differ from `0` and `q = 1` by the tail
-  `≈ q²/(8·60)`.
+- The truncated sum `∑_{n<60} (a_{2n}(1) − 4n²) = −0.0021` differs from `0` by the tail
+  `≈ q²/(8·60) = 0.0021`.
+- `∑_{n<60} (a_{2n+1}(1) − (2n + 1)²) = 0.9979` and `∑_{n<60} (b_{2n+1}(1) − (2n + 1)²) = −1.0021`,
+  near `q` and `−q`.
 - At `q = 0` every sum is `0`.
 - A single eigenvalue bound `|a_{2n}(q) − 4n²| ≤ C q²/n²` alone does not give convergence to the
   right value; the trace argument is needed for the exact sum `0`.
@@ -1279,7 +1339,7 @@ combination of `M^{(3)}`, `M^{(4)}` is not.
 **Checks.**
 - At `q = 0`: `Ce_n(z, 0) = cosh nz` for `n ≥ 1` and `Me_ν(z, 0) = e^{νz}`.
 - For `ν = 0`, `h = √2`: `|M^{(3)}_0(x, h)| (cosh x)^{1/2}` is `0.47682, 0.47475, 0.47447, 0.47443`
-  at `x = 2, 3, 4, 5`, tending to `(πh)^{−1/2} = 0.47444`.
+  at `x = 2, 3, 4, 5`, tending to `(πh)^{−1/2} = 0.47442`.
 - `|M^{(3)}_0(x, h)| (cosh x)^{−1/2}` tends to `0`, so a normalization against `ζ^{1/2}` cannot be
   met.
 
@@ -1291,8 +1351,9 @@ Sources: DLMF 28.20.8–28.20.12, 28.20.21, 28.20.25, 28.25.1–28.25.5.
 
 Prove:
 - the algebraic form DLMF 28.20.2 has independent solutions asymptotic to `ζ^{−1/2} e^{±2ihζ}` as
-  `ζ → ∞` in the sectors `|ph(∓iζ)| ≤ 3π/2 − δ` (DLMF prints `ζ^{1/2}`;
-  `tendsto_norm_modifiedMathieuM_three`);
+  `ζ → ∞` in the sectors `|ph(∓iζ)| ≤ 3π/2 − δ` (DLMF prints `ζ^{1/2}`);
+- along the real axis, `|M^{(3)}_ν(x, h)| (cosh x)^{1/2} → (πh)^{−1/2}` as `x → +∞`
+  (`tendsto_norm_modifiedMathieuM_three`);
 - DLMF 28.20.9–28.20.10 in the stated strips, and 28.20.11–28.20.12 for `|Im z| ≤ π − δ`;
 - the Wronskians DLMF 28.20.21;
 - the translation formulas DLMF 28.20.25 for `s ∈ ℤ`;
@@ -1319,9 +1380,13 @@ The Bessel factors are the continued evaluations of [Conventions](#conventions);
 agreement with the principal values on `|Im L| < π` (`differentiable_besselJLog` for the
 entireness of `J_μ⟨L⟩`). Then prove:
 - DLMF 28.23.2–28.23.5 for `|cosh z| > 1` (resp. `|sinh z| > 1`) and `Re z > 0` for all `j`; for
-  `ν ∈ ℤ` and `j = 1`, for all `z`. For `j = 1` and `ν ∉ ℤ` the series diverge where `|cosh z| < 1`
-  (resp. `|sinh z| < 1`), contrary to DLMF's "valid for all `z` when `j = 1`": the terms with
-  `n → −∞` grow like `((2h)²/|2h cosh z|²)^{|n|}` (`not_summable_besselJ_series`);
+  `ν ∈ ℤ` and `j = 1`, for all `z`;
+- for `j = 1` and `ν ∉ ℤ` the series diverge where `0 < |cosh z| < 1` (resp. `0 < |sinh z| < 1`),
+  contrary to DLMF's "valid for all `z` when `j = 1`": the terms with `n → −∞` grow like
+  `|cosh z|^{−2|n|}` (resp. `|sinh z|^{−2|n|}`);
+- for `ν ∉ ℤ`, `h > 0` and `0 < |cosh z| < 1`, the series
+  `∑ₙ (−1)ⁿ c^ν_{2n}(h²) J_{ν+2n}(2h cosh z)` of 28.23.2 is not summable
+  (`not_summable_besselJ_series`);
 - DLMF 28.23.6–28.23.13 in the regions stated after 28.23.13;
 - DLMF 28.24.1 for every `n ∈ ℤ` and all `z ∈ ℂ`, in its multiplied form (both sides `0` when
   `c^ν_{2n}(h²) = 0`);
@@ -1365,8 +1430,10 @@ Prove:
 - DLMF 28.28.2–28.28.5;
 - DLMF 28.28.7–28.28.9 for paths `L_j` along whose ends `Im w(t) → +∞`, so that the integrands
   decay;
-- DLMF 28.28.11–28.28.14 under 28.28.10, with `e^{iνπ/2}` in place of DLMF's `e^{iνπ}` in 28.28.11
-  (`integral_exp_mul_mathieuCe` for integer order);
+- DLMF 28.28.11–28.28.14 under 28.28.10, with `e^{iνπ/2}` in place of DLMF's `e^{iνπ}` in 28.28.11;
+- at integer order `n`, under 28.28.10,
+  `∫₀^∞ e^{2ih cosh z cosh t} ce_n(it, h²) dt = ½πi iⁿ ce_n(0, h²) Mc^{(3)}_n(z, h)`
+  (`integral_exp_mul_mathieuCe`);
 - DLMF 28.28.15, and 28.28.16 in the corrected form
 
 ```text
