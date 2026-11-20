@@ -664,8 +664,8 @@ quotients inherit it. DLMF states no closed form for `A`, `B`, and none is a tar
 
 - `Hl(1, αβ; α, β, γ, δ; z) = F(α, β; γ; z)`: at `(α, β, γ, z) = (0.3, 1.1, 0.8, 0.3)` both are
   `1.16171 52329` for every `δ` (8.1).
-- The eight local solutions of 3.1–3.2 at `(3, 0.7; 0.3, 1.1, 0.8, 0.45)` are pairwise independent:
-  no two exponents at the same point differ by an integer.
+- At `(3, 0.7; 0.3, 1.1, 0.8, 0.45)` the two local solutions of 3.1–3.2 at each singular point are
+  independent: no two exponents at the same point differ by an integer.
 
 ### Dependencies
 
@@ -721,7 +721,7 @@ conditions the matrix is symmetrizable. Prove:
   real `δ`, the characteristic polynomial of `M_n` with `α = −n` has `n + 1` real simple roots
   `e₀ < ⋯ < e_n`, and no other complex roots;
 - **`a > 1`** (`heunPolyMatrix_eigenvalues_real_of_one_lt`): the same for real `a > 1`, `δ > 0`,
-  `β > 0` and real `γ ∉ {0, −1, −2, …}`.
+  `β > 0` and real `γ`.
 
 For `a < 0`: the products of opposite off-diagonal entries are
 `R_{j−1}P_j = a j(j − 1 + γ)(j − 1 − n)(j − 1 + β) > 0` for `1 ≤ j ≤ n`, so a diagonal similarity
@@ -729,13 +729,18 @@ makes `M_n` real symmetric (Mathlib's `Matrix.IsHermitian.eigenvalues`), and a r
 tridiagonal matrix with nonzero off-diagonal entries has simple eigenvalues. For `a > 1`:
 `z ↦ 1 − z` (2.2) maps the polynomial solutions with `(a, q; −n, β, γ, δ)` bijectively to those with
 `(1 − a, αβ − q; −n, β, δ, γ)`, and `1 − a < 0`, so the first bullet applies with `δ` in the role of
-`γ`; the two characteristic polynomials of degree `n + 1` have the same root sets.
+`γ`. For `γ ∉ {0, −1, −2, …}` this gives
+`det(x − M_n(a; γ, δ)) = (−1)^{n+1} det(αβ − x − M_n(1 − a; δ, γ))`; both sides are polynomials
+in `γ`, so the identity holds for every real `γ`, and the two root sets correspond under
+`x ↦ αβ − x`.
 
 **Checks.**
 - `a = −1`, `γ = δ = ε = 1`, `n = 1` (`β = 3`): `det(q − M₁) = q² − 3`, roots `±√3`; the polynomials
   `1 ∓ √3 z` vanish at `±1/√3`, one zero in `(0, 1)` and one in `(a, 0) = (−1, 0)`.
 - `a = 2`, `γ = 1`, `δ = 1`, `ε = −1`, `n = 1` (`β = 1`): roots `−2 ± √2`, real as the second bullet
   asserts.
+- `a = 2`, `γ = −1`, `δ = β = 1` (second bullet, `γ` a nonpositive integer): roots `±√2` for
+  `n = 1` and `2.56155`, `−1.56155`, `−4` for `n = 2`.
 - Negative control: `a = 2`, `γ = 1`, `δ = −1`, `ε = 1`, `n = 1` (`β = 1`, `δ < 0`): the roots are
   `−1 ± i`.
 - For random parameters with `a ∈ (−5, −0.2)`, `γ ∈ (0.1, 3)` (first bullet) or `a ∈ (1.1, 6)`,
@@ -784,7 +789,7 @@ Prove:
 - for `1 < |a|`, `γ, δ ∉ {0, −1, −2, …}`, the following are equivalent:
   `IsHeunEigenvalue01 a α β γ δ q`; the radius of the series of `Hl` is at least `|a|`; `Hl`
   continued along `(0, 1)` is a multiple of the solution `Hl(1 − a, αβ − q; α, β, δ, γ; 1 − z)` at
-  `1`; `B(q) = 0` (3.5);
+  `1`; when `δ ∉ ℤ`, `B(q) = 0` (3.5);
 - a solution analytic at two of the singular points `{s₁, s₂}` is carried by a transformation of
   Layer 2 to one analytic at `{0, 1}`, with Ronveaux's four classes (3.5.2) according to the
   exponents chosen at `s₁, s₂`;
@@ -843,29 +848,36 @@ count tends to `∞` as `q → −∞` because then `−q ρ` dominates. Simplic
 
 Sources: DLMF 31.4.2; Ronveaux Part A, Appendix B, (B.22), p. 79, and §3.5, p. 40.
 
-Prove, for `1 < |a|` and `γ, δ ∉ {0, −1, −2, …}`:
+Prove, for `1 < |a|`, `γ, δ ∉ {0, −1, −2, …}` and `α, β ∉ {0, −1, −2, …}`:
 - the recurrence 31.3.3 has a minimal solution `(c*_j)` (one with `c*_j/c_j → 0` for every
   independent solution `c_j`), unique up to a factor, with `c*_{j+1}/c*_j → 1/a`;
 - `q` is an `(0, 1)`-eigenvalue if and only if the coefficients of `Hl` are the minimal solution;
-- for `α, β ∉ {0, −1, −2, …}` and at `q` with `Q_j + q ≠ 0` for all `j ≥ 1` and nonvanishing
-  partial denominators, that holds if and only if the continued fraction of 31.4.2 converges and
+- at `q` with `Q_j + q ≠ 0` for all `j ≥ 1` and nonvanishing partial denominators, that holds
+  if and only if the continued fraction of 31.4.2 converges and
   `q = aγP₁/(Q₁ + q − R₁P₂/(Q₂ + q − R₂P₃/(Q₃ + q − ⋯)))`.
 
-The first bullet: AsymptoticExpansions §12.1 for the recurrence of 3.1 (roots `1`, `1/a` of
-distinct moduli), whose recessive solution is the minimal one.
+The hypothesis on `α, β` makes every `P_j` (`j ≥ 1`) nonzero, so the solutions of 31.3.3 for
+`j ≥ 1` form a space of dimension `2` and none terminates. The first bullet: AsymptoticExpansions
+§12.1 for the recurrence of 3.1 (roots `1`, `1/a` of distinct moduli), whose recessive solution is
+the minimal one.
 The second: by 3.4's proof the coefficients are `O(j^{Re δ−2})` or decay like `|a|^{−j}`; the second
 happens exactly for the minimal solution and exactly when `Hl` is analytic in `‖z‖ < ‖a‖`. The third
 is Pincherle's theorem (SpecialFunctionsEiLiErfIncompleteGamma 4.1) for `b n = (Q_n + q)/R_n` and
-`a n = −P_n/R_n`, which asks `a n ≠ 0`, that is `α, β ∉ {0, −1, −2, …}`: the fraction converges if
+`a n = −P_n/R_n`, which asks `a n ≠ 0`, the hypothesis on `α, β`: the fraction converges if
 and only if a minimal solution with `f(0) ≠ 0` exists, its value is `−f(1)/f(0)`, and the ratios
 `c*_j/c*_{j−1}` are its tails; an equivalence transformation brings it to the form 31.4.2.
 
 **Checks.**
-- With `α = −1` the fraction terminates (`P₂ = 0`) and the equation is `q(Q₁ + q) = aγP₁`, which is
+- Negative control for the hypothesis on `α, β`: at `(a, α, β, γ, δ) = (3, −1, 2.4, 0.8, 0.45)`
+  (the Examples) `P₂ = 0`, and `(1, −2.4/(5.7 + q), 0, 0, …)` solves 31.3.3 for `j ≥ 1` at every
+  `q ≠ −5.7`; it is minimal, with no ratio limit `1/a`. At the third eigenvalue
+  `q₂ = −12.28267 66927` of 5.2 the coefficients of `Hl` are `c₂ = 3.34155`, `c₃ = 0.943765`,
+  `c₄ = 0.27399`, with `c₂₁/c₂₀ = 0.32137` tending to `1/3`: they do not terminate, so they are not
+  a multiple of the minimal solution although `q₂` is an eigenvalue.
+- With `α = −1` the fraction terminates and the equation is `q(Q₁ + q) = aγP₁`, which is
   `q² + Q₁q + aγβ = 0`, the characteristic polynomial of 4.1. It finds the two polynomial
-  eigenvalues (`−1.31295 73851` and `−4.38704 26149` at the parameters of the Examples) and none of
-  the infinitely many others of 5.2, which is why the third bullet assumes
-  `α, β ∉ {0, −1, −2, …}`.
+  eigenvalues (`−1.31295 73851` and `−4.38704 26149`) and not `q₂`, a second reason for the
+  hypothesis on `α, β`.
 - Negative control: dropping the term `q` from the partial denominators (writing `Q_j` for
   `Q_j + q`) gives `q = aγP₁/Q₁` at `α = −1`, which is not the polynomial condition.
 
@@ -880,8 +892,10 @@ Sources: Ronveaux Part A, Ch. 4, (4.1.2), p. 46, (4.2.1), (4.2.7), (4.2.17)–(4
 Let `E` be the ellipse with foci `0`, `1` through `a` (Ronveaux (4.1.2)). Prove:
 - **Type I** (31.11.10–31.11.12): every Fuchs–Frobenius solution of 3.2 at `∞` is the sum of a
   series `∑ c_j P_j(z)` with `P_j` the solutions of Riemann's equations with exponents `{0, 1 − γ}`,
-  `{0, 1 − δ}`, `{λ + j, μ − j}` (31.11.2; `λ = α`, `μ = β − ε`), with the coefficients satisfying
-  the three-term recurrence 31.11.4–31.11.8; the series converges outside `E`;
+  `{0, 1 − δ}`, `{λ + j, μ − j}` (31.11.2; `λ = α`, `μ = β − ε` (31.11.10) for the solution
+  belonging to `α`, `λ = β`, `μ = α − ε` (31.11.11) for the one belonging to `β`), with the
+  coefficients satisfying the three-term recurrence 31.11.4–31.11.8; the series converges outside
+  `E`;
 - a solution analytic at `a` with exponent `α` at `∞` (a Heun function for the pair `(a, ∞)`) is
   such a series converging in the plane cut along `[0, 1]`, the segment joining its two singular
   points, with `q` a root of 31.11.13;
@@ -994,7 +1008,8 @@ Prove:
 - the same with the segment replaced by `[0, 1]` and the bracket required to vanish in the limit at
   both ends, and by a Pochhammer loop, on which the bracket returns to its value;
 - when `w = w_m` is a `(0, 1)`-Heun function and `W` is again analytic at `0` and `1`, `W = κ w_m`
-  (an integral equation with eigenvalue `κ`), by 5.2's simplicity.
+  (an integral equation with eigenvalue `κ`), by 3.1's uniqueness: for `γ ∉ {0, −1, −2, …}` a
+  solution analytic at `0` is a multiple of `Hl`.
 
 `D_z W = ∫ D_z K w ρ = ∫ D_t K w ρ = ∫ K (D_t w) ρ + [p(∂_tK w − K w′)]`, by the Lagrange identity,
 and `D_t w = q w`; differentiation under the integral sign on the compact segment
@@ -1366,21 +1381,21 @@ LaguerreJacobi and Pincherle's theorem of SpecialFunctionsEiLiErfIncompleteGamma
 
 ### From [SpecialFunctionsHypergeometric](../SpecialFunctionsHypergeometric/README.md)
 
-- **Riemann's equation** ([3.4](../SpecialFunctionsHypergeometric/README.md#34-riemanns-equation)):
+- **Riemann's equation** ([3.4](../SpecialFunctionsHypergeometric/README.md)):
   DLMF 15.11.1 with the condition 15.11.2 for three distinct finite singular points, its form with
   one point at `∞`, Möbius invariance 15.11.6, the reduction 15.11.7 to the hypergeometric equation
   and the multiplication rule 15.11.8, all stated for solutions; no P-symbol definition. 1.2
   identifies the Fuchsian equations of 1.1 with three singular points with Riemann's equation.
 - **The hypergeometric equation and its solutions**
   ([3.1](../SpecialFunctionsHypergeometric/README.md#31-the-equation-and-abels-identity),
-  [3.2](../SpecialFunctionsHypergeometric/README.md#32-fundamental-solutions)): 15.10.1, Abel's
+  [3.2](../SpecialFunctionsHypergeometric/README.md)): 15.10.1, Abel's
   identity, the span criterion and the fundamental pairs at `0`, `1`, `∞`. Used in 5.4 and 6.4.
 - **The series and the polynomial cases**
   ([1.3](../SpecialFunctionsHypergeometric/README.md#13-the-series-and-the-polynomial-cases)):
   Mathlib's `ordinaryHypergeometric` is `F(a, b; c; z)` on the unit disc for `c ∉ {0, −1, −2, …}`,
   and terminates when `a` or `b` is a nonpositive integer. Used in Layer 8.
 - **Kummer's 24 solutions**
-  ([5.3](../SpecialFunctionsHypergeometric/README.md#53-kummers-24-solutions)), the hypergeometric
+  ([5.3](../SpecialFunctionsHypergeometric/README.md)), the hypergeometric
   analogue of 2.3, used there only as a Check of the counting.
 
 ### From [AsymptoticExpansions](../AsymptoticExpansions/README.md)
