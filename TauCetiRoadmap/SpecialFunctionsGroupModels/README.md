@@ -55,146 +55,25 @@ The roadmap covers:
   spherical transform, spherical functions of representations, multiplicity one, and the pair
   `(SU(1,1), K)` with its radial equation (Layer 5).
 
-## Scope and ownership
+## How to read the build
 
-The roadmap is complete when Tau Ceti proves all of the following.
+Layer 0 fixes the groups and their invariant measures in coordinates, so that every later formula
+can be checked by hand. Layer 1 is the general machinery of multiplier representations on a
+measure space with a quasi-invariant measure; its unitarity criterion and its strong-continuity
+theorem are used for every model of Layer 2. Layer 2 builds the models. The `SU(1,1)` models on the
+circle are written with the right action on angles; 2.1 proves their representation law, `L²`
+realization, unitarity range and Hermitian adjoint, and the general theorems of Layer 1 apply
+through the left action `g • θ = circleAct g⁻¹ θ`. Layer 3 is general: it holds for any
+representation on a Hilbert space with a Hilbert basis, and its weight decomposition is what makes
+the matrix elements of Layer 4 functions of one variable. Layer 4 computes the infinitesimal
+operators of the principal series on the trigonometric basis and derives the second-order equation
+of its matrix elements; it is the template that special-function identifications instantiate.
+Layer 5 is harmonic analysis on `K\G/K` and needs only Layers 0 and 3; its `SU(1,1)` example uses
+the radial part of the Casimir equation of Layer 4.
 
-0. **Groups in coordinates** (0.1–0.3).
-1. **`G`-spaces and multiplier representations** (1.1–1.4).
-2. **Function-space models** (2.1–2.6).
-3. **Matrix elements in infinite dimension** (3.1–3.3).
-4. **Infinitesimal operators of the circle models** (4.1–4.3).
-5. **Gel'fand pairs and spherical functions** (5.1–5.4).
-
-The numbers are those of the layers below, and `k.n` names subsection `n` of Layer `k`.
-`Suggested.lean` states the headlines that carry a Lean name, each with every conclusion the
-README attaches to it; it is not an exhaustive acceptance test, and the other headlines and the
-plain bullets of each subsection are targets of the same standing, stated in prose. The
-`**Checks.**` and `### Examples` of each layer are statements to prove; they test the conventions
-on explicit values.
-
-**Boundary with the RepresentationTheory family.** The family index
-([RepresentationTheory](../RepresentationTheory/README.md)) stops the analytic theory at compact
-groups: it has no infinite-dimensional unitary representations of noncompact groups, no Plancherel
-theory and no tempered spectrum, and it keeps the structure theory of noncompact reductive groups
-(Cartan, Iwasawa and KAK decompositions in its LieGroups roadmap). This roadmap sits outside that
-family and owns exactly the following analytic material for noncompact groups: explicit models on
-function spaces given by multiplier formulas, the analysis of a given model through its matrix
-elements, weights and infinitesimal operators, and harmonic analysis on `K\G/K` up to the
-spherical transform. It owns no classification, no decomposition of a representation into
-irreducibles and no Plancherel formula.
-
-**Boundary with SmoothBanachRepresentations.**
-[SmoothBanachRepresentations](../RepresentationTheory/SmoothBanachRepresentations/README.md) (its
-Layers 0–4), extending
-[AutomorphicFormsOnReductiveGroups §2.7](../AutomorphicFormsOnReductiveGroups/README.md), owns
-the one-parameter generators, the Gårding space, the smooth vectors and the derived Lie and
-enveloping actions of a strongly continuous Banach representation, with the convention
-`dπ(X) v = d/dt π(exp tX) v` at `t = 0`.
-[NoncompactQuantumSymmetry M0](../NoncompactQuantumSymmetry/README.md) owns the Hilbert-adjoint
-statements on that domain (skew-symmetry of real generators, Nelson's theorem, analytic vectors).
-This roadmap consumes them and computes, for the principal series of `SU(1,1)`, the derivatives of
-explicit orbits `s ↦ T(ω(s)) e_m` of trigonometric basis vectors; the derivative it uses is the
-same one, at the same point, and agrees with the derived action of those roadmaps on smooth
-vectors (4.1).
-
-**Boundary with NoncompactQuantumSymmetry.** One object has one owner: what
-[NoncompactQuantumSymmetry](../NoncompactQuantumSymmetry/README.md) owns is consumed from it with
-its hypotheses and is not restated here; this roadmap gives only its own concrete model and a
-dictionary, an agreement theorem identifying the model with that roadmap's object and the
-parameter map. That roadmap owns:
-- the measurable theory of quasi-invariant measures on transitive spaces `G/H`, Borel sections,
-  normalized induction and the imprimitivity theorem (its M1); this roadmap owns quasi-invariant
-  measures given by a density for an arbitrary measurable action (1.1) and the multiplier
-  representations they carry (1.2–1.4), which on a transitive space are induced representations
-  in its M1 model;
-- the regular Mackey machine for semidirect products (its M2), which classifies the irreducible
-  unitary representations of the `ax + b` and motion groups, and, in its M2 shear-coordinate
-  block, the induced models `π_b` of the Heisenberg group with their unitarity, strong
-  continuity, central character, irreducibility and classification;
-- the unitary dual of `SL(2,ℝ) ≅ SU(1,1)` for the fixed conjugacy by `C₀`, including the
-  equality `C₀ SL(2,ℝ) C₀⁻¹ = SU(1,1)` (its M4 and M4.SL2R): normalized parabolic induction, the
-  principal and complementary series with their invariant forms and Hilbert completions, the
-  discrete series `D_n^±` for `n ≥ 2`, their limits `D_1^±`, irreducibility, equivalences,
-  endpoint composition, exhaustion, the compact weights and the Casimir values `q_B`; the compact
-  eigenvalues of the complementary forms (its M5); the Fourier–Laplace and upper half-plane
-  models of `D_l^±` (its M6.C); and the Plancherel theorem of `SL(2,ℝ)` (its M4.P);
-- the null little group `Δ` with `E(2) = Δ/{±1}` and its type I property (its M4.TypeI), and the
-  Euclidean adapters `ℝ² ⋊ Spin(2)` and `ℝ³ ⋊ SU(2)` with their nonzero-radius irreducibles and
-  restriction calculations (its M6).
-
-This roadmap owns the motion groups `M(n)` and `ISO(1,1)` as topological groups (0.3), which that
-roadmap uses only as the quotients of its covers; the circle, disc, half-line, line and sphere
-models; the facts that are visible on those models (representation law, `L²` realization,
-unitarity range, Hermitian adjoint, reproducing kernels, weights, infinitesimal operators); the
-`ax + b` models, which that roadmap does not treat separately; Gel'fand pairs and spherical
-functions (Layer 5), which it does not treat; and the dictionaries:
-`SU11.ofSL2R_spec`, `SU11.principalAction_compactPicture`, `complementaryWeight_ratio` and
-`SU11.discreteAction_rotation` (2.1–2.3), the Casimir dictionary (4.2), `fourier_schrodinger`
-(2.5) and the identification of the sphere models of `M(2)` and `M(3)` with its Euclidean
-adapters (2.6).
-
-**Boundary with SpecialFunctionsSU2MatrixElements.** The roadmap SpecialFunctionsSU2MatrixElements
-owns the compact group `SU(2)`: its Euler angles in Edmonds's convention (its §1.1), its Haar
-measure in Euler angles with density `(16π²)⁻¹ sin β` (its §1.3), its unitary model of spin `d/2`
-with the basis indexed by the magnetic weight `m = i − d/2` (its §1.4), its matrix elements
-`D^{d/2}_{m'm}(g) = ⟪e_{m'}, T(g) e_m⟫` with their Euler factorization
-`e^{im'α} d_{m'm}(β) e^{imγ}` (its §§2.1, 2.3), the differential equation of `d_{m'm}` with
-eigenvalue `−j(j + 1)` (its §4.2) and the Gel'fand pair `(SU(2), T)` (its §6.4). This roadmap
-uses its conventions verbatim for `SU(1,1)` (Conventions), owns the general matrix element in a
-Hilbert basis of which that roadmap's matrix element is an instance (3.1), and owns the general
-Gel'fand-pair theory of which `(SU(2), T)` is an instance (5.4). It restates none of those
-`SU(2)` results.
-
-**Other boundaries.**
-- [RealSemisimpleLieGroups §5.7](../RealSemisimpleLieGroups/README.md) owns `U(1, n)` and
-  `SU(1, n)` as matrix groups with their topology, maximal compact subgroup and polar
-  decomposition; 0.1 identifies its coordinate group `SU11` with that `SU(1, 1)` (`mem_su11_iff`)
-  and owns only the Euler-angle coordinates, the Haar measure in them and the explicit Lie basis.
-  [BallQuotientsAndComplexHyperbolicLattices §1.6](../BallQuotientsAndComplexHyperbolicLattices/README.md)
-  owns the Cayley isomorphism `PU(1,1) ≅ PSL(2,ℝ)` and its action on the disc and the upper
-  half-plane, which this roadmap does not restate.
-- [MetaplecticAutomorphicForms](../MetaplecticAutomorphicForms/README.md) owns the Schrödinger
-  representation of the Heisenberg group of a symplectic space over a local field (its 0.15 and,
-  on `L²`, 0.17) and the Stone–von Neumann theorem in its smooth and unitary forms, with the
-  Hilbert multiplicity theorem (its 1.1–1.2); 2.5 owns the line model in the coordinates of
-  `TauCeti.HeisenbergGroup` as an instance of the multiplier representations of Layer 1, with its
-  dictionaries to that roadmap's model and to NoncompactQuantumSymmetry M2.
-  [OperatorAlgebraDynamics](../OperatorAlgebraDynamics/README.md) D4.LCAWeyl proves that an
-  irreducible Weyl pair for a locally compact abelian group is the Schrödinger pair with
-  multiplicity one; 2.5 does not use it.
-- [AutomorphicFormsOnReductiveGroups §2.6](../AutomorphicFormsOnReductiveGroups/README.md) owns
-  the explicit `(𝔤𝔩₂, O(2))`-modules of `GL₂(ℝ)` and their classification; this roadmap works
-  with the group `SU(1,1)` and its Hilbert models and states nothing about Harish-Chandra modules.
-- [RepresentationTheory/LieGroups](../RepresentationTheory/LieGroups/README.md) Layer 9 owns the
-  KAK decomposition of a real reductive group; the Euler angles of 0.1 are its instance for
-  `SU(1,1)` and are proved here directly in coordinates. That roadmap leaves spherical and
-  Harish-Chandra harmonic analysis downstream, and
-  [RealSemisimpleLieGroups](../RealSemisimpleLieGroups/README.md) excludes spherical functions
-  on `G/K`; Layer 5 owns spherical functions for locally compact `G` and compact `K` in general.
-  [SmoothRepresentationsOfLocalGroups](../SmoothRepresentationsOfLocalGroups/README.md) treats
-  spherical Hecke algebras of `p`-adic groups; Layer 5 states nothing specific to totally
-  disconnected groups.
-- [RepresentationTheory/CompactGroups](../RepresentationTheory/CompactGroups/README.md) Layer 5
-  supplies Haar measure, Peter–Weyl and representative-function density for compact `K`; the
-  density of `K`-finite vectors in a Banach representation is its named gap
-  `gap:banach-gfinite-density`, consumed by AutomorphicFormsOnReductiveGroups §2.1 and here (3.3).
-- The identification of specific matrix elements and spherical functions with named special
-  functions (Legendre and Jacobi functions for `SU(1,1)`, Bessel functions for the motion groups,
-  Laguerre and Hermite functions for the Heisenberg and oscillator groups), the decomposition of
-  specific quasi-regular representations and the resulting integral transforms are not targets of
-  this roadmap. The Checks below compare with those functions numerically.
-
-**Inputs.** Cases of the targets that Mathlib or Tau Ceti already proves are inputs, not targets:
-- the left regular representation on `L²(G)`, its unitarity and strong continuity:
-  `MeasureTheory.Measure.leftRegular`, `MeasureTheory.Measure.isUnitary_leftRegular`,
-  `MeasureTheory.Measure.continuous_leftRegular_apply`; 1.3 identifies it with a multiplier
-  representation;
-- Parseval's identity in a Hilbert basis, `HilbertBasis.hasSum_inner_mul_inner`, consumed in 3.2;
-- the positive definiteness of `g ↦ ⟪ξ, π g ξ⟫` for unitary `π`, and the GNS construction of a
-  unitary representation from a positive-definite function on a group, in Tau Ceti's
-  `TauCeti/RepresentationTheory/Continuous/Unitary/PositiveDefinite.lean`, consumed in 5.3
-  (`Suggested.lean` does not import that module and states 5.3 without it).
+The harder material is 1.3 (strong continuity, which needs density of compactly supported
+continuous functions), 2.4 (irreducibility of the `ax + b` models), 4.3 (the template equation)
+and 5.3 (multiplicity one, which needs Schur's lemma for a commutative `*`-algebra of operators).
 
 ## Conventions
 
@@ -289,103 +168,6 @@ Gel'fand-pair theory of which `(SU(2), T)` is an instance (5.4). It restates non
   p. 160 (0.2), the Casimir of `su(1,1)` in Vilenkin–Klimyk §§6.1.2 and 6.4.4 (0.1, 4.2), the
   Schrödinger cocycle of Wawrzyńczyk §2.8 (2.5), and the bi-invariant functions of
   Vilenkin–Klimyk §1.2.7, which form a subalgebra and not an ideal (5.1).
-
-## Exact supplier contracts
-
-### From Tau Ceti
-
-- `ContRepresentation.IsUnitary` (`TauCeti/RepresentationTheory/Continuous/Unitary/Basic.lean`):
-  `∀ g v w, ⟪π g v, π g w⟫ = ⟪v, w⟫`. The unitarity predicate throughout.
-- `ContRepresentation.matrixCoeff`
-  (`TauCeti/RepresentationTheory/Continuous/MatrixCoefficient.lean`):
-  the coefficient `g ↦ ⟪π g v, w⟫` as an element of `C(G, 𝕜)` for norm-continuous `π`. 3.1
-  relates `matrixElement` to it.
-- `MeasureTheory.Measure.leftRegular`, `MeasureTheory.Measure.isUnitary_leftRegular`,
-  `MeasureTheory.Measure.continuous_leftRegular_apply`
-  (`TauCeti/RepresentationTheory/Continuous/LeftRegular.lean`): left translation
-  `f ↦ f(g⁻¹ ·)` on `Lᵖ(G, μ)` for left-invariant `μ`, unitary for `p = 2`, with continuous
-  orbits for `p < ∞` and locally finite `μ`. Used in 1.3.
-- `ContRepresentation.toStronglyContinuousGroup`
-  (`TauCeti/RepresentationTheory/Continuous/OneParameter.lean`): a representation of `ℝ` with
-  continuous orbits as a strongly continuous group. Used in 4.1 for the one-parameter subgroups.
-- `TauCeti.HeisenbergGroup` and `TauCeti.HeisenbergGroup.equivProd`
-  (`TauCeti/GroupTheory/SpecificGroups/Heisenberg.lean`): the group of triples with
-  `(x, y, z)(x', y', z') = (x + x', y + y', z + z' + x y')`. Used in 0.2 and 2.5.
-- The unitary GNS theorem for positive-definite functions on a group
-  (`TauCeti/RepresentationTheory/Continuous/Unitary/PositiveDefinite.lean`): the kernel
-  `(g, h) ↦ φ(g⁻¹h)` is positive semidefinite exactly when `φ(g) = ⟪ξ, π(g) ξ⟫` for a unitary
-  representation `π` on a Hilbert space. Used in 5.3.
-
-### From Mathlib
-
-- `haarAddCircle`, `fourier`, `fourierLp`, `fourierBasis`: the circle, its Haar probability
-  measure and the trigonometric Hilbert basis. Used in 2.1, 3.3, Layer 4.
-- `Real.fourier_real_eq_integral_exp_smul`: the Fourier transform `𝓕` on `ℝ` with the kernel
-  `e^{−2πivξ}`. Used in 2.5.
-- `Matrix.toEuclideanLin`: a matrix acting on `EuclideanSpace`. Used in 0.3.
-- `HilbertBasis.hasSum_inner_mul_inner`, `IsHilbertSum`: Parseval and Hilbert sums. Used in 3.2,
-  3.3.
-- `MeasureTheory.Measure.IsHaarMeasure`, `MeasureTheory.Measure.modularCharacter`, `withDensity`,
-  `Measure.map`, `MeasureTheory.Measure.rnDeriv`: Haar measure, the modular function and densities.
-  Used in Layer 0, 1.1, Layer 5.
-- `MeasureTheory.Measure.toSphere`: the surface measure on the unit sphere. Used in 2.6.
-- `Matrix.SpecialLinearGroup` with its topology and `IsTopologicalGroup` instance, and
-  `Matrix.specialOrthogonalGroup`. Used in 0.1 and 0.3.
-- `Real.Gamma`: in 2.2. `Complex.besselJ`: in the Checks of 2.6 and 4.3.
-
-### From other roadmaps
-
-- [SmoothBanachRepresentations](../RepresentationTheory/SmoothBanachRepresentations/README.md)
-  0.2 (one-parameter generators), Layer 2 (smooth vectors) and 3.1 (the real Lie and enveloping
-  action on smooth vectors);
-  [AutomorphicFormsOnReductiveGroups §2.7](../AutomorphicFormsOnReductiveGroups/README.md) for the
-  smooth carrier. Consumed in 2.5 and 4.1–4.2 for the statements that the explicit derivatives are
-  the derived action on smooth vectors.
-- [NoncompactQuantumSymmetry](../NoncompactQuantumSymmetry/README.md), consumed with its
-  hypotheses: M0 (skew-symmetry of `dπ(X)` for unitary `π`) in 4.1; M2 (the regular Mackey
-  classification) in 2.4 and 2.6, and its shear-coordinate Heisenberg models `π_b` (irreducibility
-  and classification) in 2.5; M4 and M4.SL2R (the fixed conjugacy `C₀` with
-  `C₀ SL(2,ℝ) C₀⁻¹ = SU(1,1)`, normalized induction, the `SL(2,ℝ)` dual with its invariant forms,
-  completions, irreducibility, equivalences, endpoint composition, compact weights and `q_B`) in
-  2.1–2.3 and 4.2; M5 (the compact eigenvalues of the complementary forms) in 2.2; M6.C (the
-  half-plane models of `D_l^±`) in 2.3; M4.TypeI (`Δ` and `E(2) = Δ/{±1}`) and M6 (the Euclidean
-  adapters) in 2.6.
-- [MetaplecticAutomorphicForms](../MetaplecticAutomorphicForms/README.md) 0.17 (the Hilbert
-  Schrödinger model over `ℝ`) and 1.2 (the unitary Stone–von Neumann theorem), in 2.5.
-- [RealSemisimpleLieGroups §5.7](../RealSemisimpleLieGroups/README.md) (`SU(1, n)` with
-  `J = diag(1, −1, …, −1)`), in 0.1.
-- [RepresentationTheory/CompactGroups](../RepresentationTheory/CompactGroups/README.md) Layer 5
-  and its gap `gap:banach-gfinite-density`, with AutomorphicFormsOnReductiveGroups §2.1 for its
-  abbreviation of `K`-finiteness. Consumed in 3.3.
-- [RepresentationTheory/LieGroups](../RepresentationTheory/LieGroups/README.md) Layer 9 (the KAK
-  decomposition), of which 0.1 is the `SU(1,1)` instance; and its Lie functor, for the general
-  form of 5.4.
-- SpecialFunctionsSU2MatrixElements, a roadmap of the same project: its §§1.1, 1.3, 1.4, 2.1,
-  2.3, 4.2 and 6.4 as described under Scope and ownership: the `SU(2)`
-  conventions of Conventions, the instance bullets of 3.1 and 5.4, and the comparison bullets of
-  0.1 and 4.3.
-
-`Suggested.lean` imports no other roadmap; it uses Tau Ceti's declarations above directly.
-
-## How to read the build
-
-Layer 0 fixes the groups and their invariant measures in coordinates, so that every later formula
-can be checked by hand. Layer 1 is the general machinery of multiplier representations on a
-measure space with a quasi-invariant measure; its unitarity criterion and its strong-continuity
-theorem are used for every model of Layer 2. Layer 2 builds the models. The `SU(1,1)` models on the
-circle are written with the right action on angles; 2.1 proves their representation law, `L²`
-realization, unitarity range and Hermitian adjoint, and the general theorems of Layer 1 apply
-through the left action `g • θ = circleAct g⁻¹ θ`. Layer 3 is general: it holds for any
-representation on a Hilbert space with a Hilbert basis, and its weight decomposition is what makes
-the matrix elements of Layer 4 functions of one variable. Layer 4 computes the infinitesimal
-operators of the principal series on the trigonometric basis and derives the second-order equation
-of its matrix elements; it is the template that special-function identifications instantiate.
-Layer 5 is harmonic analysis on `K\G/K` and needs only Layers 0 and 3; its `SU(1,1)` example uses
-the radial part of the Casimir equation of Layer 4.
-
-The harder material is 1.3 (strong continuity, which needs density of compactly supported
-continuous functions), 2.4 (irreducibility of the `ax + b` models), 4.3 (the template equation)
-and 5.3 (multiplicity one, which needs Schur's lemma for a commutative `*`-algebra of operators).
 
 ## Layer 0: groups in coordinates
 
@@ -1280,6 +1062,224 @@ for the general form of 5.4.
   Laguerre, Whittaker, Legendre and Jacobi functions (Euclidean motion groups and Bessel
   functions; affine, triangular and Heisenberg groups; `SU(1,1)` and `SL(2, ℝ)`; rank-one
   symmetric spaces), which the same project plans as sequels.
+
+## Scope and ownership
+
+The roadmap is complete when Tau Ceti proves all of the following.
+
+0. **Groups in coordinates** (0.1–0.3).
+1. **`G`-spaces and multiplier representations** (1.1–1.4).
+2. **Function-space models** (2.1–2.6).
+3. **Matrix elements in infinite dimension** (3.1–3.3).
+4. **Infinitesimal operators of the circle models** (4.1–4.3).
+5. **Gel'fand pairs and spherical functions** (5.1–5.4).
+
+The numbers are those of the layers below, and `k.n` names subsection `n` of Layer `k`.
+`Suggested.lean` states the headlines that carry a Lean name, each with every conclusion the
+README attaches to it; it is not an exhaustive acceptance test, and the other headlines and the
+plain bullets of each subsection are targets of the same standing, stated in prose. The
+`**Checks.**` and `### Examples` of each layer are statements to prove; they test the conventions
+on explicit values.
+
+**Boundary with the RepresentationTheory family.** The family index
+([RepresentationTheory](../RepresentationTheory/README.md)) stops the analytic theory at compact
+groups: it has no infinite-dimensional unitary representations of noncompact groups, no Plancherel
+theory and no tempered spectrum, and it keeps the structure theory of noncompact reductive groups
+(Cartan, Iwasawa and KAK decompositions in its LieGroups roadmap). This roadmap sits outside that
+family and owns exactly the following analytic material for noncompact groups: explicit models on
+function spaces given by multiplier formulas, the analysis of a given model through its matrix
+elements, weights and infinitesimal operators, and harmonic analysis on `K\G/K` up to the
+spherical transform. It owns no classification, no decomposition of a representation into
+irreducibles and no Plancherel formula.
+
+**Boundary with SmoothBanachRepresentations.**
+[SmoothBanachRepresentations](../RepresentationTheory/SmoothBanachRepresentations/README.md) (its
+Layers 0–4), extending
+[AutomorphicFormsOnReductiveGroups §2.7](../AutomorphicFormsOnReductiveGroups/README.md), owns
+the one-parameter generators, the Gårding space, the smooth vectors and the derived Lie and
+enveloping actions of a strongly continuous Banach representation, with the convention
+`dπ(X) v = d/dt π(exp tX) v` at `t = 0`.
+[NoncompactQuantumSymmetry M0](../NoncompactQuantumSymmetry/README.md) owns the Hilbert-adjoint
+statements on that domain (skew-symmetry of real generators, Nelson's theorem, analytic vectors).
+This roadmap consumes them and computes, for the principal series of `SU(1,1)`, the derivatives of
+explicit orbits `s ↦ T(ω(s)) e_m` of trigonometric basis vectors; the derivative it uses is the
+same one, at the same point, and agrees with the derived action of those roadmaps on smooth
+vectors (4.1).
+
+**Boundary with NoncompactQuantumSymmetry.** One object has one owner: what
+[NoncompactQuantumSymmetry](../NoncompactQuantumSymmetry/README.md) owns is consumed from it with
+its hypotheses and is not restated here; this roadmap gives only its own concrete model and a
+dictionary, an agreement theorem identifying the model with that roadmap's object and the
+parameter map. That roadmap owns:
+- the measurable theory of quasi-invariant measures on transitive spaces `G/H`, Borel sections,
+  normalized induction and the imprimitivity theorem (its M1); this roadmap owns quasi-invariant
+  measures given by a density for an arbitrary measurable action (1.1) and the multiplier
+  representations they carry (1.2–1.4), which on a transitive space are induced representations
+  in its M1 model;
+- the regular Mackey machine for semidirect products (its M2), which classifies the irreducible
+  unitary representations of the `ax + b` and motion groups, and, in its M2 shear-coordinate
+  block, the induced models `π_b` of the Heisenberg group with their unitarity, strong
+  continuity, central character, irreducibility and classification;
+- the unitary dual of `SL(2,ℝ) ≅ SU(1,1)` for the fixed conjugacy by `C₀`, including the
+  equality `C₀ SL(2,ℝ) C₀⁻¹ = SU(1,1)` (its M4 and M4.SL2R): normalized parabolic induction, the
+  principal and complementary series with their invariant forms and Hilbert completions, the
+  discrete series `D_n^±` for `n ≥ 2`, their limits `D_1^±`, irreducibility, equivalences,
+  endpoint composition, exhaustion, the compact weights and the Casimir values `q_B`; the compact
+  eigenvalues of the complementary forms (its M5); the Fourier–Laplace and upper half-plane
+  models of `D_l^±` (its M6.C); and the Plancherel theorem of `SL(2,ℝ)` (its M4.P);
+- the null little group `Δ` with `E(2) = Δ/{±1}` and its type I property (its M4.TypeI), and the
+  Euclidean adapters `ℝ² ⋊ Spin(2)` and `ℝ³ ⋊ SU(2)` with their nonzero-radius irreducibles and
+  restriction calculations (its M6).
+
+This roadmap owns the motion groups `M(n)` and `ISO(1,1)` as topological groups (0.3), which that
+roadmap uses only as the quotients of its covers; the circle, disc, half-line, line and sphere
+models; the facts that are visible on those models (representation law, `L²` realization,
+unitarity range, Hermitian adjoint, reproducing kernels, weights, infinitesimal operators); the
+`ax + b` models, which that roadmap does not treat separately; Gel'fand pairs and spherical
+functions (Layer 5), which it does not treat; and the dictionaries:
+`SU11.ofSL2R_spec`, `SU11.principalAction_compactPicture`, `complementaryWeight_ratio` and
+`SU11.discreteAction_rotation` (2.1–2.3), the Casimir dictionary (4.2), `fourier_schrodinger`
+(2.5) and the identification of the sphere models of `M(2)` and `M(3)` with its Euclidean
+adapters (2.6).
+
+**Boundary with SpecialFunctionsSU2MatrixElements.** The roadmap SpecialFunctionsSU2MatrixElements
+owns the compact group `SU(2)`: its Euler angles in Edmonds's convention (its §1.1), its Haar
+measure in Euler angles with density `(16π²)⁻¹ sin β` (its §1.3), its unitary model of spin `d/2`
+with the basis indexed by the magnetic weight `m = i − d/2` (its §1.4), its matrix elements
+`D^{d/2}_{m'm}(g) = ⟪e_{m'}, T(g) e_m⟫` with their Euler factorization
+`e^{im'α} d_{m'm}(β) e^{imγ}` (its §§2.1, 2.3), the differential equation of `d_{m'm}` with
+eigenvalue `−j(j + 1)` (its §4.2) and the Gel'fand pair `(SU(2), T)` (its §6.4). This roadmap
+uses its conventions verbatim for `SU(1,1)` (Conventions), owns the general matrix element in a
+Hilbert basis of which that roadmap's matrix element is an instance (3.1), and owns the general
+Gel'fand-pair theory of which `(SU(2), T)` is an instance (5.4). It restates none of those
+`SU(2)` results.
+
+**Other boundaries.**
+- [RealSemisimpleLieGroups §5.7](../RealSemisimpleLieGroups/README.md) owns `U(1, n)` and
+  `SU(1, n)` as matrix groups with their topology, maximal compact subgroup and polar
+  decomposition; 0.1 identifies its coordinate group `SU11` with that `SU(1, 1)` (`mem_su11_iff`)
+  and owns only the Euler-angle coordinates, the Haar measure in them and the explicit Lie basis.
+  [BallQuotientsAndComplexHyperbolicLattices §1.6](../BallQuotientsAndComplexHyperbolicLattices/README.md)
+  owns the Cayley isomorphism `PU(1,1) ≅ PSL(2,ℝ)` and its action on the disc and the upper
+  half-plane, which this roadmap does not restate.
+- [MetaplecticAutomorphicForms](../MetaplecticAutomorphicForms/README.md) owns the Schrödinger
+  representation of the Heisenberg group of a symplectic space over a local field (its 0.15 and,
+  on `L²`, 0.17) and the Stone–von Neumann theorem in its smooth and unitary forms, with the
+  Hilbert multiplicity theorem (its 1.1–1.2); 2.5 owns the line model in the coordinates of
+  `TauCeti.HeisenbergGroup` as an instance of the multiplier representations of Layer 1, with its
+  dictionaries to that roadmap's model and to NoncompactQuantumSymmetry M2.
+  [OperatorAlgebraDynamics](../OperatorAlgebraDynamics/README.md) D4.LCAWeyl proves that an
+  irreducible Weyl pair for a locally compact abelian group is the Schrödinger pair with
+  multiplicity one; 2.5 does not use it.
+- [AutomorphicFormsOnReductiveGroups §2.6](../AutomorphicFormsOnReductiveGroups/README.md) owns
+  the explicit `(𝔤𝔩₂, O(2))`-modules of `GL₂(ℝ)` and their classification; this roadmap works
+  with the group `SU(1,1)` and its Hilbert models and states nothing about Harish-Chandra modules.
+- [RepresentationTheory/LieGroups](../RepresentationTheory/LieGroups/README.md) Layer 9 owns the
+  KAK decomposition of a real reductive group; the Euler angles of 0.1 are its instance for
+  `SU(1,1)` and are proved here directly in coordinates. That roadmap leaves spherical and
+  Harish-Chandra harmonic analysis downstream, and
+  [RealSemisimpleLieGroups](../RealSemisimpleLieGroups/README.md) excludes spherical functions
+  on `G/K`; Layer 5 owns spherical functions for locally compact `G` and compact `K` in general.
+  [SmoothRepresentationsOfLocalGroups](../SmoothRepresentationsOfLocalGroups/README.md) treats
+  spherical Hecke algebras of `p`-adic groups; Layer 5 states nothing specific to totally
+  disconnected groups.
+- [RepresentationTheory/CompactGroups](../RepresentationTheory/CompactGroups/README.md) Layer 5
+  supplies Haar measure, Peter–Weyl and representative-function density for compact `K`; the
+  density of `K`-finite vectors in a Banach representation is its named gap
+  `gap:banach-gfinite-density`, consumed by AutomorphicFormsOnReductiveGroups §2.1 and here (3.3).
+- The identification of specific matrix elements and spherical functions with named special
+  functions (Legendre and Jacobi functions for `SU(1,1)`, Bessel functions for the motion groups,
+  Laguerre and Hermite functions for the Heisenberg and oscillator groups), the decomposition of
+  specific quasi-regular representations and the resulting integral transforms are not targets of
+  this roadmap. The Checks below compare with those functions numerically.
+
+**Inputs.** Cases of the targets that Mathlib or Tau Ceti already proves are inputs, not targets:
+- the left regular representation on `L²(G)`, its unitarity and strong continuity:
+  `MeasureTheory.Measure.leftRegular`, `MeasureTheory.Measure.isUnitary_leftRegular`,
+  `MeasureTheory.Measure.continuous_leftRegular_apply`; 1.3 identifies it with a multiplier
+  representation;
+- Parseval's identity in a Hilbert basis, `HilbertBasis.hasSum_inner_mul_inner`, consumed in 3.2;
+- the positive definiteness of `g ↦ ⟪ξ, π g ξ⟫` for unitary `π`, and the GNS construction of a
+  unitary representation from a positive-definite function on a group, in Tau Ceti's
+  `TauCeti/RepresentationTheory/Continuous/Unitary/PositiveDefinite.lean`, consumed in 5.3
+  (`Suggested.lean` does not import that module and states 5.3 without it).
+
+## Exact supplier contracts
+
+### From Tau Ceti
+
+- `ContRepresentation.IsUnitary` (`TauCeti/RepresentationTheory/Continuous/Unitary/Basic.lean`):
+  `∀ g v w, ⟪π g v, π g w⟫ = ⟪v, w⟫`. The unitarity predicate throughout.
+- `ContRepresentation.matrixCoeff`
+  (`TauCeti/RepresentationTheory/Continuous/MatrixCoefficient.lean`):
+  the coefficient `g ↦ ⟪π g v, w⟫` as an element of `C(G, 𝕜)` for norm-continuous `π`. 3.1
+  relates `matrixElement` to it.
+- `MeasureTheory.Measure.leftRegular`, `MeasureTheory.Measure.isUnitary_leftRegular`,
+  `MeasureTheory.Measure.continuous_leftRegular_apply`
+  (`TauCeti/RepresentationTheory/Continuous/LeftRegular.lean`): left translation
+  `f ↦ f(g⁻¹ ·)` on `Lᵖ(G, μ)` for left-invariant `μ`, unitary for `p = 2`, with continuous
+  orbits for `p < ∞` and locally finite `μ`. Used in 1.3.
+- `ContRepresentation.toStronglyContinuousGroup`
+  (`TauCeti/RepresentationTheory/Continuous/OneParameter.lean`): a representation of `ℝ` with
+  continuous orbits as a strongly continuous group. Used in 4.1 for the one-parameter subgroups.
+- `TauCeti.HeisenbergGroup` and `TauCeti.HeisenbergGroup.equivProd`
+  (`TauCeti/GroupTheory/SpecificGroups/Heisenberg.lean`): the group of triples with
+  `(x, y, z)(x', y', z') = (x + x', y + y', z + z' + x y')`. Used in 0.2 and 2.5.
+- The unitary GNS theorem for positive-definite functions on a group
+  (`TauCeti/RepresentationTheory/Continuous/Unitary/PositiveDefinite.lean`): the kernel
+  `(g, h) ↦ φ(g⁻¹h)` is positive semidefinite exactly when `φ(g) = ⟪ξ, π(g) ξ⟫` for a unitary
+  representation `π` on a Hilbert space. Used in 5.3.
+
+### From Mathlib
+
+- `haarAddCircle`, `fourier`, `fourierLp`, `fourierBasis`: the circle, its Haar probability
+  measure and the trigonometric Hilbert basis. Used in 2.1, 3.3, Layer 4.
+- `Real.fourier_real_eq_integral_exp_smul`: the Fourier transform `𝓕` on `ℝ` with the kernel
+  `e^{−2πivξ}`. Used in 2.5.
+- `Matrix.toEuclideanLin`: a matrix acting on `EuclideanSpace`. Used in 0.3.
+- `HilbertBasis.hasSum_inner_mul_inner`, `IsHilbertSum`: Parseval and Hilbert sums. Used in 3.2,
+  3.3.
+- `MeasureTheory.Measure.IsHaarMeasure`, `MeasureTheory.Measure.modularCharacter`, `withDensity`,
+  `Measure.map`, `MeasureTheory.Measure.rnDeriv`: Haar measure, the modular function and densities.
+  Used in Layer 0, 1.1, Layer 5.
+- `MeasureTheory.Measure.toSphere`: the surface measure on the unit sphere. Used in 2.6.
+- `Matrix.SpecialLinearGroup` with its topology and `IsTopologicalGroup` instance, and
+  `Matrix.specialOrthogonalGroup`. Used in 0.1 and 0.3.
+- `Real.Gamma`: in 2.2. `Complex.besselJ`: in the Checks of 2.6 and 4.3.
+
+### From other roadmaps
+
+- [SmoothBanachRepresentations](../RepresentationTheory/SmoothBanachRepresentations/README.md)
+  0.2 (one-parameter generators), Layer 2 (smooth vectors) and 3.1 (the real Lie and enveloping
+  action on smooth vectors);
+  [AutomorphicFormsOnReductiveGroups §2.7](../AutomorphicFormsOnReductiveGroups/README.md) for the
+  smooth carrier. Consumed in 2.5 and 4.1–4.2 for the statements that the explicit derivatives are
+  the derived action on smooth vectors.
+- [NoncompactQuantumSymmetry](../NoncompactQuantumSymmetry/README.md), consumed with its
+  hypotheses: M0 (skew-symmetry of `dπ(X)` for unitary `π`) in 4.1; M2 (the regular Mackey
+  classification) in 2.4 and 2.6, and its shear-coordinate Heisenberg models `π_b` (irreducibility
+  and classification) in 2.5; M4 and M4.SL2R (the fixed conjugacy `C₀` with
+  `C₀ SL(2,ℝ) C₀⁻¹ = SU(1,1)`, normalized induction, the `SL(2,ℝ)` dual with its invariant forms,
+  completions, irreducibility, equivalences, endpoint composition, compact weights and `q_B`) in
+  2.1–2.3 and 4.2; M5 (the compact eigenvalues of the complementary forms) in 2.2; M6.C (the
+  half-plane models of `D_l^±`) in 2.3; M4.TypeI (`Δ` and `E(2) = Δ/{±1}`) and M6 (the Euclidean
+  adapters) in 2.6.
+- [MetaplecticAutomorphicForms](../MetaplecticAutomorphicForms/README.md) 0.17 (the Hilbert
+  Schrödinger model over `ℝ`) and 1.2 (the unitary Stone–von Neumann theorem), in 2.5.
+- [RealSemisimpleLieGroups §5.7](../RealSemisimpleLieGroups/README.md) (`SU(1, n)` with
+  `J = diag(1, −1, …, −1)`), in 0.1.
+- [RepresentationTheory/CompactGroups](../RepresentationTheory/CompactGroups/README.md) Layer 5
+  and its gap `gap:banach-gfinite-density`, with AutomorphicFormsOnReductiveGroups §2.1 for its
+  abbreviation of `K`-finiteness. Consumed in 3.3.
+- [RepresentationTheory/LieGroups](../RepresentationTheory/LieGroups/README.md) Layer 9 (the KAK
+  decomposition), of which 0.1 is the `SU(1,1)` instance; and its Lie functor, for the general
+  form of 5.4.
+- SpecialFunctionsSU2MatrixElements, a roadmap of the same project: its §§1.1, 1.3, 1.4, 2.1,
+  2.3, 4.2 and 6.4 as described under Scope and ownership: the `SU(2)`
+  conventions of Conventions, the instance bullets of 3.1 and 5.4, and the comparison bullets of
+  0.1 and 4.3.
+
+`Suggested.lean` imports no other roadmap; it uses Tau Ceti's declarations above directly.
 
 ## Beyond this roadmap (a roadmap for a roadmap; do not implement)
 
