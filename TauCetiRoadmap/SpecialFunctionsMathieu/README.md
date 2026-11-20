@@ -246,6 +246,9 @@ me_ν(0, q) = (π / ∫₀^π |w_I(x) + i sin(πν)/w_II(π) · w_II(x)|² dx)^{
   - 28.6.16 at `n = 0`: the right side needs a factor `2` (7.3);
   - 28.23.2–28.23.5 with `j = 1`, `ν ∉ ℤ`: valid only where `|cosh z| > 1` (resp. `|sinh z| > 1`);
     checked for 28.23.2, the others following by the same term estimate (8.4);
+  - 28.28.10–28.28.14: the condition 28.28.10 does not suffice, since it and the left sides are
+    invariant under `z ↦ −z` and `M^{(3)}_ν` is not; the identities hold for `Re z > 0`,
+    `0 < Im z < π` (8.5);
   - 28.28.11: the factor is `e^{iνπ/2}`, not `e^{iνπ}` (8.5);
   - 28.28.16: the overall sign, and the lower sign belongs to `−π ≤ y ≤ 0` (8.5).
 
@@ -952,6 +955,10 @@ solutions with `w_m″ + (λ̂_m + Q) w_m = 0` and `(1/2π) ∫₀^{2π} w_m w_n
   `f″ ∈ L²(0, 2π)` satisfies `f = ∑ f_m w_m` with `f_m = (1/2π) ∫₀^{2π} f w_m`, the series
   converging absolutely and uniformly.
 
+Both are `hill_expansion`, which states the Hilbert basis as orthonormality with Parseval's
+identity for every `f ∈ L²(0, 2π)`, and the hypothesis on `f` as: `f` is `C¹` and
+`f′(x) = f′(0) + ∫₀ˣ g` with `g ∈ L²(0, 2π)`.
+
 For `c` below `λ̂₀`, the Green operator of `−w″ − (Q + c) w` with periodic conditions on `[0, 2π]`
 has a continuous symmetric kernel built from `w_I, w_II`; it is Hilbert–Schmidt by
 AutomorphicSpectralTheory §0.8, hence compact, and Tau Ceti's spectral theorem applies.
@@ -1135,7 +1142,8 @@ DLMF §28.7.
 Let `F^{(1)}(a, q) = w_I′(π/2; a, q)`, `F^{(2)} = w_II(π/2; ·)`, `F^{(3)} = w_I(π/2; ·)` and
 `F^{(3′)} = w_II′(π/2; ·)`, entire on `ℂ²`. Call `q ∈ ℂ` exceptional for `F` if `F(·, q)` has a
 multiple root. Prove:
-- the exceptional set of each `F` is a closed discrete subset of `ℂ` disjoint from `ℝ`;
+- the exceptional set of each `F` is a closed discrete subset of `ℂ` disjoint from `ℝ`
+  (`mathieuExceptionalSet_closed_discrete`);
 - `a_n`, `b_n` extend holomorphically to an open neighbourhood of `ℝ` in `ℂ`, and continue
   analytically along every path in `ℂ` that starts on `ℝ` and avoids the exceptional set, the
   continued value remaining a root of the same `F`;
@@ -1149,10 +1157,11 @@ does not claim. That the branches of
 each family form one complete analytic function is beyond this roadmap.
 
 The discreteness: for `|q| ≤ R`, all roots of `F(·, q)` with `Re a` large lie close to the squares
-and are simple (Rouché against the `q = 0` function); the finitely many others, near a given `q₀`,
-are the roots of a monic polynomial `P(a, q)` of degree `k` in `a` whose coefficients, obtained
-from the power sums `∮ aʲ ∂_a F/F da`, are holomorphic in `q`; its discriminant is holomorphic and
-nonzero on `ℝ`, so `P(·, q)` is separable for `q` near `q₀`, `q ≠ q₀`, and Tau Ceti's
+and are simple (Rouché against the `q = 0` function), so the number `k` of the others is the same
+for all `|q| < R`; these are the roots of a monic polynomial `P(a, q)` of degree `k` in `a` whose
+coefficients, obtained from the power sums `∮ aʲ ∂_a F/F da`, are holomorphic for `|q| < R`; its
+discriminant is holomorphic on that disc and nonzero at its real points, hence not identically
+zero, so its zeros are isolated, `P(·, q)` is separable for `q ≠ q₀` near any `q₀`, and Tau Ceti's
 `exists_analyticOnNhd_prod_X_sub_C_powerSubstitution_ball` with exponent `k!` gives the Puiseux
 series. Kato's Theorem II-1.8 is the same local structure for the eigenvalues of a holomorphic
 matrix family, with cycles of period at most `k`.
@@ -1353,8 +1362,11 @@ Prove:
 - DLMF 28.28.2–28.28.5;
 - DLMF 28.28.7–28.28.9 for paths `L_j` along whose ends `Im w(t) → +∞`, so that the integrands
   decay;
-- DLMF 28.28.11–28.28.14 under 28.28.10, with `e^{iνπ/2}` in place of DLMF's `e^{iνπ}` in 28.28.11;
-- at integer order `n`, under 28.28.10,
+- DLMF 28.28.11–28.28.14 for `Re z > 0` and `0 < Im z < π`, with `e^{iνπ/2}` in place of DLMF's
+  `e^{iνπ}` in 28.28.11. For `h > 0` this region lies in the region 28.28.10, where
+  `Im cosh z > 0`; that region is invariant under `z ↦ −z` and `z ↦ z + 2πi`, and so are the left
+  sides, but `M^{(3)}_ν(·, h)` is not, so DLMF's condition alone does not suffice;
+- at integer order `n`, for `Re z > 0` and `0 < Im z < π`,
   `∫₀^∞ e^{2ih cosh z cosh t} ce_n(it, h²) dt = ½πi iⁿ ce_n(0, h²) Mc^{(3)}_n(z, h)`
   (`integral_exp_mul_mathieuCe`);
 - DLMF 28.28.15, and 28.28.16 in the corrected form
@@ -1394,6 +1406,11 @@ Prove:
 - DLMF 28.28.11 with `ν = n ∈ {0, 1, 2, 3}`, `h = 1`, `z = 1 + 0.5i`: the ratio of the left side to
   `½πi ce_n(0, 1) Mc^{(3)}_n(z, 1)` is `1, i, −1, −i` (to the quadrature accuracy), that is
   `e^{inπ/2}`, not `e^{inπ}`.
+- The same identity at `n = 0`, `h = 1` and `−z₀`, `z₀ = 1 + 0.5i`: `Im cosh(±z₀) = 0.56342 > 0`,
+  so 28.28.10 holds at both points and the left side is the same, but
+  `Mc^{(3)}_0(−z₀, 1) ≠ Mc^{(3)}_0(z₀, 1)`: their difference is a nonzero multiple of the odd
+  solution of 28.20.1 with `a = a₀(1)`, `q = 1` and slope `1` at `0`, which is
+  `1.02304 − 0.29316i` at `z₀`. The identity holds at `z₀` and fails at `−z₀`.
 - DLMF 28.28.16 with `n = 0`, `h = 1`: the left side is `0.17414` at `y = 0.7` and `y = −0.7`, and
   `−0.17414` at `y = π ± 0.7`. The corrected right side gives these values on `[−π, π]`. DLMF's sign
   gives `−0.17414` at `y = 0.7`, and neither sign gives `−0.17414` at `y = π + 0.7` (the two
