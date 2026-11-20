@@ -258,7 +258,8 @@ theorem for `ProbabilityMeasure` on `ℝ`; Tau Ceti `MeasureTheory.Measure.leftL
 
 ### Dependencies
 
-Mathlib, Foundations 9.2, and Tau Ceti's bounded Lipschitz characterization and `leftLim_cdf`.
+Mathlib, ArithmeticStatisticsPartVIII §5.14, Foundations 9.2, and Tau Ceti's bounded Lipschitz
+characterization and `leftLim_cdf`.
 
 ## Layer 2: smoothing and the Berry–Esseen theorem
 
@@ -366,7 +367,7 @@ integrable, and recombine by linearity. The result is that `(P - G) * h_T` has t
 
 ### Dependencies
 
-Mathlib, Tau Ceti's Fourier inversion, Foundations 8.5.
+Layer 1, Mathlib, Tau Ceti's Fourier inversion, Foundations 8.5.
 
 ## Layer 3: lattice laws and Cramér's condition
 
