@@ -34,50 +34,13 @@ The roadmap is a synthesis of several sources, none of which it follows section 
 - the DLMF [DLMF, Chapters 14 and 18], for the normalizations of the Jacobi, Legendre, Ferrers and
   Krawtchouk functions and of the spherical harmonics.
 
-## Scope and ownership
+## How to read the build
 
-The roadmap is complete when Tau Ceti proves every statement of `Suggested.lean` and the prose
-targets of the layers below.
-
-Inputs:
-- Tau Ceti's SU(2) development: the models `Sym^d`, the weight basis, irreducibility and
-  exhaustion, characters, the Weyl integration formula, and the double cover `SU(2) → SO(3)`.
-- Its compact-group development: normalized Haar measure, Schur orthogonality, Peter–Weyl.
-- Mathlib's Chebyshev polynomials, the Gauss series, the surface measure on spheres and the
-  Euclidean Laplacian.
-- The Jacobi polynomials of the LaguerreJacobi roadmap (§§3.2–3.4, 4.3, 6.1–6.2).
-
-Owned here:
-- Euler angles on SU(2) and SO(3), and the Haar measures in Euler angles;
-- the invariant inner product on `Sym^d ℂ²`, the unitary model, and the SU(2) matrix elements
-  `D^j`, defined directly as inner products in the unitary model;
-- the functions `d^j_{m'm}` with their closed forms, symmetries and special values;
-- the conversion from the convention of Vilenkin and Klimyk;
-- the addition, product and orthogonality theorems, and Plancherel in coordinates;
-- the infinitesimal operators, the Casimir and the Laplacian in Euler angles, the differential
-  equation, recurrence and generating function of `d^j`;
-- characters as Chebyshev polynomials;
-- the Krawtchouk polynomials (DLMF 18.20.6), their expression through `d^j` and their
-  orthogonality;
-- spherical harmonics on `S²` as matrix elements, with their orthonormality, completeness, rotation
-  law, addition theorem and the harmonicity of solid harmonics;
-- the Gel'fand pair (SU(2), T), which is (SO(3), SO(2)) lifted to the double cover.
-
-Not owned:
-- the SU(2) engine of the compact-groups roadmap (its §§E.1–E.4: the torus, the models `Sym^d`,
-  their characters and the Weyl integration formula), and the double cover `SU(2) → SO(3)`, all in
-  Tau Ceti;
-- the Jacobi, Legendre and Gegenbauer polynomials as such (LaguerreJacobi, Layers 3, 4 and 6);
-- the Ferrers functions of non-integral degree or order, and the Legendre functions off
-  `[-1, 1]` (DLMF Chapter 14);
-- the matrix element of a unitary representation in a Hilbert basis for a general group. That
-  general definition, with the instances for SU(1,1) and the Euclidean motion groups, belongs to
-  the downstream roadmap SpecialFunctionsGroupModels; its instance at SU(2), the unitary model and
-  the standard basis is `matrixElement` here, and the bridge is a target of that roadmap.
-
-Boundary in one sentence: everything that needs the group SU(2) or SO(3) and a basis of its
-irreducible representations is here; facts about one polynomial family alone are the supplier's,
-with the exception of the Krawtchouk polynomials, which no other roadmap defines.
+Each layer has numbered subsections. Each subsection lists its targets as bold headlines with
+their Lean names, a source locator for a headline that restates a source result and a proof route
+for a corollary, and Checks: at least three per definition, one fact per bullet, at least one a
+negative control. Layers 1 and 2 are the foundation. Given Layer 2, Layers 3–6 are independent of
+each other, except that §6.3 uses the Legendre addition theorem of §3.1 and Plancherel of §3.4.
 
 ## Conventions
 
@@ -141,53 +104,6 @@ The convention is that of Edmonds [E], chosen so that every displayed formula of
   `n_VK = d/2 - i = -m`, and the Euler element `u(φ, θ, ψ) = g_φ a_θ g_ψ` with
   `a_θ = [[cos(θ/2), i sin(θ/2)], [i sin(θ/2), cos(θ/2)]]` (`eulerMiddleX`, `eulerX`). Their
   formulas are transported by §2.7. A locator into [VK] or [KV] below refers to their convention.
-
-## Exact supplier contracts
-
-### From Tau Ceti
-
-- `TauCeti.SU2.symPowerModel` is the continuous model of `Sym^d` on
-  `EuclideanSpace ℂ (Fin (d+1))` in the weight basis `TauCeti.SU2.weightBasis`, with
-  `TauCeti.SU2.continuous_symPowerModel`, `TauCeti.SU2.isIrreducible_symPowerModel` and
-  `TauCeti.SU2.existsUnique_nonempty_equiv_symPower` (every continuous irreducible representation
-  is some `Sym^d`, uniquely). The model is not unitary for `d ≥ 2`; the unitary model of §1.4 is
-  its transport by `monomialScale`.
-- `TauCeti.SU2.torusExp` and `TauCeti.SU2.torus`.
-- `TauCeti.SU2.symPower` with `TauCeti.SU2.character_symPower_eq_chebyshevU_eval` (the character
-  of `Sym^d` is `U_d(tr g / 2)`) and `TauCeti.SU2.weyl_integration_formula`.
-- `TauCeti.haarProb`, `TauCeti.IrrepModel`, `TauCeti.IsIrrepSkeleton`, and
-  `TauCeti.peterWeylBasis` with `TauCeti.coe_peterWeylBasis`.
-- `ContRepresentation.matrixCoeff`, `ContRepresentation.IsUnitary` and
-  `ContRepresentation.schur_orthogonality`.
-- `ContinuousLinearEquiv.congr`, `ContinuousLinearEquiv.continuous_congr` and
-  `ContinuousLinearEquiv.isIrreducible_congr`: transport of a representation along a continuous
-  linear equivalence.
-- The double cover `SU(2) → SO(3)`, its surjectivity, its kernel `{±1}` and its value on the
-  torus, from Tau Ceti's SU2 Adjoint module, which postdates the pin of this repository;
-  `pauliRotation` is its matrix. §4.1 uses, in prose, the differential of `Sym^d` from Tau Ceti's
-  SU2 Differential module.
-
-### From Mathlib
-
-- `Polynomial.Chebyshev.U`, `ordinaryHypergeometric` and `ascPochhammer`.
-- `MeasureTheory.Measure.toSphere` and `Laplacian.laplacian`.
-
-### From the LaguerreJacobi roadmap
-
-- §3.2: the Jacobi polynomial over a `ℚ`-algebra, by the explicit DLMF 18.5.8 sum. Its
-  normalization `P_n^{(a,b)}(1) = C(n+a, n)` is Edmonds's (4.1.17) [E, p. 58]. `Suggested.lean`
-  carries a verbatim local copy, `jacobi`, whose docstring names the owner.
-- §§3.3–3.4 (reflection, derivative, Rodrigues) and §4.3 (orthogonality, with the norm sequence
-  of Edmonds's (4.1.22)) for Layers 2 and 3.
-- §6.1 (Legendre, `P_l = jacobi 0 0 l`) and §6.2 (Gegenbauer) for §2.6.
-
-## How to read the build
-
-Each layer has numbered subsections. Each subsection lists its targets as bold headlines with
-their Lean names, a source locator for a headline that restates a source result and a proof route
-for a corollary, and Checks: at least three per definition, one fact per bullet, at least one a
-negative control. Layers 1 and 2 are the foundation. Given Layer 2, Layers 3–6 are independent of
-each other, except that §6.3 uses the Legendre addition theorem of §3.1 and Plancherel of §3.4.
 
 ## Layer 1: coordinates and the unitary model
 
@@ -896,6 +812,90 @@ All numbers above were recomputed in double precision with NumPy and SciPy.
 - A roadmap on tensor products and Clebsch–Gordan coefficients consumes Layers 1–2, in Edmonds's
   convention, which is also his convention for the 3j symbols.
 
+## Scope and ownership
+
+The roadmap is complete when Tau Ceti proves every statement of `Suggested.lean` and the prose
+targets of the layers below.
+
+Inputs:
+- Tau Ceti's SU(2) development: the models `Sym^d`, the weight basis, irreducibility and
+  exhaustion, characters, the Weyl integration formula, and the double cover `SU(2) → SO(3)`.
+- Its compact-group development: normalized Haar measure, Schur orthogonality, Peter–Weyl.
+- Mathlib's Chebyshev polynomials, the Gauss series, the surface measure on spheres and the
+  Euclidean Laplacian.
+- The Jacobi polynomials of the LaguerreJacobi roadmap (§§3.2–3.4, 4.3, 6.1–6.2).
+
+Owned here:
+- Euler angles on SU(2) and SO(3), and the Haar measures in Euler angles;
+- the invariant inner product on `Sym^d ℂ²`, the unitary model, and the SU(2) matrix elements
+  `D^j`, defined directly as inner products in the unitary model;
+- the functions `d^j_{m'm}` with their closed forms, symmetries and special values;
+- the conversion from the convention of Vilenkin and Klimyk;
+- the addition, product and orthogonality theorems, and Plancherel in coordinates;
+- the infinitesimal operators, the Casimir and the Laplacian in Euler angles, the differential
+  equation, recurrence and generating function of `d^j`;
+- characters as Chebyshev polynomials;
+- the Krawtchouk polynomials (DLMF 18.20.6), their expression through `d^j` and their
+  orthogonality;
+- spherical harmonics on `S²` as matrix elements, with their orthonormality, completeness, rotation
+  law, addition theorem and the harmonicity of solid harmonics;
+- the Gel'fand pair (SU(2), T), which is (SO(3), SO(2)) lifted to the double cover.
+
+Not owned:
+- the SU(2) engine of the compact-groups roadmap (its §§E.1–E.4: the torus, the models `Sym^d`,
+  their characters and the Weyl integration formula), and the double cover `SU(2) → SO(3)`, all in
+  Tau Ceti;
+- the Jacobi, Legendre and Gegenbauer polynomials as such (LaguerreJacobi, Layers 3, 4 and 6);
+- the Ferrers functions of non-integral degree or order, and the Legendre functions off
+  `[-1, 1]` (DLMF Chapter 14);
+- the matrix element of a unitary representation in a Hilbert basis for a general group. That
+  general definition, with the instances for SU(1,1) and the Euclidean motion groups, belongs to
+  the downstream roadmap SpecialFunctionsGroupModels; its instance at SU(2), the unitary model and
+  the standard basis is `matrixElement` here, and the bridge is a target of that roadmap.
+
+Boundary in one sentence: everything that needs the group SU(2) or SO(3) and a basis of its
+irreducible representations is here; facts about one polynomial family alone are the supplier's,
+with the exception of the Krawtchouk polynomials, which no other roadmap defines.
+
+## Exact supplier contracts
+
+### From Tau Ceti
+
+- `TauCeti.SU2.symPowerModel` is the continuous model of `Sym^d` on
+  `EuclideanSpace ℂ (Fin (d+1))` in the weight basis `TauCeti.SU2.weightBasis`, with
+  `TauCeti.SU2.continuous_symPowerModel`, `TauCeti.SU2.isIrreducible_symPowerModel` and
+  `TauCeti.SU2.existsUnique_nonempty_equiv_symPower` (every continuous irreducible representation
+  is some `Sym^d`, uniquely). The model is not unitary for `d ≥ 2`; the unitary model of §1.4 is
+  its transport by `monomialScale`.
+- `TauCeti.SU2.torusExp` and `TauCeti.SU2.torus`.
+- `TauCeti.SU2.symPower` with `TauCeti.SU2.character_symPower_eq_chebyshevU_eval` (the character
+  of `Sym^d` is `U_d(tr g / 2)`) and `TauCeti.SU2.weyl_integration_formula`.
+- `TauCeti.haarProb`, `TauCeti.IrrepModel`, `TauCeti.IsIrrepSkeleton`, and
+  `TauCeti.peterWeylBasis` with `TauCeti.coe_peterWeylBasis`.
+- `ContRepresentation.matrixCoeff`, `ContRepresentation.IsUnitary` and
+  `ContRepresentation.schur_orthogonality`.
+- `ContinuousLinearEquiv.congr`, `ContinuousLinearEquiv.continuous_congr` and
+  `ContinuousLinearEquiv.isIrreducible_congr`: transport of a representation along a continuous
+  linear equivalence.
+- The double cover `SU(2) → SO(3)`, its surjectivity, its kernel `{±1}` and its value on the
+  torus, from Tau Ceti's SU2 Adjoint module, which postdates the pin of this repository;
+  `pauliRotation` is its matrix. §4.1 uses, in prose, the differential of `Sym^d` from Tau Ceti's
+  SU2 Differential module.
+
+### From Mathlib
+
+- `Polynomial.Chebyshev.U`, `ordinaryHypergeometric` and `ascPochhammer`.
+- `MeasureTheory.Measure.toSphere` and `Laplacian.laplacian`.
+
+### From the LaguerreJacobi roadmap
+
+- §3.2: the Jacobi polynomial over a `ℚ`-algebra, by the explicit DLMF 18.5.8 sum. Its
+  normalization `P_n^{(a,b)}(1) = C(n+a, n)` is Edmonds's (4.1.17) [E, p. 58]. `Suggested.lean`
+  carries a verbatim local copy, `jacobi`, whose docstring names the owner.
+- §§3.3–3.4 (reflection, derivative, Rodrigues) and §4.3 (orthogonality, with the norm sequence
+  of Edmonds's (4.1.22)) for Layers 2 and 3.
+- §6.1 (Legendre, `P_l = jacobi 0 0 l`) and §6.2 (Gegenbauer) for §2.6.
+
 ## Beyond this roadmap (a roadmap for a roadmap; do not implement)
 
 - Matrix elements on `SL(2, ℂ)` and complex Euler angles [VK, §6.3.3, p. 284].
@@ -908,26 +908,6 @@ All numbers above were recomputed in double precision with NumPy and SciPy.
 - Krawtchouk difference equations and generating functions, and the Meixner analogue for SU(1,1)
   [VK, §6.8.2, p. 350].
 - Tensor products, Clebsch–Gordan and Wigner coefficients, and products of `D` [E, §4.3, p. 60].
-
-## References
-
-- [E] A. R. Edmonds, *Angular Momentum in Quantum Mechanics*, Princeton University Press, 1957
-  (reprint 1996), §1.3, Chapter 2, Chapter 4.
-- [VK] N. Ja. Vilenkin, A. U. Klimyk, *Representation of Lie Groups and Special Functions*,
-  Vol. 1, Kluwer, 1991, Chapter 6.
-- [KV] A. U. Klimyk, N. Ja. Vilenkin, *Representations of Lie groups and special functions*, in
-  A. A. Kirillov (ed.), *Representation Theory and Noncommutative Harmonic Analysis II*,
-  Encyclopaedia of Mathematical Sciences 59, Springer, 1995, §2.2.
-- [W] A. Wawrzyńczyk, *Group Representations and Special Functions*, Reidel, 1984, Chapter 8.
-- [D] J. Dieudonné, *Special Functions and Linear Representations of Lie Groups*, CBMS Regional
-  Conference Series 42, AMS, 1980, §§2, 6–7.
-- [M] W. Miller, Jr., *Lie Theory and Special Functions*, Academic Press, 1968, §5-16.
-- [DLMF] *NIST Digital Library of Mathematical Functions*, https://dlmf.nist.gov/, §§14.6, 14.30,
-  18.5, 18.7, 18.19, 18.20.
-
-Locators to [VK] and [KV] are in their convention and are transported by §2.7. Errata of [VK]
-and [KV] applied there: in [VK] the formulas of §§6.3.3, 6.3.6, 6.3.7, 6.6.1, 6.7.2, 6.8.1 and
-6.9.2, and in [KV] the factor `i^{m-n}` missing from (19), p. 178.
 
 ## Prior formalization
 
@@ -954,3 +934,23 @@ source, not the specification.
   `wignerSmallD_pi`, `wignerSmallD_two_mul_self`, and `wignerSmallD_eq_ferrers` in DLMF's
   normalization on `[0, π]` (`SFVK/SU2/Basic/WignerSmallD.lean`,
   `SFVK/SU2/SpecialFunctions.lean`).
+
+## References
+
+- [E] A. R. Edmonds, *Angular Momentum in Quantum Mechanics*, Princeton University Press, 1957
+  (reprint 1996), §1.3, Chapter 2, Chapter 4.
+- [VK] N. Ja. Vilenkin, A. U. Klimyk, *Representation of Lie Groups and Special Functions*,
+  Vol. 1, Kluwer, 1991, Chapter 6.
+- [KV] A. U. Klimyk, N. Ja. Vilenkin, *Representations of Lie groups and special functions*, in
+  A. A. Kirillov (ed.), *Representation Theory and Noncommutative Harmonic Analysis II*,
+  Encyclopaedia of Mathematical Sciences 59, Springer, 1995, §2.2.
+- [W] A. Wawrzyńczyk, *Group Representations and Special Functions*, Reidel, 1984, Chapter 8.
+- [D] J. Dieudonné, *Special Functions and Linear Representations of Lie Groups*, CBMS Regional
+  Conference Series 42, AMS, 1980, §§2, 6–7.
+- [M] W. Miller, Jr., *Lie Theory and Special Functions*, Academic Press, 1968, §5-16.
+- [DLMF] *NIST Digital Library of Mathematical Functions*, https://dlmf.nist.gov/, §§14.6, 14.30,
+  18.5, 18.7, 18.19, 18.20.
+
+Locators to [VK] and [KV] are in their convention and are transported by §2.7. Errata of [VK]
+and [KV] applied there: in [VK] the formulas of §§6.3.3, 6.3.6, 6.3.7, 6.6.1, 6.7.2, 6.8.1 and
+6.9.2, and in [KV] the factor `i^{m-n}` missing from (19), p. 178.
