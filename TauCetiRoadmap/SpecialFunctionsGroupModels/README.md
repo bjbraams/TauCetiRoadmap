@@ -28,11 +28,12 @@ measure `MeasureTheory.Measure.toSphere`. Tau Ceti has continuous representation
 vector spaces with unitarity (`ContRepresentation.IsUnitary`), norm-continuous matrix coefficients
 (`ContRepresentation.matrixCoeff`), the left regular representation on `Lᵖ` with its unitarity and
 strong continuity (`MeasureTheory.Measure.leftRegular`), one-parameter groups
-(`ContRepresentation.toStronglyContinuousGroup`), the Heisenberg group `TauCeti.HeisenbergGroup`,
-and the characterization of positive-definite functions on a group as coefficients of unitary
-representations (its GNS construction). Neither has the motion groups `ℝⁿ ⋊ SO(n)` as topological
-groups, multiplier representations, any model of a noncompact group on a function space, matrix
-elements of a strongly continuous representation, Gel'fand pairs or spherical functions.
+(`ContRepresentation.toStronglyContinuousGroup`) and the Heisenberg group
+`TauCeti.HeisenbergGroup`; the roadmap FactorRigidity characterizes the positive-definite
+functions on a group as the coefficients of its unitary representations. Neither library has the
+motion groups `ℝⁿ ⋊ SO(n)` as topological groups, multiplier representations, any model of a
+noncompact group on a function space, matrix elements of a strongly continuous representation,
+Gel'fand pairs or spherical functions.
 
 The roadmap covers:
 - `SU(1,1)` with Euler angles, Haar measure and the Lie algebra; the `ax + b`, Heisenberg and
@@ -73,7 +74,8 @@ the radial part of the Casimir equation of Layer 4.
 
 The harder material is 1.3 (strong continuity, which needs density of compactly supported
 continuous functions), 2.4 (irreducibility of the `ax + b` models), 4.3 (the template equation)
-and 5.3 (multiplicity one, which needs Schur's lemma for a commutative `*`-algebra of operators).
+and 5.3 (multiplicity one, which needs the scalar-commutant form of irreducibility, CStarAlgebras
+§2.2).
 
 ## Conventions
 
@@ -248,7 +250,7 @@ function), p. 66, Example 5 (triangular groups), §1.1.8, p. 50, Example 2 (Heis
 (triangular and oscillator groups), §2.8, p. 166 (the `ax + b` group); Wawrzyńczyk §2.8,
 Example 2, pp. 132–133 (Heisenberg group).
 
-The `ax + b` group is `AxB`, triples `(a, b)` with `a > 0` and `(a, b)(a', b') = (aa', ab' + b)`.
+The `ax + b` group is `AxB`, pairs `(a, b)` with `a > 0` and `(a, b)(a', b') = (aa', ab' + b)`.
 Prove:
 - **Haar measures of the `ax + b` group** (`axb_haar`): `a⁻² da db` (`axbLeftHaar`) is left
   invariant, `a⁻¹ da db` (`axbRightHaar`) is right invariant, and `a⁻² da db` is not right
@@ -393,8 +395,9 @@ Sources: Wawrzyńczyk §2.2 (2.2.12)–(2.2.13), Proposition 2.2.4, pp. 108–10
 
 `multiplierRep μ α` is the continuous representation on `L²(X, μ)` that agrees almost everywhere
 with `multiplierAction α`, when one exists. Prove:
-- **Uniqueness of the `L²` realization** (`multiplierRep_unique`): two representations on
-  `L²(μ)` that agree almost everywhere with the formula are equal;
+- uniqueness of the `L²` realization, a sanity check of the definitions
+  (`multiplierRep_unique`): two representations on `L²(μ)` that agree almost everywhere with the
+  formula are equal;
 - **Existence of the `L²` realization** (`exists_multiplierRepresentation`): a multiplier cocycle
   along a quasi-measure-preserving action, with operators bounded on `L²(μ)`, is realized by a
   representation;
@@ -406,9 +409,10 @@ with `multiplierAction α`, when one exists. Prove:
 - **Strong continuity** (`continuous_multiplierRep_apply`): for a continuous action of a locally
   compact group on a locally compact Hausdorff space with a regular measure and a jointly
   continuous unitary multiplier, every orbit `g ↦ T(g) f` is continuous;
-- **Quasi-regular representation** (`isMultiplierCocycle_sqrt`): for a pointwise Radon–Nikodym
-  cocycle `ρ`, `√ρ` is a multiplier cocycle with `|√ρ|² = ρ`, so
-  `(π(g) f)(x) = ρ(g, x)^{1/2} f(g⁻¹ • x)` is unitary;
+- **Quasi-regular representation** (`multiplierRep_quasiRegular_spec`): for a quasi-invariant
+  σ-finite `μ` whose Radon–Nikodym densities form a pointwise cocycle `ρ`, the multiplier
+  `quasiRegularCocycle ρ = √ρ` is a multiplier cocycle and `multiplierRep μ (quasiRegularCocycle ρ)`
+  realizes `(π(g) f)(x) = ρ(g, x)^{1/2} f(g⁻¹ • x)` and is unitary;
 - **Left regular representation** (`multiplierRep_one_eq_leftRegular`): for `G` acting on itself
   with a left-invariant measure, `multiplierRep μ 1` is `MeasureTheory.Measure.leftRegular`.
 
@@ -453,7 +457,8 @@ Sources: Vilenkin–Klimyk §2.2.5 (1), p. 87 (equivalent representations).
 
 - The left regular representation of `AxB` with left Haar measure is the multiplier
   representation with `α = 1`; with right Haar measure it is the multiplier representation with
-  `α(g, x) = Δ(g)^{1/2}`.
+  `α(g, x) = Δ(g)^{−1/2}`: left translation by `g` multiplies `a⁻¹ da db` by `Δ(g)`, so
+  `‖f(g⁻¹ ·)‖² = Δ(g) ‖f‖²`.
 
 ### Dependencies
 
@@ -509,7 +514,10 @@ angles, `SU11.principalAction τ e g f θ = principalMultiplier τ e g θ · f(c
 
 The `L²` operator exists for every `τ` because the multiplier is bounded and the Jacobian of
 `circleAct g` is bounded above and below (`exists_multiplierRepresentation` of 1.3). Unitarity at
-`Re τ = −1/2` is the criterion of 1.3; the converse tests `f = 1`. The Poisson density follows
+`Re τ = −1/2` is the criterion of 1.3. The converse is the other direction of that criterion with
+the uniqueness of the realization: a unitary `principalSeries τ e` forces `|u|^{4 Re τ + 2} = 1`
+almost everywhere, which fails for every `g` with `b ≠ 0` unless `Re τ = −1/2`; testing `f = 1`
+does not separate `Re τ = 0` from `Re τ = −1/2` (Checks). The Poisson density follows
 from the mean-value property on the dense span of the characters `e^{inθ}`. The adjoint formula is
 the change of variables `θ ↦ circleAct g θ` with that density.
 
@@ -556,8 +564,9 @@ subsection owns the weights and the dictionary. Prove:
   for `−1 < τ < 0`, and all equal `1` at `τ = −1/2`;
 - **Agreement with the compact eigenforms of NoncompactQuantumSymmetry M5**
   (`complementaryWeight_ratio`): with `ν = −(2τ + 1)`,
-  `w(j)/w(0) = ∏_{k=1}^{j} (2k − 1 − ν)/(2k − 1 + ν)`, its eigenvalue `a_{±2j}` on the vectors of
-  compact weight `±2j`;
+  `w(j)/w(0) = ∏_{k=1}^{j} (2k − 1 − ν)/(2k − 1 + ν)`, which is M5's eigenvalue `a_{±2j}(ν)` on
+  the vectors of compact weight `±2j` for `0 < ν < 1`, and `1/a_{±2j}(|ν|)` for `−1 < ν < 0`, the
+  form of `I_(0,ν)`, which M4's intertwiner identifies with `C_{|ν|}`;
 - through `W` of 2.1, `w(0)⁻¹ Σₙ w(n) conj(f̂ n) ĥ n` is M4's complementary form at
   `ν = −(2τ + 1)`, normalized at the constant vector, so the completion of the smooth functions in
   it carries M4's complementary series; its invariance, completion and irreducibility are consumed
@@ -571,8 +580,8 @@ The ratio is the recursion `w(n + 1)/w(n) = (n + 1 + τ)/(n − τ)` of the Gamm
 - `w(−0.9, 0) = 8.90253 80657` and `w(−0.9, ±1) = 0.98917 08962`.
 - Negative control: `w(0.3, 0) = −0.20741 88997 < 0`, so the form is indefinite outside
   `−1 < τ < 0`.
-- At `τ = −0.3` (`ν = −0.4`): `w(1)/w(0) = 7/3 = a_2(−0.4)` and
-  `w(5)/w(0) = 4.38970 63503`; at `τ = −0.8` (`ν = 0.6`): `w(2)/w(0) = 1/6`.
+- At `τ = −0.3` (`ν = −0.4`): `w(1)/w(0) = 7/3 = 1/a_2(0.4)` and `w(5)/w(0) = 4.38970 63503`;
+  at `τ = −0.8` (`ν = 0.6`): `w(2)/w(0) = 1/6 = a_4(0.6)`.
 - Negative control: the product at `ν = 2τ + 1` is the reciprocal, `3/7` at `τ = −0.3`, `j = 1`.
 
 *Needs:* 2.1; Mathlib `Real.Gamma`; NoncompactQuantumSymmetry M4 and M5.
@@ -589,10 +598,9 @@ For `k ≥ 2`, `bergmanMeasure k = ((k − 1)/π) (1 − |z|²)^{k−2} dA` on t
 - **Holomorphic discrete series** (`SU11.discreteAction_isometry`): `diskAct g` maps the disc to
   itself, the action is a representation on functions on the disc, preserves holomorphy and
   preserves the weighted Bergman norm;
-- **Antiholomorphic discrete series** (`SU11.antiDiscreteAction_spec`): `antiDiscreteAction k g h`
-  is `conj ∘ discreteAction k g (conj ∘ h)`, and for `k ≥ 2` and antiholomorphic `h` the action
-  is a representation on functions on the disc, preserves antiholomorphy and preserves the
-  weighted Bergman norm;
+- **Antiholomorphic discrete series** (`SU11.antiDiscreteAction_spec`): for `k ≥ 2` and
+  antiholomorphic `h` the action `antiDiscreteAction k` is a representation on functions on the
+  disc, preserves antiholomorphy and preserves the weighted Bergman norm;
 - **Bergman norms and kernel** (`bergman_monomial_kernel`): `‖zʲ‖² = C(k − 1 + j, j)⁻¹` and the
   reproducing kernel is `Σⱼ C(k − 1 + j, j) (z conj w)ʲ = (1 − z conj w)^{−k}`;
 - **Weights of the discrete series** (`SU11.discreteAction_rotation`):
@@ -602,10 +610,12 @@ For `k ≥ 2`, `bergmanMeasure k = ((k − 1)/π) (1 − |z|²)^{k−2} dA` on t
   and so is the conjugate action on `conj(A²_k)`. Their weights `m = ±(k/2 + j)` are M4's compact
   weights `±(k + 2j)`, those of `D_k^±`. Through `ofSL2R` and the lowest-weight vector `1`,
   `A²_k` is M4's `D_k^+` and `conj(A²_k)` its `D_k^−`; their irreducibility and the comparison
-  with M6.C's half-plane models are consumed from NoncompactQuantumSymmetry.
+  with the Fourier–Laplace and upper half-plane models of M6.A (in M6's subsection on two
+  spacelike inputs) are consumed from NoncompactQuantumSymmetry.
 
 **Checks.**
 - `bergmanMeasure k` is a probability measure (`j = 0`).
+- `antiDiscreteAction k g h = conj ∘ discreteAction k g (conj ∘ h)`, by the definitions.
 - `‖z‖² = 1/2` for `k = 2`; `‖z³‖² = 1/10` for `k = 3`; `‖z‖² = 1/5` for `k = 5`.
 - For `g = g(0.3, 0.8, 1.2)` and `h = 1 + 2z − z³`, `k = 3`: `‖T(g) h‖² = ‖h‖² = 2.43333 33333`.
 - Negative control: the exponent `+k` in place of `−k` gives `‖·‖² = 12.92483 64196` for the same
@@ -618,7 +628,7 @@ For `k ≥ 2`, `bergmanMeasure k = ((k − 1)/π) (1 − |z|²)^{k−2} dA` on t
   both directions, so that formula is not `D_k^−`.
 
 *Needs:* 1.2; Mathlib `DifferentiableOn`, `Metric.ball`, `lintegral`; NoncompactQuantumSymmetry M4
-and M6.C.
+and M6.A.
 
 ### 2.4 The `ax + b` group on the half-line
 
@@ -693,19 +703,24 @@ Sources: Vilenkin–Klimyk §4.1.2 (1)–(9), pp. 166–167; Klimyk–Vilenkin �
 pp. 165–166; Miller §3-7 (3.48)–(3.51), pp. 70–71, §3-8 (3.52)–(3.54), pp. 71–72.
 
 For `R > 0` and `g = (a, k)` in `MotionGroup n`, `(T_R(g) f)(ξ) = e^{iR⟨a, ξ⟩} f(k⁻¹ ξ)` on
-`L²(S^{n−1})` (`motionAction`). Prove:
+`L²(S^{n−1})` (`motionAction`); in the framework of 1.3 it is `sphereRep n R`, the multiplier
+representation with `sphereCocycle R` for the action `(a, k) • ξ = k ξ` and the surface measure
+`sphereMeasure n` of the unit sphere. Prove:
 - **Sphere model: representation law** (`motionAction_mul`): `T_R(gh) = T_R(g) T_R(h)` and
   `T_R(1) = 1` on functions;
 - **Sphere model: unitarity** (`lintegral_motionAction`) for the surface measure;
-- **Irreducibility of the sphere models**: for `n ≥ 2` and `R > 0`, `T_R` is a strongly continuous
-  irreducible unitary representation of `M(n)`, and `T_R ≅ T_R'` only for `R = R'`. For `n ≥ 4`
+- **Irreducibility of the sphere models** (`sphereRep_spec`): for `n ≥ 2` and `R, R' > 0`,
+  `sphereRep n R` realizes `T_R` and is a strongly continuous irreducible unitary representation
+  of `M(n)`, and `T_R ≅ T_R'` exactly when `R = R'`. For `n ≥ 4`
   this is a target here: an invariant closed subspace is invariant under multiplication by the
   functions `ξ ↦ e^{iR⟨a, ξ⟩}`, whose span is dense in `C(S^{n−1})` by Stone–Weierstrass, and so
   is `L²(E)` for a rotation-invariant `E`, which transitivity of `SO(n)` makes null or conull;
 - for `n = 2, 3`, `M(2) = (ℝ² ⋊ Spin(2))/{±1}`, which is NoncompactQuantumSymmetry's
   `E(2) = Δ/{±1}`, and `M(3) = (ℝ³ ⋊ SU(2))/{±1}`; `T_R` is the pullback of its Euclidean
-  adapters' nonzero-radius irreducibles `T_(R, 0)` and `S_(R, 0)` (radius `R`, trivial on `−1`),
-  whose irreducibility and inequivalence are consumed from its M6 and M2.
+  adapters' nonzero-radius irreducibles `T_(ℏR, 0)` and `S_(ℏR, 0)` (trivial on `−1`), whose
+  irreducibility and inequivalence are consumed from its M6 and M2. The radius label is `ℏR`:
+  that roadmap writes the translation characters of its adapters as `v ↦ exp(i k·v/ℏ)` and labels
+  an irreducible by `|k|`, and the character `a ↦ e^{iR⟨a, ξ⟩}` of `T_R` is `k = ℏRξ`.
 
 **Checks.**
 - On `M(2)`, with the normalized measure `dθ/2π` on the circle (Mathlib's surface measure is
@@ -715,7 +730,7 @@ For `R > 0` and `g = (a, k)` in `MotionGroup n`, `(T_R(g) f)(ξ) = e^{iR⟨a, ξ
 - Negative control: for `n = 1`, `S⁰ = {±1}`, the rotation group is trivial and `T_R` splits into
   the two characters `a ↦ e^{±iRa}`: irreducibility needs `n ≥ 2`.
 
-*Needs:* 0.3, 1.2; Mathlib `MeasureTheory.Measure.toSphere`; NoncompactQuantumSymmetry M2,
+*Needs:* 0.3, 1.2–1.3; Mathlib `MeasureTheory.Measure.toSphere`; NoncompactQuantumSymmetry M2,
 M4.TypeI and M6.
 
 ### Examples
@@ -727,7 +742,7 @@ M4.TypeI and M6.
 
 ### Dependencies
 
-Layers 0–1; NoncompactQuantumSymmetry M2, M4, M4.TypeI, M5, M6 and M6.C;
+Layers 0–1; NoncompactQuantumSymmetry M2, M4, M4.TypeI, M5, M6 and M6.A;
 MetaplecticAutomorphicForms 0.17 and 1.2.
 
 ## Layer 3: matrix elements in infinite dimension
@@ -739,10 +754,11 @@ Miller §3-6, pp. 67–68; Edmonds (4.1.10), p. 55.
 
 `matrixElement U e m' m g = ⟪e m', U g (e m)⟫ = D_{m'm}(g)` for a representation `U` on a Hilbert
 space with Hilbert basis `e`. Prove:
-- **Bridge to Tau Ceti's matrix coefficient** (`matrixElement_eq_conj_matrixCoeff`): for
-  norm-continuous `U`, `matrixElement U e m' m g = conj (matrixCoeff U hU (e m) (e m') g)`;
-- **Continuity** (`continuous_matrixElement`): if the orbit `g ↦ U g (e m)` is continuous, so is
-  `matrixElement U e m' m`;
+- bridge to Tau Ceti's matrix coefficient, a sanity check of the definitions
+  (`matrixElement_eq_conj_matrixCoeff`): for norm-continuous `U`,
+  `matrixElement U e m' m g = conj (matrixCoeff U hU (e m) (e m') g)`;
+- continuity, a sanity check of the definition (`continuous_matrixElement`): if the orbit
+  `g ↦ U g (e m)` is continuous, so is `matrixElement U e m' m`;
 - for SpecialFunctionsSU2MatrixElements' unitary model of spin `d/2` (its §1.4) and the standard
   basis of `EuclideanSpace ℂ (Fin (d + 1))`, `matrixElement` is that roadmap's matrix element (its
   §2.1), and the results of 3.2 specialize to its group law and unitarity relations (its §2.2).
@@ -765,13 +781,16 @@ Prove:
 - **Addition theorem** (`hasSum_matrixElement_mul`, `summable_norm_matrixElement_mul`):
   `D_{m'm}(gh) = Σₖ D_{m'k}(g) D_{km}(h)` with absolute convergence, for every representation on
   a Hilbert space;
-- **Identity** (`matrixElement_one`): `D_{m'm}(1) = δ_{m'm}`;
+- identity, a sanity check of the definition (`matrixElement_one`): `D_{m'm}(1) = δ_{m'm}`;
 - **Inverse** (`matrixElement_inv`): for unitary `U`, `D_{m'm}(g⁻¹) = conj D_{mm'}(g)`;
 - **Unitarity relations** (`isUnitary_iff_hasSum_matrixElement`): `U` is unitary exactly when
   `Σₖ conj D_{km'}(g) D_{km}(g) = δ_{m'm}` for all `g`; then also
   `Σₖ D_{m'k}(g) conj D_{mk}(g) = δ_{m'm}`;
 - change of basis: for Hilbert bases `e`, `e'` with `e' m = Σⱼ c_{jm} e j`, the matrix elements in
-  `e'` are `D'_{m'm} = Σ conj c_{jm'} D_{jk} c_{km}` with absolute convergence.
+  `e'` are the iterated sums `D'_{m'm} = Σⱼ conj c_{jm'} (Σₖ D_{jk} c_{km})`, the inner sum and
+  the outer sum each absolutely convergent (Parseval and Cauchy–Schwarz, as for the addition
+  theorem). The double series over pairs `(j, k)` need not converge absolutely: the matrix of
+  absolute values of a bounded operator need not be bounded.
 
 The addition theorem is Parseval (`HilbertBasis.hasSum_inner_mul_inner`) applied to
 `⟪U(g)* e_{m'}, U(h) e_m⟫`; absolute convergence is Cauchy–Schwarz in `ℓ²`.
@@ -989,7 +1008,7 @@ and `φ(x) φ(1) = ∫ φ(x k) dk = φ(x)`.
 - Negative control (unbounded spherical function): `φ_1(b_t) = cosh t`, with
   `φ_1(b_5) = 74.20994 85248`, is spherical but unbounded, and its spherical transform is not
   defined on all of `L¹(K\G/K)`; dropping boundedness from the character theorem would admit it.
-  `φ_τ` is bounded exactly for `−1 ≤ Re τ ≤ 0`; at `τ = −0.3`, `φ(b_5) = 0.41425 42793`.
+  `φ_τ` is bounded exactly for `−1 ≤ Re τ ≤ 0`; at `τ = −0.3`, `φ(b_5) = 0.41207 99646`.
 
 *Needs:* 5.1; Mathlib Bochner integration.
 
@@ -1004,12 +1023,17 @@ Dieudonné §9 (110), p. 30.
   then `g ↦ ⟪v, U(g) v⟫` is a positive-definite spherical function;
 - **Multiplicity one** (`rank_fixedSubmodule_le_one`): for a Gel'fand pair and an irreducible
   strongly continuous unitary representation of a second-countable `G`, the `K`-fixed space has
-  dimension at most one;
+  dimension at most one: the compressions to it of the operators `U(f)`, `f` bi-invariant, form a
+  commutative `*`-algebra acting irreducibly, whose commutant is therefore scalar (CStarAlgebras
+  §2.2);
 - **Positive-definite spherical functions come from representations**
   (`exists_isUnitary_of_sphericalFunction`): a positive-definite spherical function is
-  `⟪v, U(g) v⟫` for a strongly continuous unitary `U` and a `K`-fixed unit vector `v` (Tau Ceti's
-  GNS construction, with strong continuity from the continuity of `φ` and `v` fixed because `φ`
-  is bi-invariant);
+  `⟪v, U(g) v⟫` for a strongly continuous unitary `U` and a `K`-fixed unit vector `v`. The
+  algebraic statement, that a positive-definite function is a coefficient `⟨ξ, π(g)ξ⟩` of a
+  unitary representation, is FactorRigidity §4.1's, applied to `G` as a discrete group; this
+  roadmap's part is that on the closed span of `π(G)ξ` the orbits are continuous, because
+  `‖π(g)ξ − ξ‖² = 2 Re(φ(1) − φ(g))` and `π` is unitary, and that `ξ` is `K`-fixed because `φ` is
+  bi-invariant;
 - for a Gel'fand pair, the closed span of `U(G) v` is irreducible and determined by `φ` up to
   equivalence.
 
@@ -1018,7 +1042,8 @@ Dieudonné §9 (110), p. 30.
 - Negative control: for `principalSeries τ 1` it is `0` (3.3), so no spherical function arises.
 - For the trivial representation, `fixedSubmodule` is everything and `φ ≡ 1`.
 
-*Needs:* 5.1–5.2; Tau Ceti's GNS theorem (Exact supplier contracts).
+*Needs:* 5.1–5.2; FactorRigidity §4.1 (positive-definite functions as coefficients);
+CStarAlgebras §2.2 (irreducibility and scalar commutant).
 
 ### 5.4 `(SU(1,1), K)` and the radial equation
 
@@ -1053,8 +1078,8 @@ Prove:
 
 ### Dependencies
 
-Layers 0, 3, 4; Mathlib Haar measure; Tau Ceti positive definiteness; RepresentationTheory/LieGroups
-for the general form of 5.4.
+Layers 0, 3, 4; Mathlib Haar measure; FactorRigidity §4.1; CStarAlgebras §2.2;
+RepresentationTheory/LieGroups for the general form of 5.4.
 
 ## Downstream consumers
 
@@ -1126,7 +1151,7 @@ parameter map. That roadmap owns:
   discrete series `D_n^±` for `n ≥ 2`, their limits `D_1^±`, irreducibility, equivalences,
   endpoint composition, exhaustion, the compact weights and the Casimir values `q_B`; the compact
   eigenvalues of the complementary forms (its M5); the Fourier–Laplace and upper half-plane
-  models of `D_l^±` (its M6.C); and the Plancherel theorem of `SL(2,ℝ)` (its M4.P);
+  models of `D_l^±` (its M6.A); and the Plancherel theorem of `SL(2,ℝ)` (its M4.P);
 - the null little group `Δ` with `E(2) = Δ/{±1}` and its type I property (its M4.TypeI), and the
   Euclidean adapters `ℝ² ⋊ Spin(2)` and `ℝ³ ⋊ SU(2)` with their nonzero-radius irreducibles and
   restriction calculations (its M6).
@@ -1200,9 +1225,8 @@ Gel'fand-pair theory of which `(SU(2), T)` is an instance (5.4). It restates non
   representation;
 - Parseval's identity in a Hilbert basis, `HilbertBasis.hasSum_inner_mul_inner`, consumed in 3.2;
 - the positive definiteness of `g ↦ ⟪ξ, π g ξ⟫` for unitary `π`, and the GNS construction of a
-  unitary representation from a positive-definite function on a group, in Tau Ceti's
-  `TauCeti/RepresentationTheory/Continuous/Unitary/PositiveDefinite.lean`, consumed in 5.3
-  (`Suggested.lean` does not import that module and states 5.3 without it).
+  unitary representation from a positive-definite function on a group, FactorRigidity §4.1's,
+  consumed in 5.3.
 
 ## Exact supplier contracts
 
@@ -1225,10 +1249,6 @@ Gel'fand-pair theory of which `(SU(2), T)` is an instance (5.4). It restates non
 - `TauCeti.HeisenbergGroup` and `TauCeti.HeisenbergGroup.equivProd`
   (`TauCeti/GroupTheory/SpecificGroups/Heisenberg.lean`): the group of triples with
   `(x, y, z)(x', y', z') = (x + x', y + y', z + z' + x y')`. Used in 0.2 and 2.5.
-- The unitary GNS theorem for positive-definite functions on a group
-  (`TauCeti/RepresentationTheory/Continuous/Unitary/PositiveDefinite.lean`): the kernel
-  `(g, h) ↦ φ(g⁻¹h)` is positive semidefinite exactly when `φ(g) = ⟪ξ, π(g) ξ⟫` for a unitary
-  representation `π` on a Hilbert space. Used in 5.3.
 
 ### From Mathlib
 
@@ -1261,9 +1281,9 @@ Gel'fand-pair theory of which `(SU(2), T)` is an instance (5.4). It restates non
   and classification) in 2.5; M4 and M4.SL2R (the fixed conjugacy `C₀` with
   `C₀ SL(2,ℝ) C₀⁻¹ = SU(1,1)`, normalized induction, the `SL(2,ℝ)` dual with its invariant forms,
   completions, irreducibility, equivalences, endpoint composition, compact weights and `q_B`) in
-  2.1–2.3 and 4.2; M5 (the compact eigenvalues of the complementary forms) in 2.2; M6.C (the
-  half-plane models of `D_l^±`) in 2.3; M4.TypeI (`Δ` and `E(2) = Δ/{±1}`) and M6 (the Euclidean
-  adapters) in 2.6.
+  2.1–2.3 and 4.2; M5 (the compact eigenvalues of the complementary forms) in 2.2; M6.A (the
+  Fourier–Laplace and half-plane models of `D_l^±`) in 2.3; M4.TypeI (`Δ` and
+  `E(2) = Δ/{±1}`) and M6 (the Euclidean adapters, with radius label `ℏR` for `T_R`) in 2.6.
 - [MetaplecticAutomorphicForms](../MetaplecticAutomorphicForms/README.md) 0.17 (the Hilbert
   Schrödinger model over `ℝ`) and 1.2 (the unitary Stone–von Neumann theorem), in 2.5.
 - [RealSemisimpleLieGroups §5.7](../RealSemisimpleLieGroups/README.md) (`SU(1, n)` with
@@ -1274,9 +1294,15 @@ Gel'fand-pair theory of which `(SU(2), T)` is an instance (5.4). It restates non
 - [RepresentationTheory/LieGroups](../RepresentationTheory/LieGroups/README.md) Layer 9 (the KAK
   decomposition), of which 0.1 is the `SU(1,1)` instance; and its Lie functor, for the general
   form of 5.4.
-- SpecialFunctionsSU2MatrixElements, a roadmap of the same project: its §§1.1, 1.3, 1.4, 2.1,
-  2.3, 4.2 and 6.4 as described under Scope and ownership: the `SU(2)`
-  conventions of Conventions, the instance bullets of 3.1 and 5.4, and the comparison bullets of
+- [FactorRigidity](../FactorRigidity/README.md) §4.1: positive-definite functions on a group are
+  exactly the coefficients `⟨ξ, π(g)ξ⟩` of unitary representations (GNS), for a discrete group,
+  applied to the underlying discrete group of `G`. Consumed in 5.3.
+- [CStarAlgebras](../CStarAlgebras/README.md) §2.2 (C2.2): a nonzero nondegenerate representation
+  is irreducible exactly when its commutant is scalar. Consumed in 5.3 for multiplicity one.
+- SpecialFunctionsSU2MatrixElements, a roadmap of the same project: its §§1.1, 1.3, 1.4, 2.1–2.3,
+  2.7, 4.2 and 6.4 as described under Scope and ownership and in Conventions: the `SU(2)`
+  conventions and the Vilenkin–Klimyk dictionary (§2.7) of Conventions, the instance bullets of
+  3.1 (with its group law and unitarity relations, §2.2) and 5.4, and the comparison bullets of
   0.1 and 4.3.
 
 `Suggested.lean` imports no other roadmap; it uses Tau Ceti's declarations above directly.
