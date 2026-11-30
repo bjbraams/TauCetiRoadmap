@@ -90,6 +90,7 @@ body:
         - AutomorphicPadicLFunctionsPartII
         - AutomorphicSpectralTheory
         - AutomorphicSpectralTheoryPartII
+        - AutomorphismsOfFreeGroups
         - AutomorphyLiftingBeyondTaylorWiles
         - BallQuotientsAndComplexHyperbolicLattices
         - BanachAlgebras
@@ -264,6 +265,7 @@ body:
         - FiniteGroupExtensionSplitting
         - FiniteGroupInvariants
         - FiniteSamplingDiscrepancy
+        - FiniteTwoTransitiveGroups
         - FinitenessAndDualityOfGroups
         - FirstOrderOptimization
         - FlagVarieties
@@ -273,6 +275,7 @@ body:
         - FormalConnectionsOpers
         - FormalLaurentPuiseux
         - FourManifolds
+        - FourierAnalyticAdditiveCombinatorics
         - FourierDeligneTransform
         - FractalGeometry
         - FreeGroupsAndLimitGroups
@@ -337,6 +340,7 @@ body:
         - HanfNumbers
         - HankelFormsAndRealMomentProblems
         - HardSphereDynamicsAndKineticLimits
+        - HardyHilbertAndCarlemanInequalities
         - HeckeStacksAndLocalShtukas
         - HeckeStacksAndLocalShtukasPartII
         - HeegaardFloer
@@ -374,6 +378,7 @@ body:
         - InfinitaryModelExistence
         - InfinitelyDivisibleLawsAndTriangularArrays
         - InstantonFloerTheory
+        - IntegerPolyhedraAndTotalUnimodularity
         - IntegralHeckeAndGaloisDeterminants
         - IntegralIwasawaTheory
         - IntegralIwasawaTheoryPartII
@@ -559,6 +564,7 @@ body:
         - PotentialAutomorphyInfrastructurePartII
         - PotentialModularityAndCompatibleSystems
         - PresentationsOfMonoidalCategories
+        - PrimitiveGroupSocles
         - PrimitivePrimeDivisors
         - PrismaticCohomology
         - PrismaticCohomologyPartII
@@ -630,6 +636,7 @@ body:
         - SNumbers
         - SamplingAndDiscreteFourierAnalysis
         - SatoTateGroups
+        - SaturationAndQuantifierElimination
         - ScatteringDiagrams
         - SchattenClassesAndSchurMultipliers
         - SchemeAndStackFoundations
@@ -705,6 +712,7 @@ body:
         - StackPointsAndResidualGerbes
         - StandardDistributions
         - StatisticalLearningTheory
+        - SteinFunctionAlgebras
         - SteinsMethodForNormalApproximation
         - StochasticCalculus
         - StokesReciprocity
@@ -757,6 +765,7 @@ body:
         - Yamabe
         - YangMillsConnectionsAndCaloricGauge
         - YoungIntegrationAndRoughPaths
+        - ZeroDimensionalIdeals
         - ZerosOfLFunctions
         - ZigzagPreprojective
     validations:
