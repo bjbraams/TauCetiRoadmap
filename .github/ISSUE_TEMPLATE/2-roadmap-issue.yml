@@ -190,6 +190,7 @@ body:
         - DiamondSixOperations
         - DiamondsAndVStacks
         - DiamondsAndVStacksPartII
+        - DifferentialEntropyAndEntropyPower
         - DifferentialGeometry
         - DiffusionReverseStepKLBound
         - DimerModelsAndLozengeTilings
@@ -199,6 +200,7 @@ body:
         - DirectSummandsAndBigCohenMacaulay
         - DirectedMatrixTreeAndBEST
         - DirichletPadicLFunctions
+        - DiscriminantAnalysisAndLogisticRegression
         - DistanceRegularGraphsCodesAndPolygons
         - DrinfeldModulesAndTModulesPartII
         - DynamicalDegreesOfRationalMaps
@@ -270,6 +272,7 @@ body:
         - FinitenessAndDualityOfGroups
         - FirstOrderOptimization
         - FlagVarieties
+        - FloatingPointArithmetic
         - FlowMatching
         - Foams
         - Forcing
@@ -355,6 +358,7 @@ body:
         - HilbertModularSurfaces
         - HilbertModularVarietiesAndShimuraCurves
         - HilbertModules
+        - HittingAndCoverTimes
         - HochschildHomologyAndHKR
         - HodgeClassesForJacquetLanglands
         - HodgeTateAndCanonicalSubgroups
@@ -407,6 +411,7 @@ body:
         - KleinianGroups
         - KloostermanMomentsAndPotentialAutomorphy
         - KloostermanSheavesAndBesselIsocrystals
+        - KrylovMethodsAndOrthogonalPolynomials
         - LFunctions
         - LaguerreJacobi
         - LangevinAndHamiltonianMonteCarlo
@@ -416,6 +421,7 @@ body:
         - LargeDeviations
         - LatticePackingsAndPerfectForms
         - LawOfTheIteratedLogarithm
+        - LaxEquivalenceAndFiniteDifferenceSchemes
         - LefschetzPencilsAndVanishingCycles
         - LefschetzPencilsAndVanishingCyclesPartII
         - LieGroupoidsPoisson
@@ -437,8 +443,10 @@ body:
         - LocallyAnalyticRepresentationsOfLocalGroups
         - LogicAndDefinabilityInNumberTheory
         - LorentzianGeometry
+        - LovaszLocalLemma
         - LovaszThetaFunction
         - LubinTateFormalModulesAndQuasiCanonicalLifts
+        - MCMCAsymptoticVariance
         - MaassForms
         - MalliavinSteinAndFourthMoment
         - MappingClassGroupsAndCanonicalRepresentations
@@ -500,6 +508,7 @@ body:
         - NoncompactQuantumSymmetry
         - NoncongruenceModularForms
         - NonlinearProgrammingOptimality
+        - NonlinearStabilityOfTimeSteppingSchemes
         - NonordinaryCMSpecialValues
         - NumberFieldEnumeration
         - OcneanuRigidity
@@ -618,6 +627,7 @@ body:
         - RefinedTraceMethodsPartII
         - ReflectionInvariantTheory
         - RegretMinimizationAndEquilibria
+        - RegularSplittingsAndMMatrices
         - Regularity
         - RelativeFarguesFontaine
         - RelativeFarguesFontainePartII
@@ -648,6 +658,7 @@ body:
         - SchrodingerOperatorsAndSpectralTypes
         - SchubertGeometry
         - ScoreBasedDiffusion
+        - SecondOrderRandomFields
         - SeibergWittenTheory
         - SelmerIwasawaCohomology
         - SemiRiemannianFoundations
@@ -673,6 +684,7 @@ body:
         - SobolevPolynomialApproximation
         - SolidAnalyticRings
         - SpanningTreesAndShortestPaths
+        - SpatialPointProcessFoundations
         - SpecialFunctionsAffineHeisenbergGroups
         - SpecialFunctionsAiry
         - SpecialFunctionsAppell
@@ -746,6 +758,7 @@ body:
         - TopologicalMirrorSymmetryForHitchinSystems
         - TopologicalSheafCohomology
         - TorsionCohomologyInfrastructure
+        - TraceInequalitiesAndQuantumEntropy
         - TracesOnCStarAlgebras
         - TriangulineVarietyAndItsLocalModel
         - TropicalAndBerkovichArithmetic
@@ -755,6 +768,7 @@ body:
         - UniversalApproximation
         - VStackSheavesAndLisseCategories
         - VStackSheavesAndLisseCategoriesPartII
+        - VariationalAnalysisAndMetricRegularity
         - VariationalMethods
         - Varifolds
         - VectorBundlesAndIsocrystals
