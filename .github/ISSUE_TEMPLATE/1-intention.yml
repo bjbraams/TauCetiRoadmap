@@ -71,6 +71,7 @@ body:
         - ArithmeticKTheory
         - ArithmeticLocallySymmetricSpaces
         - ArithmeticLocallySymmetricSpacesPartII
+        - ArithmeticRamseyTheory
         - ArithmeticStatisticsPartI
         - ArithmeticStatisticsPartII
         - ArithmeticStatisticsPartIII
@@ -96,6 +97,7 @@ body:
         - AutomorphicSpectralTheoryPartII
         - AutomorphismsOfFreeGroups
         - AutomorphyLiftingBeyondTaylorWiles
+        - AxKochenErshov
         - BallQuotientsAndComplexHyperbolicLattices
         - BanachAlgebras
         - BanachSpaceTheory
@@ -469,6 +471,7 @@ body:
         - MathematicalStatisticsHigherOrderAndResampling
         - MathematicalStatisticsNonparametric
         - MathematicalStatisticsSemiparametric
+        - MatrixFactorizationsAndSparseElimination
         - MatroidOptimization
         - McKaySkewGroup
         - MeanWidthAndCauchyFormulas
@@ -593,6 +596,7 @@ body:
         - PseudodifferentialOperators
         - PseudoholomorphicCurveAnalysis
         - PurityOfBranchLocus
+        - QDifferenceIsomonodromy
         - QSeriesPartitionsAndMockModularForms
         - QWittVectors
         - QuadraticCharactersAndReduction
@@ -677,6 +681,7 @@ body:
         - ShimuraVarieties
         - ShimuraVarietiesPartII
         - ShortGRH
+        - SidonSetsAndLinearEquations
         - SieveMethodsAndPrimePatterns
         - SmallRamificationAndAbelianVarietyBaseCases
         - SmallRamificationAndAbelianVarietyBaseCasesPartII
