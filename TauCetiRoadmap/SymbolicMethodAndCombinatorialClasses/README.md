@@ -23,8 +23,8 @@ constructions on them, and proves:
 - over every nontrivial commutative ring, `Q · ∑ f(n)xⁿ` is a polynomial of degree below
   `deg Q` if and only if `f` satisfies the linear recurrence read off from `Q`, for `Q(0) = 1`;
   and the polynomial case: over a field of characteristic `0`, `f` is a polynomial of degree at
-  most `d` if and only if `(1 − x)^{d+1} ∑ f(n)xⁿ` is a polynomial `P` of degree at most `d`,
-  with `P(1) = d! · lead f` when `f` has degree exactly `d`;
+  most `d` if and only if `(1 − x)^{d+1} ∑ f(n)xⁿ` is a polynomial `P` of degree at most `d`;
+  and `P(1) = d! · lead f` when `f` has degree exactly `d`, over every commutative ring;
 - Catalan counts for triangulations of a convex polygon, `231`-avoiding permutations and standard
   Young tableaux of shape `(n, n)`, and the refinement of the Catalan number by the Narayana
   numbers, which count Dyck paths by peaks, with their generating function.
@@ -295,23 +295,29 @@ ClassicalArithmeticCompletion 2.27.
   characteristic `0`, for `f : ℕ → K` and `d ≥ 0` the following are equivalent: `f(n) = p(n)`
   for a polynomial `p` of degree at most `d`; `(1 − x)^{d+1} ∑ f(n)xⁿ = P(x)` for a polynomial
   `P` of degree at most `d`; and `Δ^{d+1} f = 0` (Stanley EC1, Corollary 4.3.1, p. 472).
-- **The numerator at 1** (`PowerSeries.eval_one_eq_factorial_mul_leadingCoeff`). If `p` has
-  degree exactly `d` and `(1 − x)^{d+1} ∑ p(n)xⁿ = P`, then `P(1) = d! · lead p` (Stanley EC1,
-  the remark after Corollary 4.3.1, p. 472).
-- **Exact degree.** Hence, for `f` a polynomial of degree at most `d` and `P` its numerator of
-  degree at most `d`, `f` has degree exactly `d` if and only if `P(1) ≠ 0` (Stanley EC1,
-  Corollary 4.3.1, p. 472): if `deg f = e < d`, then `P = (1 − x)^{d−e} P_e` vanishes at `1`. A
-  prose corollary.
+- **The numerator at 1** (`PowerSeries.eval_one_eq_factorial_mul_leadingCoeff`). Over a
+  commutative ring, if the polynomial `p` has degree exactly `d` and
+  `(1 − x)^{d+1} ∑ p(n)xⁿ = P`, then `P(1) = d! · lead p` (Stanley EC1, the remark after
+  Corollary 4.3.1, p. 472, there over `ℂ`; the statement here is more general than the source).
+  For `p = 0` it reads `d = 0`, `P = 0` and `0 = 0`.
+- **Exact degree.** Hence, over a field of characteristic `0`, for `f` a polynomial of degree at
+  most `d` and `P` its numerator of degree at most `d`, `f` has degree exactly `d` if and only
+  if `P(1) ≠ 0` (Stanley EC1, Corollary 4.3.1, p. 472): if `deg f = e < d`, then
+  `P = (1 − x)^{d−e} P_e` vanishes at `1`, and if `deg f = d` then `d! · lead f ≠ 0`. Here the
+  zero polynomial has no degree (its degree is `−∞`, not `0`): for `f = 0` the numerator is
+  `P = 0` for every `d`, and `P(1) = 0`. A prose corollary.
 
 Route: the second and third conditions agree over every commutative ring, since the coefficient
 of `x^{n+d+1}` in `(1 − x)^{d+1} ∑ f(n)xⁿ` is `Δ^{d+1} f(n)`
 (`fwdDiff_iter_eq_sum_shift`). The first implies the third since `Δ` lowers degree
 (`Polynomial.fwdDiff_iter_eq_zero_of_degree_lt`); conversely `Δ^{d+1} f = 0` makes `f` its Newton
 series `∑_{j ≤ d} C(n, j) Δ^j f(0)` (`shift_eq_sum_fwdDiff_iter`), a polynomial of degree at most
-`d` in characteristic `0`. For `P(1)`: `P` has degree at most `d` by the above, so `P(1)` is the
-sum of the coefficients of `P` up to `x^d`, which is the coefficient of `x^d` in
+`d` in characteristic `0`. For `P(1)`, over every commutative ring: the coefficient of
+`x^{n+d+1}` in `(1 − x)^{d+1} ∑ p(n)xⁿ` is `Δ^{d+1} p(n) = 0`
+(`Polynomial.fwdDiff_iter_eq_zero_of_degree_lt`), so `P` has degree at most `d` and `P(1)` is
+the sum of the coefficients of `P` up to `x^d`, which is the coefficient of `x^d` in
 `(1 − x)^d ∑ p(n)xⁿ`, that is `Δ^d p(0)` (`fwdDiff_iter_eq_sum_shift`), and
-`Polynomial.fwdDiff_iter_degree_eq_factorial` gives `Δ^d p = d! · lead p`.
+`Polynomial.fwdDiff_iter_degree_eq_factorial` gives `Δ^d p = d! · lead p`. No step divides.
 
 **Checks.**
 - `p = nʳ`: `P = 1, x, x + x², x + 4x² + x³, x + 11x² + 11x³ + x⁴` for `r = 0, …, 4` (Eulerian
@@ -320,6 +326,13 @@ sum of the coefficients of `P` up to `x^d`, which is the coefficient of `x^d` in
 - `p = n(n − 1)/2`: `P = x²`, `P(1) = 1 = 2! · 1/2`.
 - Negative control: `f(n) = 2ⁿ` gives `(1 − x)³ ∑ 2ⁿxⁿ` with coefficients
   `1, −1, 1, 1, 2, 4, 8, …`, not a polynomial.
+- Over `ℤ/2`, `p = n`: `(1 − x)² ∑ n xⁿ = x`, and `P(1) = 1 = 1! · 1`.
+- Over `ℤ/2`, `p = n² + n` has degree `2` and vanishes at every `n`: `P = 0`, and
+  `P(1) = 0 = 2! · 1`. The degree is that of the polynomial, not of the function.
+- Negative control for the exact-degree criterion: over `ℤ/4`, `p = 2n²` has degree exactly `2`
+  and `P = 2x + 2x²`, so `P(1) = 0 = 2! · 2`; the criterion needs characteristic `0`.
+- `f = 0`, `d = 0`: `P = 0` and `P(1) = 0`, and `0` has no degree; with the convention
+  `deg 0 = 0` the criterion would fail here.
 
 ### Dependencies
 
@@ -970,8 +983,9 @@ Nearby owners, not used by any route:
   inside a route, and
   [MarkovRandomFieldsAndAutoModels](../MarkovRandomFieldsAndAutoModels/README.md) 2.1 uses
   subset inversion on the subsets of the sites in the route of its canonical potential.
-- AnalyticCombinatoricsSingularityAnalysis owns singularity analysis and the square-root
-  singularity of tree functions `y = z φ(y)`, with the Catalan numbers among its examples; the
+- [AnalyticCombinatoricsSingularityAnalysis](../AnalyticCombinatoricsSingularityAnalysis/README.md)
+  owns singularity analysis (its 3.3) and the square-root singularity of tree functions
+  `y = z φ(y)` (its 5.2), with the Catalan numbers among its examples; the
   counts here are exact, and the unlabelled tree equations of Layer 5, which involve `T(xᵏ)`, are
   not of that form.
 - [BienaymeGaltonWatsonTrees](../BienaymeGaltonWatsonTrees/README.md) 2.6 owns plane trees with
@@ -1076,7 +1090,9 @@ Checks of 5.2.
   CYCₖ for `k ≥ 3` (Flajolet–Sedgewick, Theorem I.3, p. 84), beyond `MSET₂`.
 - **Asymptotics.** The growth `Tₙ ~ C ρ^{−n} n^{−3/2}` of rooted and free trees and the
   asymptotics of the classes above, by singularity analysis, whose general theory and tree
-  functions `y = z φ(y)` AnalyticCombinatoricsSingularityAnalysis treats.
+  functions `y = z φ(y)`
+  [AnalyticCombinatoricsSingularityAnalysis](../AnalyticCombinatoricsSingularityAnalysis/README.md)
+  treats.
 - **Further Catalan families and patterns.** The other families of Stanley's *Catalan Numbers*
   and the Stanley–Wilf theory of longer patterns.
 

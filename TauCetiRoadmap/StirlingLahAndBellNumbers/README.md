@@ -127,7 +127,7 @@ falling case uses `X^((n+1)↓) = X^(n↓) (X - n)` and the recurrence of 1.1.
 **Checks.**
 - `X^(3↑) = X³ + 3X² + 2X` and `X^(4↓) = X⁴ - 6X³ + 11X² - 6X`.
 - Over `ℤ`, every coefficient of `X^(n↑)` and `X^(n↓)` for `n ≤ 8` agrees with `[n k]` and
-  `s(n, k)` (script).
+  `s(n, k)`.
 - Negative control: the coefficient of `X` in `X^(3↑)` is `[3 1] = 2`, not `[3 2] = 3`; the index
   is not reversed.
 
@@ -164,7 +164,7 @@ with `-X`, rewrite each `(X^(k↓)).comp (-X)` as `(-1)ᵏ X^(k↑)` by
 **Checks.**
 - `n = 3`: `X^(1↓) + 3 X^(2↓) + X^(3↓) = X + 3X² - 3X + X³ - 3X² + 2X = X³`.
 - `n = 2`: `X^(2↑) - X^(1↑) = X² + X - X = X²`.
-- Over `ℤ`, both forms hold for every `n ≤ 8` (script).
+- Over `ℤ`, both forms hold for every `n ≤ 8`.
 - Negative control: with the rising factorials in the falling form, `n = 2` gives
   `X^(1↑) + X^(2↑) = X² + 2X`; the rising form needs the signs.
 - Negative control: `n = 0`: `X⁰ = 1 = S(0, 0) X^(0↓)`; a sum over `1 ≤ k ≤ n` gives `0`.
@@ -197,13 +197,13 @@ into the other and applies the two relations, the sums being triangular.
 
 **Checks.**
 - `n = 3`, `m = 1`: `∑ₖ S(3, k) s(k, 1) = 1·1 + 3·(-1) + 1·2 = 0`.
-- With `aₖ = 1`, `bₙ = ϖₙ`, inversion gives `∑ₖ s(n, k) ϖₖ = 1` for `n = 0, …, 7` (script).
+- With `aₖ = 1`, `bₙ = ϖₙ`, inversion gives `∑ₖ s(n, k) ϖₖ = 1` for `n = 0, …, 7`.
 - `X² + 1 = 1 + X^(1↓) + X^(2↓)`, and the coordinate formula returns `(1, 1, 1)`.
 - Negative control: the unsigned sum `∑ₖ S(3, k) [k 1]` is `6`, not `0`.
 
 ### Dependencies
 
-Layer 1 uses Mathlib and Tau Ceti only.
+Layer 1 uses Mathlib only.
 
 ## Layer 2: further identities
 
@@ -255,7 +255,7 @@ each falling factorial over `[0, n)` by `TauCeti.sum_Ico_descPochhammer_eval`.
 
 **Checks.**
 - `m = 2`, `n = 4`: `0 + 1 + 4 + 9 = 14 = S(2, 1)·4·3/2 + S(2, 2)·4·3·2/3`.
-- The formula holds for `m < 7`, `n < 9` (script).
+- The formula holds for `m < 7`, `n < 9`.
 - Negative control: summing over `k ≤ n` instead of `k < n` at `m = 2`, `n = 4` gives `30`.
 
 ### Dependencies
@@ -381,7 +381,7 @@ the exponential formula of ExponentialFormulaAndLabelledStructures 1.1, with the
 **Checks.**
 - `a(n, k) = S(n, k)`, `L = eˣ - 1` (the column generating functions of
   ExponentialFormulaAndLabelledStructures 2.2): the coefficients of `exp (y (eˣ - 1))` are the row
-  polynomials of `S` up to `X⁸` (script).
+  polynomials of `S` up to `X⁸`.
 - `a(n, k) = [n k]`, `L = log (1/(1 - X))`, `y = -1`: `n!`-scaled coefficients `1, -1, 0, 0, …`,
   which are those of `1 - X`.
 - Negative control: with `L = 1`, `a(0, k) = 1/k!` and `a(n, k) = 0` for `n ≥ 1` satisfy the
@@ -395,10 +395,11 @@ the exponential formula of ExponentialFormulaAndLabelledStructures 1.1, with the
 `PowerSeries.mk_one_pow_eq_mk_choose_add`; Tau Ceti `PowerSeries.logOf_eq_mk_iff`,
 `PowerSeries.derivative_mk_inv_smul`.
 
-- **First kind** (`egf_stirlingFirst`). Over a commutative `ℚ`-algebra, for every `k`,
-  `k! ∑ₙ [n k] Xⁿ/n! = (log (1/(1 - X)))ᵏ` and `k! ∑ₙ s(n, k) Xⁿ/n! = (log (1 + X))ᵏ`
-  [GKP, (7.50), p. 352; Ch, Corollary 8.1, (8.18), p. 283, for `[n k]`; Ch, Theorem 8.3, (8.16),
-  p. 282, for `s(n, k)`].
+- **First kind, unsigned** (`egf_stirlingFirst`). Over a commutative `ℚ`-algebra, for every `k`,
+  `k! ∑ₙ [n k] Xⁿ/n! = (log (1/(1 - X)))ᵏ`
+  [GKP, (7.50), p. 352; Ch, Corollary 8.1, (8.18), p. 283].
+- **First kind, signed** (`egf_signedStirlingFirst`). Over a commutative `ℚ`-algebra, for every
+  `k`, `k! ∑ₙ s(n, k) Xⁿ/n! = (log (1 + X))ᵏ` [Ch, Theorem 8.3, (8.16), p. 282].
 
 The second-kind analogue `k! ∑ₙ S(n, k) Xⁿ/n! = (eˣ - 1)ᵏ` is
 ExponentialFormulaAndLabelledStructures 2.2, and is not restated.
@@ -419,7 +420,7 @@ the recurrence of 1.1.
 - `k = 0`: both sides are `1`.
 - `log (1/(1 - X))` has coefficients `0, 1, 1/2, 1/3, …`; `k = 2`, `n = 3`:
   `2 · [3 2]/3! = 1 = [X³] (X + X²/2 + X³/3)²`.
-- The identities hold for `k ≤ 4` up to `X⁸` (script).
+- The identities hold for `k ≤ 4` up to `X⁸`.
 - Negative control: `[X²] log (1 + X) = -1/2`, while `[2 1]/2! = 1/2`; the unsigned numbers do not
   go with `log (1 + X)`.
 
@@ -436,7 +437,7 @@ the recurrence of 1.1.
 
 **Checks.**
 - `k = 0`: `∑ₙ S(n, 0) Xⁿ = 1` and the empty product is `1`.
-- The identity holds for `k ≤ 4` up to `X⁸` (script).
+- The identity holds for `k ≤ 4` up to `X⁸`.
 - Negative control: at `k = 1` without the factor `(1 - X)` the left side is `X + X² + X³ + ⋯`,
   not `X`.
 
@@ -511,7 +512,7 @@ not use Layer 4, so there is no cycle).
 
 ### 5.1 Bell numbers as row sums
 
-*Needs:* 1.4, 2.1; Mathlib `Nat.bell_succ`; for the prose corollary,
+*Needs:* 2.1; Mathlib `Nat.bell_succ`; for the prose corollaries, 1.4 and
 ExponentialFormulaAndLabelledStructures 2.1.
 
 - **Row sums** (`bell_eq_sum_stirlingSecond`). `ϖₙ = ∑ₖ S(n, k)` [Co, §5.4, [4a],
@@ -535,9 +536,10 @@ is `∑ₘ S(n + 1, m + 1)` by 2.1.
 *Needs:* 5.1; Mathlib `Nat.pow_eq_sum_stirlingSecond_mul_descFactorial`, `hasSum_nat_add_iff'`,
 `hasSum_sum`, `NormedSpace.expSeries_div_hasSum_exp`, `Real.exp_eq_exp_ℝ`.
 
-- **Dobiński** (`hasSum_pow_mul_pow_div_factorial`). For every real `r`,
-  `∑ⱼ jⁿ rʲ/j! = eʳ ∑ₖ S(n, k) rᵏ`, and `∑ⱼ jⁿ/j! = e ϖₙ`, with `0⁰ = 1` [MS, Theorem 3.29(4), p.
-  63; MS, Theorem 3.20, (3.19), p. 60, and Co, Theorem 5.4A, [4d], p. 210, both there for `n ≥ 1`].
+- **Touchard-polynomial form** (`hasSum_pow_mul_pow_div_factorial`). For every `n` and every real
+  `r`, `∑ⱼ jⁿ rʲ/j! = eʳ ∑ₖ S(n, k) rᵏ`, with `0⁰ = 1` [MS, Theorem 3.29(4), p. 63].
+- **Dobiński** (`hasSum_pow_div_factorial`). For every `n`, `∑ⱼ jⁿ/j! = e ϖₙ`, with `0⁰ = 1`
+  [MS, Theorem 3.20, (3.19), p. 60, and Co, Theorem 5.4A, [4d], p. 210, both there for `n ≥ 1`].
 
 The `tsum` form `ϖₙ = e⁻¹ ∑ⱼ jⁿ/j!` is a prose corollary.
 
@@ -545,10 +547,10 @@ The `tsum` form `ϖₙ = e⁻¹ ∑ⱼ jⁿ/j!` is a prose corollary.
 `Nat.pow_eq_sum_stirlingSecond_mul_descFactorial`. For each `k`, the terms with `j < k` vanish, and
 after the shift `j = i + k` (`hasSum_nat_add_iff'`) the series is `rᵏ ∑ᵢ rⁱ/i! = rᵏ eʳ`
 (`NormedSpace.expSeries_div_hasSum_exp` with `Real.exp_eq_exp_ℝ`). Sum the finitely many series by
-`hasSum_sum`; at `r = 1` apply 5.1.
+`hasSum_sum`. Dobiński's formula is the case `r = 1` with 5.1.
 
 **Checks.**
-- `n = 0`: `∑ 1/j! = e = e ϖ₀`; `n = 2`: `∑ j²/j! = 2e` (to 30 digits, script).
+- `n = 0`: `∑ 1/j! = e = e ϖ₀`; `n = 2`: `∑ j²/j! = 2e` (to 30 digits).
 - `n = 3`, `r = 2`: `e² (2 + 3·4 + 8) = 22 e² = 162.5592341764743…`.
 - `n = 2`, `r = -1`: `∑ⱼ j² (-1)ʲ/j! = e⁻¹ (-1 + 1) = 0`.
 - Negative control: with `0⁰ = 0`, `n = 0` gives `e - 1` instead of `e`.
@@ -582,7 +584,7 @@ monic, by `monic_descPochhammer` over the field `ZMod p`, of degree `p`, by
 - `p = 2`, `m = 1`, `n = 0`: `ϖ₂ = 2 ≡ ϖ₀ + ϖ₁ = 2 (mod 2)`.
 - `p = 3`, `m = 2`, `n = 0`: `ϖ₉ = 21147 ≡ 0 ≡ 2ϖ₀ + ϖ₁ = 3 (mod 3)`.
 - `m = 0`: `ϖ(n + 1) ≡ ϖ(n + 1)`.
-- The congruence holds for `p ∈ {2, 3, 5, 7, 11}`, `m < 4`, `n < 40` (script).
+- The congruence holds for `p ∈ {2, 3, 5, 7, 11}`, `m < 4`, `n < 40`.
 - Negative control: the reading `ϖ(pm + n)` gives at `p = 3`, `m = 2`, `n = 0`
   `ϖ₆ = 203 ≡ 2`, not `0 (mod 3)`.
 - Negative control: for the composite modulus `4`, `ϖ₄ = 15 ≡ 3`, while `ϖ₀ + ϖ₁ = 2`.
@@ -633,7 +635,7 @@ Pascal's rule; the bridge by cases on `k = 0`, `n < k` and the closed form.
 **Checks.**
 - `L(3, ·) = (0, 6, 6, 1)`, `L(4, ·) = (0, 24, 36, 12, 1)`.
 - `L(n + 1, k + 1) (k + 1)! = C(n, k) (n + 1)!` for `n, k < 10`, and `Complex.lah n k` equals the
-  cast for `n, k < 11` (script).
+  cast for `n, k < 11`.
 - Negative control: the division form read without its range at `n = 1`, `k = 0` gives
   `C(0, 0) 1!/0! = 1`, while `L(1, 0) = 0`; it needs `k ≥ 1`.
 - Negative control: Comtet's signed numbers `(-1)ⁿ L(n, k)` are `(-6, -6, -1)` at `n = 3`; the
@@ -664,10 +666,12 @@ its own (`L(n, k - 1)` ways) or it is inserted into one of the `n + k` positions
 *Needs:* 1.2, 1.3, 1.4, 6.1; SpecialFunctionsGamma 4.3 (the two Lah expansions over `ℂ`); Mathlib
 `Polynomial.eq_of_infinite_eval_eq`, `ascPochhammer_map`, `descPochhammer_map`, `mul_eq_one_comm`.
 
-- **Inverse matrices** (`sum_neg_one_pow_mul_lah_mul_lah`). For all `n, m`,
-  `∑_{k ≤ n} (-1)^(n-k) L(n, k) L(k, m) = δₙₘ` and `∑_{k ≤ n} L(n, k) (-1)^(k-m) L(k, m) = δₙₘ`
-  [Co, Chapter III, Exercise 2(3), p. 156; Ch, Theorem 8.18, (8.53), p. 308, at `s = -1`; Ai,
-  Exercise 2.41, p. 76].
+- **Inverse matrices, first relation** (`sum_neg_one_pow_mul_lah_mul_lah`). For all `n, m`,
+  `∑_{k ≤ n} (-1)^(n-k) L(n, k) L(k, m) = δₙₘ` [Co, Chapter III, Exercise 2(3), p. 156; Ch,
+  Theorem 8.18, (8.53), p. 308, at `s = -1`; Ai, Exercise 2.41, p. 76].
+- **Inverse matrices, second relation** (`sum_lah_mul_neg_one_pow_mul_lah`). For all `n, m`,
+  `∑_{k ≤ n} L(n, k) (-1)^(k-m) L(k, m) = δₙₘ` (the same locators; the product in the other
+  order).
 - **Stirling product** (`lah_eq_sum_stirlingFirst_mul_stirlingSecond`).
   `L(n, k) = ∑ⱼ [n j] S(j, k)` [Ch, Remark 8.6, pp. 304–305; Co, Chapter III, Exercise 2(4),
   p. 156, in signed form].
@@ -690,7 +694,7 @@ coordinates in 1.4.
 **Checks.**
 - `n = 2`, `m = 1`: the terms of the first sum are `0, -2, 2`.
 - `n = 5`, `k = 2`: `∑ⱼ [5 j] S(j, 2) = 240 = L(5, 2)`.
-- Both relations hold for `n, m < 10` (script).
+- Both relations hold for `n, m < 10`.
 - Negative control: the unsigned sum `∑ₖ L(2, k) L(k, 1)` is `4`, not `0`.
 - Negative control: the reversed product `∑ⱼ S(5, j) [j 2]` is `250`, not `240`.
 
@@ -708,7 +712,7 @@ coordinates in 1.4.
 **Checks.**
 - `k = 1`: `∑ₙ n! Xⁿ/n! = X/(1 - X)` (from `n = 1`).
 - `k = 2`, `n = 3`: `2 · 6/3! = 2 = [X³] X²(1 + 2X + ⋯)`.
-- The identity holds for `k ≤ 4` up to `X⁸` (script).
+- The identity holds for `k ≤ 4` up to `X⁸`.
 - Negative control: without the factor `k!`, at `k = 2`, `n = 2` the left side has coefficient
   `L(2, 2)/2! = 1/2`, while `[X²] (X/(1 - X))² = 1`.
 

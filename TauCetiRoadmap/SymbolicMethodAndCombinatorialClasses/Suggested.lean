@@ -43,8 +43,9 @@ proof routes:
   inverse of `Q`;
 - the exponential-polynomial closed form over a field of characteristic `0` in which `Q` splits
   (2.2), `exists_mul_mk_eq_iff` with Tau Ceti's closed form for linear recurrences;
-- the exact-degree criterion `deg f = d ↔ P(1) ≠ 0` (2.3), from
-  `eval_one_eq_factorial_mul_leadingCoeff` and `P = (1 - x)^{d-e} P_e` when `deg f = e < d`;
+- the exact-degree criterion `deg f = d ↔ P(1) ≠ 0` over a field of characteristic `0` (2.3),
+  from `eval_one_eq_factorial_mul_leadingCoeff` and `P = (1 - x)^{d-e} P_e` when
+  `deg f = e < d`;
 - the length-restricted sequences SEQₖ(A) with generating function `A(x)^k` (3.2), the product
   rule iterated;
 - the restricted constructions SETₖ and CYCₖ (4.3, 4.4), from the `k`-block form of the
@@ -236,12 +237,13 @@ theorem PowerSeries.exists_eq_eval_iff {K : Type*} [Field K] [CharZero K] (f : �
       ∀ n, (fwdDiff 1)^[d + 1] f n = 0) := by
   sorry
 
-/-- 2.3 The numerator at `1` (Stanley EC1, the remark after Corollary 4.3.1, p. 472): if `p` has
-degree exactly `d`, the numerator `P` of `∑ p(n) xⁿ = P(x)/(1 - x)^{d+1}` satisfies
-`P(1) = d! · lead p`. -/
-theorem PowerSeries.eval_one_eq_factorial_mul_leadingCoeff {K : Type*} [Field K] [CharZero K]
-    (p P : K[X]) (h : (1 - PowerSeries.X : PowerSeries K) ^ (p.natDegree + 1) *
-      PowerSeries.mk (fun n => p.eval (n : K)) = P) :
+/-- 2.3 The numerator at `1` (Stanley EC1, the remark after Corollary 4.3.1, p. 472, there over
+`ℂ`; here over every commutative ring): if `p` has degree exactly `d`, the numerator `P` of
+`∑ p(n) xⁿ = P(x)/(1 - x)^{d+1}` satisfies `P(1) = d! · lead p`. For `p = 0` the statement reads
+`d = 0`, `P = 0` and `0 = 0`. -/
+theorem PowerSeries.eval_one_eq_factorial_mul_leadingCoeff {R : Type*} [CommRing R]
+    (p P : R[X]) (h : (1 - PowerSeries.X : PowerSeries R) ^ (p.natDegree + 1) *
+      PowerSeries.mk (fun n => p.eval (n : R)) = P) :
     P.eval 1 = p.natDegree.factorial * p.leadingCoeff := by
   sorry
 

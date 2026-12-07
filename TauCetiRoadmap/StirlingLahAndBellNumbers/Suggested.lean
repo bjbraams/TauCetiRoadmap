@@ -18,10 +18,12 @@ powers (`coeff_ascPochhammer`, `coeff_descPochhammer`), the expansions of powers
 orthogonality and inversion (`sum_stirlingSecond_mul_signedStirlingFirst`,
 `forall_eq_sum_stirlingSecond_iff`), the counts `card_orbitCount_eq_stirlingFirst` and
 `card_surjective_eq_factorial_mul_stirlingSecond`, the generating functions
-`egf_sum_mul_pow_eq_exp`, `egf_stirlingFirst`, `mk_stirlingSecond_mul_prod` and `egf_lah`,
-Dobiński's formula `hasSum_pow_mul_pow_div_factorial`, Touchard's congruence for prime powers
+`egf_sum_mul_pow_eq_exp`, `egf_stirlingFirst`, `egf_signedStirlingFirst`,
+`mk_stirlingSecond_mul_prod` and `egf_lah`, Dobiński's formula `hasSum_pow_div_factorial` with its
+Touchard-polynomial form `hasSum_pow_mul_pow_div_factorial`, Touchard's congruence for prime powers
 `bell_add_prime_pow_modEq`, and for the Lah numbers `Nat.lah_succ_succ_mul_factorial`,
-`Complex.lah_eq_natCast`, `card_withBlockOrders_eq_lah` and `sum_neg_one_pow_mul_lah_mul_lah`.
+`Complex.lah_eq_natCast`, `card_withBlockOrders_eq_lah` and the inverse relations
+`sum_neg_one_pow_mul_lah_mul_lah` and `sum_lah_mul_neg_one_pow_mul_lah`.
 
 The API of the two recursive definitions is proved here, without `sorry`, and is not a target: for
 `signedStirlingFirst` the statements `signedStirlingFirst_zero`, `signedStirlingFirst_zero_succ`,
@@ -47,7 +49,7 @@ Worpitzky's identity as a polynomial identity (a corollary of ClassicalArithmeti
 the series `∑ₘ mᵈ Xᵐ` (ClassicalArithmeticCompletion 2.39(d) with one Mathlib lemma); the count of
 all set partitions and the identity `∑ⱼ s(n, j) ϖⱼ = 1` (one-step corollaries of
 `bell_eq_sum_stirlingSecond`); the `tsum` form of Dobiński's formula (a one-step corollary of
-`hasSum_pow_mul_pow_div_factorial`); Touchard's congruence (the case `m = 1` of
+`hasSum_pow_div_factorial`); Touchard's congruence (the case `m = 1` of
 `bell_add_prime_pow_modEq`); the Lah expansions as polynomial identities over every commutative
 ring (SpecialFunctionsGamma 4.3 with `Complex.lah_eq_natCast`); the Lah involution (a rewriting of
 `sum_neg_one_pow_mul_lah_mul_lah`); and the division form of the closed formula of the Lah numbers
@@ -332,14 +334,18 @@ theorem egf_sum_mul_pow_eq_exp (a : ℕ → ℕ → A) (L : PowerSeries A)
     egf (fun n => ∑ k ∈ range (n + 1), a n k * y ^ k) = (PowerSeries.exp A).subst (y • L) := by
   sorry
 
-/-- 4.2: the exponential generating functions of the Stirling numbers of the first kind:
-`k! ∑ₙ [n k] Xⁿ/n! = (log (1/(1 - X)))ᵏ` and `k! ∑ₙ s(n, k) Xⁿ/n! = (log (1 + X))ᵏ`
-(Graham–Knuth–Patashnik (7.50); Charalambides, Corollary 8.1, (8.18), and Theorem 8.3, (8.16)). -/
+/-- 4.2: the exponential generating function of the unsigned Stirling numbers of the first kind,
+`k! ∑ₙ [n k] Xⁿ/n! = (log (1/(1 - X)))ᵏ` (Graham–Knuth–Patashnik (7.50); Charalambides,
+Corollary 8.1, (8.18)). -/
 theorem egf_stirlingFirst (k : ℕ) :
     (k.factorial : ℚ) • egf (fun n => (Nat.stirlingFirst n k : A)) =
-        PowerSeries.logOf (PowerSeries.mk 1 : PowerSeries A) ^ k ∧
-      (k.factorial : ℚ) • egf (fun n => (signedStirlingFirst n k : A)) =
-        PowerSeries.log A ^ k := by
+      PowerSeries.logOf (PowerSeries.mk 1 : PowerSeries A) ^ k := by
+  sorry
+
+/-- 4.2: the exponential generating function of the signed Stirling numbers of the first kind,
+`k! ∑ₙ s(n, k) Xⁿ/n! = (log (1 + X))ᵏ` (Charalambides, Theorem 8.3, (8.16)). -/
+theorem egf_signedStirlingFirst (k : ℕ) :
+    (k.factorial : ℚ) • egf (fun n => (signedStirlingFirst n k : A)) = PowerSeries.log A ^ k := by
   sorry
 
 /-- 4.3: the ordinary generating function of the Stirling numbers of the second kind,
@@ -380,7 +386,6 @@ theorem factorial_mul_stirlingSecond_eq_sum_eulerianNumber {n m : ℕ} (hmn : m 
 #check @PowerSeries.derivative_pow
 #check @PowerSeries.derivative.ext
 #check @HasUniqueDiv.of_module_rat
-#check @PowerSeries.subst
 #check @PowerSeries.coeff_subst'
 #check @PowerSeries.HasSubst.of_constantCoeff_zero'
 #check @PowerSeries.mk_one_pow_eq_mk_choose_add
@@ -400,14 +405,17 @@ theorem bell_eq_sum_stirlingSecond (n : ℕ) :
     Nat.bell n = ∑ k ∈ range (n + 1), Nat.stirlingSecond n k := by
   sorry
 
-/-- 5.2: Dobiński's formula and its Touchard-polynomial form: for every real `r`,
-`∑ⱼ jⁿ rʲ/j! = eʳ ∑ₖ S(n, k) rᵏ`, and `∑ⱼ jⁿ/j! = e ϖₙ`, with `0⁰ = 1` (Comtet, Theorem 5.4A,
-[4d]; Mansour–Schork, Theorem 3.20, (3.19), and Theorem 3.29(4); Comtet and Mansour–Schork
-Theorem 3.20 for `n ≥ 1`). -/
-theorem hasSum_pow_mul_pow_div_factorial (n : ℕ) :
-    (∀ r : ℝ, HasSum (fun j : ℕ => (j : ℝ) ^ n * r ^ j / j.factorial)
-        (Real.exp r * ∑ k ∈ range (n + 1), (Nat.stirlingSecond n k : ℝ) * r ^ k)) ∧
-      HasSum (fun j : ℕ => (j : ℝ) ^ n / j.factorial) (Real.exp 1 * Nat.bell n) := by
+/-- 5.2: the Touchard-polynomial form of Dobiński's formula: for every real `r`,
+`∑ⱼ jⁿ rʲ/j! = eʳ ∑ₖ S(n, k) rᵏ`, with `0⁰ = 1` (Mansour–Schork, Theorem 3.29(4)). -/
+theorem hasSum_pow_mul_pow_div_factorial (n : ℕ) (r : ℝ) :
+    HasSum (fun j : ℕ => (j : ℝ) ^ n * r ^ j / j.factorial)
+      (Real.exp r * ∑ k ∈ range (n + 1), (Nat.stirlingSecond n k : ℝ) * r ^ k) := by
+  sorry
+
+/-- 5.2: Dobiński's formula `∑ⱼ jⁿ/j! = e ϖₙ`, with `0⁰ = 1` (Comtet, Theorem 5.4A, [4d], and
+Mansour–Schork, Theorem 3.20, (3.19), both there for `n ≥ 1`). -/
+theorem hasSum_pow_div_factorial (n : ℕ) :
+    HasSum (fun j : ℕ => (j : ℝ) ^ n / j.factorial) (Real.exp 1 * Nat.bell n) := by
   sorry
 
 /-- 5.3: `ϖ(n + pᵐ) ≡ m ϖ(n) + ϖ(n + 1) (mod p)` for every prime `p` and all `m, n`; the case
@@ -520,14 +528,19 @@ theorem card_withBlockOrders_eq_lah {α : Type*} [DecidableEq α] (s : Finset α
     Nat.card {x : Finpartition.WithBlockOrders s // x.1.parts.card = k} = Nat.lah s.card k := by
   sorry
 
-/-- 6.3: the matrices `((-1)^(n-k) L(n, k))` and `(L(n, k))` are mutually inverse (Comtet,
-Chapter III, Exercise 2(3); Charalambides, Theorem 8.18, (8.53), at `s = -1`; Aigner,
-Exercise 2.41). -/
+/-- 6.3: the matrix `((-1)^(n-k) L(n, k))` times the matrix `(L(n, k))` is the identity:
+`∑ₖ (-1)^(n-k) L(n, k) L(k, m) = δₙₘ` (Comtet, Chapter III, Exercise 2(3); Charalambides,
+Theorem 8.18, (8.53), at `s = -1`; Aigner, Exercise 2.41). -/
 theorem sum_neg_one_pow_mul_lah_mul_lah (n m : ℕ) :
     ∑ k ∈ range (n + 1), ((-1) ^ (n - k) * Nat.lah n k : ℤ) * Nat.lah k m =
-        (if n = m then 1 else 0) ∧
-      ∑ k ∈ range (n + 1), (Nat.lah n k : ℤ) * ((-1) ^ (k - m) * Nat.lah k m) =
-        (if n = m then 1 else 0) := by
+      (if n = m then 1 else 0) := by
+  sorry
+
+/-- 6.3: the product in the other order, `∑ₖ L(n, k) (-1)^(k-m) L(k, m) = δₙₘ`; with
+`sum_neg_one_pow_mul_lah_mul_lah` the two matrices are mutually inverse (same locators). -/
+theorem sum_lah_mul_neg_one_pow_mul_lah (n m : ℕ) :
+    ∑ k ∈ range (n + 1), (Nat.lah n k : ℤ) * ((-1) ^ (k - m) * Nat.lah k m) =
+      (if n = m then 1 else 0) := by
   sorry
 
 /-- 6.3: `L(n, k) = ∑ⱼ [n j] S(j, k)` (Charalambides, Remark 8.6; Comtet, Chapter III,
