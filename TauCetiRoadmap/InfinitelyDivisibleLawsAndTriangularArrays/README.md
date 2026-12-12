@@ -696,9 +696,12 @@ and large `x`.
   `(a 0 + ⋯ + a n) / (n^ρ L n) → c / Γ(1 + ρ)` as `n → ∞` (Flajolet–Sedgewick, Theorem VI.13,
   p. 435, for the Tauberian half; Korevaar, Theorem I.7.4, p. 16, for the Tauberian half with
   constant `L`).
-- Target in prose: the basic API of the mass function: it is nondecreasing, right-continuous,
-  `0` on `(-∞, 0)`, and finite with `U x ≤ e · ∫ e^{-p/x} dμ` for `x > 0` when the kernel is
-  integrable at `1/x` (on `[0, x]` the kernel is at least `e^{-1}`).
+- Target in prose: the basic API of the mass function: it is `0` on `(-∞, 0)`; if the kernel
+  `p ↦ e^{-tp}` is `μ`-integrable for some `t > 0`, then `μ [0, x] ≤ e^{tx} ∫ e^{-tp} dμ` is
+  finite for every `x` (on `[0, x]` the kernel is at least `e^{-tx}`), so `U x` is that mass,
+  and `U` is nondecreasing and right-continuous; and `U x ≤ e · ∫ e^{-p/x} dμ` for `x > 0` when
+  the kernel is integrable at `1/x`. Without integrability at some `t > 0` an infinite mass
+  `μ [0, x]` gives `U x = 0`, and both properties can fail (see the Checks).
 - Target in prose: when `c > 0`, `∫ e^{-p/x} dμ / U x → Γ(1 + ρ)` as `x → ∞` (Korevaar,
   (8.3), p. 193); the quotient of the two limits of the headline.
 - Target in prose: the form at the origin: for `μ` and `ρ` as in the headline and `L` measurable
@@ -721,13 +724,18 @@ applied to `RepresentsLaplaceOnIoi (μ k) (laplaceTransform (μ k))`, and the li
 `ν` (`TauCeti.exists_representsLaplaceOnIoi_of_isCompletelyMonotoneOnIoi`), unique by
 `TauCeti.RepresentsLaplaceOnIoi.unique`. For `a > 0` the tilted measures `e^{-ap} μ k` are
 finite, with transforms `t ↦ ∫ e^{-(t + a) p} d(μ k)` on `[0, ∞)`. If `F a = 0`, then `ν = 0`
-and `μ k [0, v] ≤ e^{av} ∫ e^{-ap} d(μ k) → 0`. Otherwise the normalised tilted measures are
-probability measures, tight by `TauCeti.measure_compl_closedBall_le_sub_laplaceTransform_div`
-and the continuity of `F` at `a`; Mathlib's `isCompact_closure_of_isTightMeasureSet` and
-`TauCeti.Measure.ext_of_forall_laplaceTransform_natCast_eq` make them converge weakly to the
-normalised `e^{-ap} ν`. Mathlib's `ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto`
-gives convergence of the tilted masses of `[0, v]`, and
-`e^{-av} μ [0, v] ≤ (e^{-ap} μ) [0, v] ≤ μ [0, v]` with `a ↓ 0` gives the masses themselves.
+and `μ k [0, v] ≤ e^{av} ∫ e^{-ap} d(μ k) → 0`. Otherwise `F a > 0`, and the total tilted
+masses `m k = ∫ e^{-ap} d(μ k)` tend to `F a`, so `m k > 0` for `k ≥ k₀`; for small `k` they
+can vanish (`μ 0 = 0` and `μ k = δ₀` for `k ≥ 1` give `F a = 1` and `m 0 = 0`). Discard the
+`k < k₀`; for `k ≥ k₀` the tilted measures divided by `m k` are probability measures, tight by
+`TauCeti.measure_compl_closedBall_le_sub_laplaceTransform_div` and the continuity of `F` at `a`;
+Mathlib's `isCompact_closure_of_isTightMeasureSet` and
+`TauCeti.Measure.ext_of_forall_laplaceTransform_natCast_eq` make them converge weakly to
+`e^{-ap} ν / F a`. Mathlib's `ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto`
+gives convergence of their masses of `[0, v]`, and multiplying by `m k → F a` gives
+`(e^{-ap} μ k) [0, v] → (e^{-ap} ν) [0, v]`. Finally
+`e^{-av} μ [0, v] ≤ (e^{-ap} μ) [0, v] ≤ μ [0, v]`, for `μ k` and for `ν`, bounds the limit
+points of `μ k [0, v]` between `e^{-av} ν [0, v]` and `e^{av} ν [0, v]`; let `a ↓ 0`.
 
 Karamata's theorem, after Korevaar's proof (p. 193), with `φ x = x^ρ L x`; only the pointwise
 slow variation of `L` is used. Abelian half: `∫ e^{-p/x} dμ = ∫_0^∞ e^{-v} U(x v) dv` by
@@ -789,14 +797,19 @@ theorem.
   `U(-1) = 1` for `δ₀`.
 - Negative control for right-continuity: the counting measure `∑ δ_n` on `ℕ` has `U 1 = 2`; the
   variant `μ [0, x)` would give `1`.
+- Negative control for the integrability hypothesis of the mass-function API: `δ₀` plus `∞`
+  times Lebesgue measure on `(1, ∞)` has kernel integrable at no `t > 0`, `μ [0, 1] = 1` and
+  `μ [0, y] = ∞` for `y > 1`, so `U 1 = 1` and `U y = 0` for every `y > 1`: `U` is not
+  nondecreasing, and not right-continuous at `1`.
 - Integration by parts for the counting measure on `ℕ` at `t = 0.7`: both sides equal
   `1 / (1 - e^{-0.7}) = 1.98643…`, the right side being
   `∑_n (n + 1) (e^{-0.7 n} - e^{-0.7 (n + 1)})`.
 - Integration by parts for `δ₁` at `t = 2`: `e^{-2} = 2 ∫_1^∞ e^{-2v} dv = 0.135335…`.
-- Negative control for the continuity points in the continuity theorem: `μ k = δ_{1 + 1/k}` has
-  transforms `e^{-t(1 + 1/k)} → e^{-t}`, the transform of `δ₁`, but `μ k [0, 1] = 0` while
-  `δ₁ [0, 1] = 1`.
-- The same sequence at the uncharged point `v = 2`: both masses are `1`.
+- Negative control for the continuity points in the continuity theorem: for `k ≥ 0`,
+  `μ k = δ_{1 + 1/(k+1)}` has transforms `e^{-t(1 + 1/(k+1))} → e^{-t}`, the transform of `δ₁`,
+  but `μ k [0, 1] = 0` for every `k` while `δ₁ [0, 1] = 1`.
+- The same sequence at the uncharged point `v = 2`: `1 + 1/(k+1) ≤ 2` for every `k ≥ 0`, so both
+  masses are `1`.
 - Karamata with `dμ = p dp`: the transform is `s^{-2}`, so `ρ = 2`, `L = 1`, `c = 1`, and
   `U x = x² / 2 = x² / Γ(3)`.
 - Negative control for the factor `Γ(1 + ρ)`: for `dμ = p dp` the variant `Γ(ρ) = Γ(2) = 1` would
@@ -879,8 +892,11 @@ applies Theorem 6.16 in the same way).
   `exp (i b t - c |t|^α (1 + i β sgn t ω(t, α)))` with `c ≥ 0`, `β ∈ [-1, 1]`,
   `ω(t, α) = tan (π α / 2)` for `α ≠ 1` and `ω(t, 1) = (2/π) log |t|` (Petrov, Theorem IV.12,
   p. 90, whose sign convention for `β` this is; Klenke, Remark 16.23, p. 383, in terms of `c₊` and
-  `c₋`); these are the laws of [StandardDistributions](../StandardDistributions/README.md),
-  Layer 15, after the change of location between its parametrisation and this one.
+  `c₋`); these are the laws `stableMeasure α β₁₅ s m` of
+  [StandardDistributions](../StandardDistributions/README.md), Layer 15, after the change of
+  parameters: `s = c^{1/α}`; `β₁₅ = -β` for `0 < α < 2`, `α ≠ 1`, and `β₁₅ = β` at `α = 1`;
+  and `b` is the `S₁` location, `b = stableS1Location α β₁₅ s m` in Tau Ceti's
+  `Stable/Exponent.lean`. At `α = 2`, or when `c = 0`, the law does not depend on `β`.
 
 *Proof route.* Infinite divisibility from the definition: if `X₁ + … + Xₙ` has the law of
 `a X + b`, then `n` independent copies of `(X - b/n) / a` sum to a variable with the law of `X`.
@@ -940,6 +956,13 @@ independent copies of `S_n`, so the limit `ν` satisfies `ν^{∗k} = affineMap 
 
 - The Cauchy law: `φ(t)ⁿ = e^{-n|t|} = φ(n t)`, so it is stable with index `1`; the Gaussian:
   `e^{-n t²/2} = φ(√n t)`, index `2`.
+- The sign of `β`, at `α = 1/2` with positive scale: a stable law whose Lévy measure lives on
+  `(0, ∞)` has `β = -1` in the form of §7.2 and `β₁₅ = 1` in Layer 15, where Tau Ceti's
+  `stableMeasure_one_half_one` (`Stable/Levy.lean`) identifies `stableMeasure (1/2) 1 s m` with the
+  Lévy law `levyMeasure (m - s) s`, carried by `(m - s, ∞)` (`ae_lt_levyMeasure`,
+  `Levy/Basic.lean`). Negative control: `stableMeasure (1/2) (-1) s m` is the reflection of a
+  Lévy law (`stableMeasure_one_half_neg_one`), carried by a left half-line, so a reversed sign in
+  the conversion of §7.2 sends a right-supported law to a left-supported one.
 - Negative control for `IsStableLaw` against infinite divisibility: the Poisson law is infinitely
   divisible but not stable, since `a X + b` with `a ≠ 1` changes the lattice and `a = 1` gives
   variance `λ ≠ n λ`.
